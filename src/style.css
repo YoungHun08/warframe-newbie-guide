@@ -92,3 +92,10 @@ table.mat { margin-top: 10px; }
   .grid .card.wide { grid-column: auto; }
   main { padding: 12px; }
 }
+.lead { font-size: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 10px 0; }
+.stats div { background: var(--panel2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+.stats strong { font-size: 18px; color: var(--accent); }
+ol.abilities { padding-left: 22px; }
+ol.abilities li { margin: 8px 0; }
+#ff { flex: 1; }

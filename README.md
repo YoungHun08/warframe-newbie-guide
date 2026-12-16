@@ -7,6 +7,7 @@
 - **워프레임:** 워프레임별 부품 획득처와 모딩글
 - **팔기 전에 확인:** 재료로 쓰이는 무기, 지금 파밍 가능한/단종 예정 프라임, 시세(warframe.market) 바로가기
 - **지금 게임 현황:** 바로 키티어, 오픈 월드 시간, 침공, 알럿, 보이드 균열, 스틸 패스 보상 (warframestat.us)
+- 워프레임 상세: 게임 내 한국어 설명, 어빌리티, 능력치, 부품 드랍 확률 ([WFCD warframe-items](https://github.com/WFCD/warframe-items), MIT) — `node scripts/build-frames.mjs` 로 갱신
 
 게임 메모리, 게임 파일, 게임 로그를 읽지 않고 입력도 자동화하지 않아요. 공개 웹 데이터만 써요.
 Digital Extremes와 관계없는 팬 프로젝트예요.
