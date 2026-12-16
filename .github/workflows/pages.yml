@@ -1,6 +1,8 @@
-# 공개 배포용. 저장소를 Public으로 바꾸고 Pages Source를 GitHub Actions로 설정한 뒤 수동 실행.
+# GitHub Pages 배포. Settings → Pages → Source를 GitHub Actions로 한 번 설정하면 main에 올릴 때마다 자동 배포.
 name: Deploy to GitHub Pages
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
