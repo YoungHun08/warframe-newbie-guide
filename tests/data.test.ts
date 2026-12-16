@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { findGuide, GUIDES, isOld, searchGuides } from "../src/lib/guides";
+import tables from "../src/data/tables.json";
+import { readFileSync } from "node:fs";
+
+describe("guides data", () => {
+  it("공략 링크가 모두 http 주소", () => {
+    expect(GUIDES.length).toBeGreaterThan(1000);
+    expect(GUIDES.every((g) => /^https?:\/\//.test(g.url))).toBe(true);
+    expect(GUIDES.every((g) => g.cat)).toBe(true);
+  });
+
+  it("로드맵에 적은 공략 제목이 전부 실제로 찾아진다", () => {
+    const src = readFileSync(new URL("../src/pages/home.ts", import.meta.url), "utf8");
+    const block = src.slice(src.indexOf("const STEPS"), src.indexOf("const QUEST_SUBS"));
+    const titles = [...block.matchAll(/guides: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+    expect(titles.length).toBeGreaterThan(20);
+    const missing = titles.filter((t) => !findGuide(t));
+    expect(missing).toEqual([]);
+  });
+
+  it("검색은 띄어쓰기와 대소문자를 무시하고 여러 단어를 모두 포함", () => {
+    const r = searchGuides(GUIDES, { text: "크레딧 파밍" });
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((g) => (g.title + g.cat + g.sub).replace(/\s/g, "").includes("크레딧"))).toBe(true);
+    expect(searchGuides(GUIDES, { text: "교차점금성" }).length).toBeGreaterThan(0);
+  });
+
+  it("최신순 정렬과 오래된 글 표시", () => {
+    const r = searchGuides(GUIDES, { tab: "워프레임 모딩", sort: "newest" }).filter((g) => g.date);
+    expect(r[0].date >= r[r.length - 1].date).toBe(true);
+    expect(isOld({ tab: "", cat: "", sub: "", title: "", url: "", date: "2020.01.01" }, Date.UTC(2026, 11, 16))).toBe(true);
+    expect(isOld({ tab: "", cat: "", sub: "", title: "", url: "", date: "2026.01.01" }, Date.UTC(2026, 11, 16))).toBe(false);
+  });
+});
+
+describe("tables", () => {
+  it("재료 무기, 워프레임 획득처, 프라임 현황이 채워져 있다", () => {
+    expect(tables.materials.length).toBeGreaterThan(20);
+    expect(tables.frames.find((f) => f.name === "가라")?.blueprint).toBe("사야의 기도");
+    expect(tables.primes.groups.some((g) => g.status === "영구 미단종" && g.items.length)).toBe(true);
+  });
+});

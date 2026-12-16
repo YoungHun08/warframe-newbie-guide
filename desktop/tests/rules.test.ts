@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { evaluate, filterNew } from "../src/lib/rules";
+import { DEFAULT_SETTINGS, mergeSettings } from "../src/lib/settings";
+import { itemKo } from "../src/lib/names";
+import type { WorldState } from "../src/lib/worldstate";
+
+const NOW = Date.parse("2026-12-16T06:00:00Z");
+const iso = (minFromNow: number) => new Date(NOW + minFromNow * 60_000).toISOString();
+const reward = (...types: string[]) => ({ items: [], credits: 0, countedItems: types.map((type) => ({ type, count: 1 })) });
+
+function ws(over: Partial<WorldState> = {}): WorldState {
+  return { timestamp: iso(0), alerts: [], invasions: [], fissures: [], ...over };
+}
+
+describe("evaluate", () => {
+  const s = mergeSettings({});
+
+  it("관심 보상이 있는 침공을 알린다", () => {
+    const out = evaluate(
+      ws({
+        invasions: [
+          { id: "a", node: "Bode (Ceres)", desc: "Corpus Siege", completed: false, attacker: { faction: "Corpus", reward: reward("Fieldron") }, defender: { faction: "Grineer", reward: reward("Orokin Reactor Blueprint") } },
+          { id: "b", node: "X", desc: "", completed: true, attacker: { faction: "Corpus", reward: reward("Forma Blueprint") }, defender: { faction: "Grineer" } },
+        ],
+      }),
+      s,
+      NOW,
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0].title).toBe("침공 보상: 오로킨 반응로 설계도");
+    expect(out[0].body).toContain("Grineer");
+  });
+
+  it("만료된 알럿은 무시한다", () => {
+    const mk = (id: string, exp: number) => ({ id, expiry: iso(exp), mission: { node: "N", type: "Defense", faction: "Grineer", reward: reward("Forma Blueprint") } });
+    const out = evaluate(ws({ alerts: [mk("live", 30), mk("dead", -1)] }), s, NOW);
+    expect(out.map((o) => o.id)).toEqual(["alert:live:Forma Blueprint"]);
+  });
+
+  it("바로 키티어 도착 전/도착 후를 구분한다", () => {
+    const vt = (act: number) => ({ id: "v", activation: iso(act), expiry: iso(act + 2880), location: "Kronia Relay (Saturn)", inventory: [] });
+    expect(evaluate(ws({ voidTrader: vt(30) }), s, NOW)[0].id).toMatch(/^baro:soon/);
+    expect(evaluate(ws({ voidTrader: vt(-10) }), s, NOW)[0].id).toMatch(/^baro:arrived/);
+    expect(evaluate(ws({ voidTrader: vt(600) }), s, NOW)).toHaveLength(0);
+  });
+
+  it("시터스 밤이 곧 시작되면 알린다", () => {
+    const soon = evaluate(ws({ cetusCycle: { id: "c", state: "day", expiry: iso(4) } }), s, NOW);
+    expect(soon[0].title).toContain("곧 밤");
+    expect(soon[0].body).toBe("4분 뒤 밤이 시작돼요.");
+    expect(evaluate(ws({ cetusCycle: { id: "c", state: "day", expiry: iso(30) } }), s, NOW)).toHaveLength(0);
+    expect(evaluate(ws({ cetusCycle: { id: "c", state: "night", expiry: iso(4) } }), s, NOW)).toHaveLength(0);
+  });
+
+  it("균열은 켜져 있을 때 조건에 맞는 것만 알린다", () => {
+    const fis = [
+      { id: "1", expiry: iso(20), node: "A", missionType: "Capture", enemy: "", tier: "Lith", isStorm: false, isHard: false },
+      { id: "2", expiry: iso(20), node: "B", missionType: "Capture", enemy: "", tier: "Lith", isStorm: false, isHard: true },
+      { id: "3", expiry: iso(20), node: "C", missionType: "Survival", enemy: "", tier: "Lith", isStorm: false, isHard: false },
+      { id: "4", expiry: iso(20), node: "D", missionType: "Capture", enemy: "", tier: "Axi", isStorm: false, isHard: false },
+    ];
+    expect(evaluate(ws({ fissures: fis }), s, NOW)).toHaveLength(0);
+    const on = mergeSettings({ fissures: { ...DEFAULT_SETTINGS.fissures, enabled: true } });
+    expect(evaluate(ws({ fissures: fis }), on, NOW).map((o) => o.id)).toEqual(["fis:1"]);
+  });
+});
+
+describe("filterNew", () => {
+  it("같은 알림은 한 번만, 만료 기록은 정리", () => {
+    const n = { id: "x", title: "", body: "", expiresAt: NOW + 1000 };
+    const first = filterNew([n], { old: NOW - 1 }, NOW);
+    expect(first.fresh).toHaveLength(1);
+    expect(first.sent).toEqual({ x: NOW + 1000 });
+    expect(filterNew([n], first.sent, NOW).fresh).toHaveLength(0);
+  });
+});
+
+describe("names", () => {
+  it("개수가 붙은 이름도 번역", () => {
+    expect(itemKo("3x Forma Blueprint")).toBe("포르마 설계도 x3");
+    expect(itemKo("Unknown Thing")).toBe("Unknown Thing");
+  });
+});

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>워프레임 뉴비 알리미</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="top">
+      <h1>워프레임 뉴비 알리미</h1>
+      <nav>
+        <button class="tab active" data-tab="status">지금 현황</button>
+        <button class="tab" data-tab="settings">알림 설정</button>
+        <button id="open-price" class="ghost">시세 검색</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="tab-status" class="tab-panel">
+        <div class="row between">
+          <p id="last-check" class="muted">아직 조회하지 않았어요.</p>
+          <button id="refresh">지금 새로고침</button>
+        </div>
+        <p id="error" class="error" hidden></p>
+
+        <div class="grid">
+          <article class="card"><h2>바로 키티어</h2><div id="baro"></div></article>
+          <article class="card"><h2>오픈 월드 시간</h2><ul id="cycles"></ul></article>
+          <article class="card wide"><h2>침공</h2><ul id="invasions"></ul></article>
+          <article class="card"><h2>알럿</h2><ul id="alerts"></ul></article>
+          <article class="card"><h2>설정에 맞는 보이드 균열</h2><ul id="fissures"></ul></article>
+          <article class="card wide"><h2>최근 보낸 알림</h2><ul id="log"></ul></article>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel" hidden>
+        <form id="settings-form">
+          <fieldset>
+            <legend>기본</legend>
+            <label>플랫폼
+              <select name="platform">
+                <option value="pc">PC</option>
+                <option value="ps4">PlayStation</option>
+                <option value="xb1">Xbox</option>
+                <option value="swi">Switch</option>
+              </select>
+            </label>
+            <label>조회 간격(분) <input name="pollMinutes" type="number" min="2" max="60" /></label>
+            <label class="check"><input name="autostart" type="checkbox" /> 윈도우 시작 시 자동 실행 (트레이로)</label>
+            <label>시세 검색 단축키 <input name="priceShortcut" placeholder="CommandOrControl+Shift+M" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>보상 알림 (침공, 알럿)</legend>
+            <label class="check"><input name="invasions" type="checkbox" /> 침공</label>
+            <label class="check"><input name="alerts" type="checkbox" /> 알럿</label>
+            <label>찾을 보상 (영어 이름 일부, 한 줄에 하나)
+              <textarea name="watchItems" rows="7"></textarea>
+            </label>
+            <button type="button" id="preset" class="ghost">뉴비 추천 목록으로 되돌리기</button>
+          </fieldset>
+
+          <fieldset>
+            <legend>바로 키티어</legend>
+            <label class="check"><input name="baro" type="checkbox" /> 도착 알림</label>
+            <label>몇 분 전에 미리 알릴까요 (0은 끔) <input name="baroLeadMinutes" type="number" min="0" max="1440" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>오픈 월드 시간</legend>
+            <label>시터스 (평원)
+              <select name="cycle-cetus"><option value="">알림 끔</option><option value="night">밤 (에이돌론)</option><option value="day">낮</option></select>
+            </label>
+            <label>포르투나 (오브 협곡)
+              <select name="cycle-vallis"><option value="">알림 끔</option><option value="warm">따뜻함</option><option value="cold">추움</option></select>
+            </label>
+            <label>네크랄리스크 (캠비온 드리프트)
+              <select name="cycle-cambion"><option value="">알림 끔</option><option value="fass">파스</option><option value="vome">보메</option></select>
+            </label>
+            <label>몇 분 전에 알릴까요 <input name="cycleLeadMinutes" type="number" min="1" max="60" /></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>보이드 균열</legend>
+            <label class="check"><input name="fis-enabled" type="checkbox" /> 균열 알림 켜기</label>
+            <div id="tier-checks" class="checks"></div>
+            <label>미션 종류 (영어, 쉼표로 구분, 비우면 전부)
+              <input name="fis-missions" placeholder="Capture, Extermination" />
+            </label>
+            <label class="check"><input name="fis-steel" type="checkbox" /> 스틸 패스 균열 포함</label>
+            <label class="check"><input name="fis-storms" type="checkbox" /> 보이드 폭풍(레일잭) 포함</label>
+          </fieldset>
+
+          <div class="row">
+            <button type="submit">저장</button>
+            <button type="button" id="test-notify" class="ghost">테스트 알림 보내기</button>
+            <span id="saved" class="muted"></span>
+          </div>
+        </form>
+        <p class="muted small">
+          이 프로그램은 게임 메모리, 게임 파일, 게임 로그를 읽지 않고 키 입력도 하지 않아요.
+          공개 웹 API(warframestat.us, warframe.market)만 사용해요.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

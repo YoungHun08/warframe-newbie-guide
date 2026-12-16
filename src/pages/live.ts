@@ -1,0 +1,115 @@
+// 지금 게임 현황: warframestat.us 월드 상태 API (브라우저에서 바로 호출 가능).
+import { itemKo } from "../lib/items";
+import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
+import { fetchWorldState, rewardNames, type Platform, type WorldState } from "../lib/worldstate";
+import { $, esc } from "../ui";
+
+/** 뉴비에게 특히 가치 있는 보상 (부분 일치) */
+const VALUABLE = ["Orokin Reactor", "Orokin Catalyst", "Forma", "Exilus", "Nitain", "Wraith", "Vandal", "Riven"];
+const isValuable = (n: string) => VALUABLE.some((v) => n.toLowerCase().includes(v.toLowerCase()));
+
+const timeFmt = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
+
+function left(iso: string): string {
+  const ms = Date.parse(iso) - Date.now();
+  if (ms <= 0) return "곧";
+  const m = Math.round(ms / 60000);
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
+}
+
+const rewards = (names: string[]) =>
+  names.length ? names.map((n) => `<span class="${isValuable(n) ? "hit" : ""}">${esc(itemKo(n))}</span>`).join(", ") : '<span class="muted">-</span>';
+
+const FACTION_KO: Record<string, string> = { Grineer: "그리니어", Corpus: "코퍼스", Infested: "인페스티드", Orokin: "오로킨", Corrupted: "커럽티드", Sentient: "센티언트", Narmer: "나르메르", Murmur: "머머", Scaldra: "스칼드라", Techrot: "테크롯" };
+const factionKo = (f: string) => FACTION_KO[f] ?? f;
+
+function invasionSides(i: WorldState["invasions"][number]): string {
+  return [i.attacker, i.defender]
+    .map((side) => ({ side, names: rewardNames(side.reward) }))
+    .filter((x) => x.names.length)
+    .map((x) => `${esc(factionKo(x.side.faction))} 편: ${rewards(x.names)}`)
+    .join(" · ");
+}
+
+let timer: number | undefined;
+
+export function renderLive(root: HTMLElement) {
+  const platform = (localStorage.getItem("wfng-platform") as Platform) || "pc";
+  root.innerHTML = `
+    <div class="row between">
+      <h1>지금 게임 현황</h1>
+      <select id="plat">
+        <option value="pc">PC</option><option value="ps4">PlayStation</option><option value="xb1">Xbox</option><option value="swi">Switch</option>
+      </select>
+    </div>
+    <p id="status" class="muted">불러오는 중...</p>
+    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 1분마다 시간이 갱신되고 5분마다 새로 불러와요.</p>
+    <div class="grid" id="live"></div>`;
+  const sel = $<HTMLSelectElement>("#plat", root);
+  sel.value = platform;
+  sel.addEventListener("change", () => {
+    localStorage.setItem("wfng-platform", sel.value);
+    void load(sel.value as Platform);
+  });
+
+  let ws: WorldState | undefined;
+  const load = async (p: Platform) => {
+    try {
+      ws = await fetchWorldState(p, (u, i) => fetch(u, i));
+      $("#status", root).textContent = `마지막 갱신: ${timeFmt.format(new Date())}`;
+      draw();
+    } catch (e) {
+      $("#status", root).textContent =
+        `실시간 정보를 불러오지 못했어요. 인터넷 연결을 확인하거나 잠시 후 다시 시도해 주세요. ` +
+        `(미리보기 화면에서는 외부 연결이 막혀 있어서 이 탭이 비어 보일 수 있어요.)`;
+      console.warn(e);
+    }
+  };
+
+  const draw = () => {
+    if (!ws || !document.body.contains(root)) return;
+    const vt = ws.voidTrader;
+    const baro = vt
+      ? Date.now() >= Date.parse(vt.activation)
+        ? `<p class="hit">지금 <b>${esc(vt.location)}</b>에 있어요!</p><p class="muted">${left(vt.expiry)} 뒤 떠나요.</p>`
+        : `<p><b>${left(vt.activation)}</b> 뒤 도착</p><p class="muted">${timeFmt.format(new Date(vt.activation))} · ${esc(vt.location)}</p>`
+      : `<p class="muted">정보 없음</p>`;
+    const cycles = (
+      [
+        ["cetus", ws.cetusCycle],
+        ["vallis", ws.vallisCycle],
+        ["cambion", ws.cambionCycle],
+      ] as const
+    )
+      .filter(([, c]) => c)
+      .map(([w, c]) => `<li><b>${WORLD_KO[w]}</b><br/>지금 ${stateKo(c!.state)} · ${left(c!.expiry)} 남음</li>`)
+      .join("");
+    const invs = ws.invasions.filter((i) => !i.completed);
+    const alerts = ws.alerts.filter((a) => Date.parse(a.expiry) > Date.now());
+    const fis = ws.fissures
+      .filter((f) => Date.parse(f.expiry) > Date.now() && !f.isStorm)
+      .sort((a, b) => Number(a.isHard) - Number(b.isHard) || ["Lith", "Meso", "Neo", "Axi", "Requiem", "Omnia"].indexOf(a.tier) - ["Lith", "Meso", "Neo", "Axi", "Requiem", "Omnia"].indexOf(b.tier));
+    const sp = ws.steelPath?.currentReward;
+
+    $("#live", root).innerHTML = `
+      <section class="card"><h2>바로 키티어</h2>${baro}<p class="muted small">2주마다 오는 상인. 두캇과 크레딧으로 희귀 모드와 장식을 팔아요.</p></section>
+      <section class="card"><h2>오픈 월드 시간</h2><ul class="plain">${cycles}</ul><p class="muted small">시터스 밤에는 에이돌론 사냥, 일부 생물/물고기는 특정 시간에만 나와요.</p></section>
+      <section class="card wide"><h2>침공 (${invs.length})</h2><p class="muted small">한쪽 편을 들어 3번 이기면 보상을 받아요.</p>
+        <ul class="plain">${invs.map((i) => `<li class="${[...rewardNames(i.attacker.reward), ...rewardNames(i.defender.reward)].some(isValuable) ? "watched" : ""}"><b>${esc(i.node)}</b> <span class="muted">${esc(i.desc)}</span><br/>${invasionSides(i)}</li>`).join("") || '<li class="muted">진행 중인 침공이 없어요.</li>'}</ul></section>
+      <section class="card"><h2>알럿 (${alerts.length})</h2><ul class="plain">${alerts.map((a) => `<li><b>${esc(a.mission.node)}</b> ${missionKo(a.mission.type)}<br/>${rewards(rewardNames(a.mission.reward))} <span class="muted">(${left(a.expiry)})</span></li>`).join("") || '<li class="muted">지금 알럿이 없어요.</li>'}</ul></section>
+      <section class="card"><h2>스틸 패스 보상</h2>${sp ? `<p>이번 주: <b>${esc(itemKo(sp.name))}</b> (스틸 에센스 ${sp.cost}개)</p>` : '<p class="muted">정보 없음</p>'}<p class="muted small">스틸 패스는 모든 노드를 클리어한 뒤 열리는 고난도 모드예요.</p></section>
+      <section class="card wide"><h2>보이드 균열 (${fis.length})</h2><p class="muted small">성유물을 열 수 있는 미션. 같은 등급(리스, 메소 등)의 성유물을 장착하고 가세요.</p>
+        <table class="fis"><tbody>${fis.map((f) => `<tr><td>${tierKo(f.tier)}${f.isHard ? ' <span class="tag warn">스틸 패스</span>' : ""}</td><td>${missionKo(f.missionType)}</td><td>${esc(f.node)}</td><td class="muted">${left(f.expiry)}</td></tr>`).join("")}</tbody></table></section>`;
+  };
+
+  if (timer) clearInterval(timer);
+  let ticks = 0;
+  timer = window.setInterval(() => {
+    if (!document.body.contains(root) || !root.querySelector("#live")) return clearInterval(timer);
+    ticks++;
+    if (ticks % 5 === 0) void load(sel.value as Platform);
+    else draw();
+  }, 60_000);
+  void load(platform);
+}

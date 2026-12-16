@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "워프레임 뉴비 알리미",
+  "mainBinaryName": "wf-newbie-alert",
+  "version": "0.1.0",
+  "identifier": "com.wfnewbie.alert",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "워프레임 뉴비 알리미",
+        "url": "index.html",
+        "width": 900,
+        "height": 680,
+        "minWidth": 640,
+        "minHeight": 480,
+        "visible": false,
+        "backgroundThrottling": "disabled"
+      },
+      {
+        "label": "price",
+        "title": "시세 검색",
+        "url": "price.html",
+        "width": 460,
+        "height": 560,
+        "resizable": true,
+        "visible": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' https://warframe.market https://cdn.warframestat.us data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": { "languages": ["Korean", "English"], "displayLanguageSelector": false }
+    }
+  }
+}

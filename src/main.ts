@@ -1,0 +1,35 @@
+import "./style.css";
+import { renderFrames } from "./pages/frames";
+import { renderGuides } from "./pages/guides";
+import { renderHome } from "./pages/home";
+
+const app = document.querySelector<HTMLElement>("#app")!;
+
+// 주소는 #guides, #frames, #frame-12 처럼 단순한 이름만 쓴다 (어디에 올려도 링크가 깨지지 않게).
+function route() {
+  const hash = location.hash.replace(/^#/, "");
+  const frame = hash.match(/^frame-(\d+)$/);
+  const section = frame ? "frames" : hash || "home";
+  document.querySelectorAll<HTMLAnchorElement>("#nav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${section}`));
+  // 페이지마다 새 컨테이너를 만들어서 이전 페이지의 타이머가 스스로 멈추게 한다.
+  const page = document.createElement("div");
+  app.replaceChildren(page);
+  switch (section) {
+    case "guides":
+      return renderGuides(page);
+    case "frames":
+      return renderFrames(page, frame ? +frame[1] : undefined);
+    case "tools":
+      return import("./pages/tools").then((m) => m.renderTools(page));
+    case "live":
+      return import("./pages/live").then((m) => m.renderLive(page));
+    default:
+      return renderHome(page);
+  }
+}
+
+window.addEventListener("hashchange", () => {
+  route();
+  window.scrollTo(0, 0);
+});
+route();

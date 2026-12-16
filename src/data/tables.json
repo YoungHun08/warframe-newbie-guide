@@ -1,0 +1,902 @@
+{
+ "materials": [
+  {
+   "material": "래트론",
+   "usedFor": [
+    "티버론"
+   ]
+  },
+  {
+   "material": "드락군",
+   "usedFor": [
+    "자르"
+   ]
+  },
+  {
+   "material": "크라켄",
+   "usedFor": [
+    "컬스타"
+   ]
+  },
+  {
+   "material": "세르노스",
+   "usedFor": [
+    "뮤탈리스트 세르노스",
+    "프로보시스 세르노스"
+   ]
+  },
+  {
+   "material": "니카나",
+   "usedFor": [
+    "드래곤 니카나"
+   ]
+  },
+  {
+   "material": "닌콘디",
+   "usedFor": [
+    "샤쿠"
+   ]
+  },
+  {
+   "material": "마기스타",
+   "usedFor": [
+    "시비어",
+    "크라이오틱 30000개"
+   ]
+  },
+  {
+   "material": "앰피스",
+   "usedFor": [
+    "사이돈"
+   ]
+  },
+  {
+   "material": "브로큰 워",
+   "usedFor": [
+    "워"
+   ]
+  },
+  {
+   "material": "코가케",
+   "usedFor": [
+    "히루도"
+   ]
+  },
+  {
+   "material": "감마코어",
+   "usedFor": [
+    "헬리오코어"
+   ]
+  },
+  {
+   "material": "갈라틴",
+   "usedFor": [
+    "파라세시스",
+    "두캇 1000개"
+   ]
+  },
+  {
+   "material": "퓨랙스",
+   "usedFor": [
+    "넉스"
+   ]
+  },
+  {
+   "material": "아크스틸레토",
+   "usedFor": [
+    "아크소마티",
+    "사르파"
+   ]
+  },
+  {
+   "material": "앤카이로스",
+   "usedFor": [
+    "텟코",
+    "립카스"
+   ]
+  },
+  {
+   "material": "볼터",
+   "usedFor": [
+    "볼테이스"
+   ]
+  },
+  {
+   "material": "히코우",
+   "usedFor": [
+    "팬서라"
+   ]
+  },
+  {
+   "material": "마이터",
+   "usedFor": [
+    "캡틴 보어 / 렉 크릴 - 세레스"
+   ]
+  },
+  {
+   "material": "아토모스",
+   "usedFor": [
+    "트윈 바솔크"
+   ]
+  },
+  {
+   "material": "쿠나이",
+   "usedFor": [
+    "티페도",
+    "리션"
+   ]
+  },
+  {
+   "material": "보",
+   "usedFor": [
+    "카두스"
+   ]
+  },
+  {
+   "material": "라토",
+   "usedFor": [
+    "볼토",
+    "아크볼토",
+    "아크자가라",
+    "듀얼 스카나",
+    "히스트릭스",
+    "바이퍼"
+   ]
+  },
+  {
+   "material": "듀얼 스카나",
+   "usedFor": [
+    "다크 스플릿 소드",
+    "리디머"
+   ]
+  },
+  {
+   "material": "바스토",
+   "usedFor": [
+    "아크바스토"
+   ]
+  },
+  {
+   "material": "바이퍼",
+   "usedFor": [
+    "트윈 바이퍼즈"
+   ]
+  },
+  {
+   "material": "그라카타",
+   "usedFor": [
+    "트윈 그라카타"
+   ]
+  },
+  {
+   "material": "코막",
+   "usedFor": [
+    "트윈 코막",
+    "포르마 처먹음"
+   ]
+  },
+  {
+   "material": "크로쿠르",
+   "usedFor": [
+    "트윈 크로쿠르"
+   ]
+  },
+  {
+   "material": "렉스",
+   "usedFor": [
+    "아클렉스"
+   ]
+  },
+  {
+   "material": "브롱코",
+   "usedFor": [
+    "아크브롱코"
+   ]
+  },
+  {
+   "material": "매그너스",
+   "usedFor": [
+    "아크매그너스"
+   ]
+  },
+  {
+   "material": "퓨리스",
+   "usedFor": [
+    "아퓨리스"
+   ]
+  },
+  {
+   "material": "세스트라",
+   "usedFor": [
+    "듀얼 세스트라"
+   ]
+  },
+  {
+   "material": "카마",
+   "usedFor": [
+    "듀얼 카마스",
+    "듀얼 라자"
+   ]
+  },
+  {
+   "material": "렉스 프라임",
+   "usedFor": [
+    "아클렉스 프라임"
+   ]
+  },
+  {
+   "material": "브롱코 프라임",
+   "usedFor": [
+    "아크브롱코 프라임"
+   ]
+  },
+  {
+   "material": "바스토 프라임",
+   "usedFor": [
+    "아크바스토 프라임"
+   ]
+  },
+  {
+   "material": "매그너스 프라임",
+   "usedFor": [
+    "아크매그너스 프라임"
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "name": "가라",
+   "blueprint": "사야의 기도",
+   "neuroptics": "시터스 의뢰 T3",
+   "chassis": "시터스 의뢰 T1",
+   "systems": "시터스 의뢰 T2"
+  },
+  {
+   "name": "가루다",
+   "blueprint": "복스 솔라리스",
+   "neuroptics": "포르투나 의뢰 T3",
+   "chassis": "포르투나 의뢰 T1",
+   "systems": "포르투나 의뢰 T2"
+  },
+  {
+   "name": "가우스",
+   "blueprint": "상점",
+   "neuroptics": "세드나 교란 (Kappa) C",
+   "chassis": "세드나 교란 (Kappa) C",
+   "systems": "세드나 교란 (Kappa) C"
+  },
+  {
+   "name": "그렌델",
+   "blueprint": "상점",
+   "neuroptics": "중재 로케이터 (생존)",
+   "chassis": "중재 로케이터 (방어)",
+   "systems": "중재 로케이터 (발굴)"
+  },
+  {
+   "name": "나린",
+   "blueprint": "자리만 섬멸 / 이동방어 / 세팔론 멜리카 구매",
+   "neuroptics": "보이드 범람 / 세팔론 멜리카 구매",
+   "chassis": "보이드 홍수 / 세팔론 멜리카 구매",
+   "systems": "보이드 대격전 / 세팔론 멜리카 구매"
+  },
+  {
+   "name": "나이더스",
+   "blueprint": "글래스트의 한 수",
+   "neuroptics": "에리스 인페스티드 인양 (Oestrus)",
+   "chassis": "에리스 인페스티드 인양 (Oestrus)",
+   "systems": "에리스 인페스티드 인양 (Oestrus)"
+  },
+  {
+   "name": "나타",
+   "blueprint": "클랜 도장 텐노 연구소",
+   "neuroptics": "클랜 도장 텐노 연구소",
+   "chassis": "클랜 도장 텐노 연구소",
+   "systems": "클랜 도장 텐노 연구소"
+  },
+  {
+   "name": "네크로스",
+   "blueprint": "상점",
+   "neuroptics": "레펜티스 (데이모스 Magnacidium)",
+   "chassis": "레펜티스 (데이모스 Magnacidium)",
+   "systems": "레펜티스 (데이모스 Magnacidium)"
+  },
+  {
+   "name": "노바",
+   "blueprint": "상점",
+   "neuroptics": "랩터 (유로파 Naamah)",
+   "chassis": "랩터 (유로파 Naamah)",
+   "systems": "랩터 (유로파 Naamah)"
+  },
+  {
+   "name": "놋코",
+   "blueprint": "나이트캡 의뢰 C",
+   "neuroptics": "나이트캡 의뢰 B / C",
+   "chassis": "나이트캡 의뢰 B / C",
+   "systems": "나이트캡 의뢰 B / C"
+  },
+  {
+   "name": "닉스",
+   "blueprint": "상점",
+   "neuroptics": "포리드 (인페스티드 침공)",
+   "chassis": "포리드 (인페스티드 침공)",
+   "systems": "포리드 (인페스티드 침공)"
+  },
+  {
+   "name": "다가스",
+   "blueprint": "신디케이트 평판 - 나락의 비컨 구매후 세레스 나락 지대 플레이 보상으로 얻은 허망의 가시를 클랜 도장 다가스 할로우에서 교환",
+   "neuroptics": "신디케이트 평판 - 나락의 비컨 구매후 세레스 나락 지대 플레이 보상으로 얻은 허망의 가시를 클랜 도장 다가스 할로우에서 교환",
+   "chassis": "신디케이트 평판 - 나락의 비컨 구매후 세레스 나락 지대 플레이 보상으로 얻은 허망의 가시를 클랜 도장 다가스 할로우에서 교환",
+   "systems": "신디케이트 평판 - 나락의 비컨 구매후 세레스 나락 지대 플레이 보상으로 얻은 허망의 가시를 클랜 도장 다가스 할로우에서 교환"
+  },
+  {
+   "name": "단테",
+   "blueprint": "해부의 성역 교란 (Armatus) C / 해부의 성역 로이드 구매",
+   "neuroptics": "해부의 성역 교란 (Armatus) C / 해부의 성역 로이드 구매",
+   "chassis": "해부의 성역 교란 (Armatus) C / 해부의 성역 로이드 구매",
+   "systems": "해부의 성역 교란 (Armatus) C / 해부의 성역 로이드 구매"
+  },
+  {
+   "name": "라보스",
+   "blueprint": "엔트라티 평판",
+   "neuroptics": "엔트라티 평판",
+   "chassis": "엔트라티 평판",
+   "systems": "엔트라티 평판"
+  },
+  {
+   "name": "라이노",
+   "blueprint": "상점",
+   "neuroptics": "자칼 (금성 Fossa)",
+   "chassis": "자칼 (금성 Fossa)",
+   "systems": "자칼 (금성 Fossa)"
+  },
+  {
+   "name": "레버넌트",
+   "blueprint": "레버넌트의 가면",
+   "neuroptics": "시터스 의뢰 T5",
+   "chassis": "시터스 의뢰 T4",
+   "systems": "시터스 의뢰 T3"
+  },
+  {
+   "name": "로키",
+   "blueprint": "상점",
+   "neuroptics": "하이에나 무리 (해왕성 Psamathe)",
+   "chassis": "하이에나 무리 (해왕성 Psamathe)",
+   "systems": "하이에나 무리 (해왕성 Psamathe)"
+  },
+  {
+   "name": "림보",
+   "blueprint": "상점",
+   "neuroptics": "림보의 정리",
+   "chassis": "림보의 정리",
+   "systems": "림보의 정리"
+  },
+  {
+   "name": "매그",
+   "blueprint": "상점",
+   "neuroptics": "서전트 (포보스 Iliad)",
+   "chassis": "서전트 (포보스 Iliad)",
+   "systems": "서전트 (포보스 Iliad)"
+  },
+  {
+   "name": "메사",
+   "blueprint": "상점",
+   "neuroptics": "뮤탈리스트 알라드 V (에리스)",
+   "chassis": "뮤탈리스트 알라드 V (에리스)",
+   "systems": "뮤탈리스트 알라드 V (에리스)"
+  },
+  {
+   "name": "미라지",
+   "blueprint": "상점",
+   "neuroptics": "숨겨진 메시지",
+   "chassis": "숨겨진 메시지",
+   "systems": "숨겨진 메시지"
+  },
+  {
+   "name": "바루크",
+   "blueprint": "복스 솔라리스 평판",
+   "neuroptics": "복스 솔라리스 평판",
+   "chassis": "복스 솔라리스 평판",
+   "systems": "복스 솔라리스 평판"
+  },
+  {
+   "name": "바우반",
+   "blueprint": "상점",
+   "neuroptics": "나이트웨이브 크레드 교환",
+   "chassis": "나이트웨이브 크레드 교환",
+   "systems": "나이트웨이브 크레드 교환"
+  },
+  {
+   "name": "발키르",
+   "blueprint": "상점",
+   "neuroptics": "알라드 V (목성 Themisto)",
+   "chassis": "알라드 V (목성 Themisto)",
+   "systems": "알라드 V (목성 Themisto)"
+  },
+  {
+   "name": "밴쉬",
+   "blueprint": "클랜 도장 텐노 연구소",
+   "neuroptics": "클랜 도장 텐노 연구소",
+   "chassis": "클랜 도장 텐노 연구소",
+   "systems": "클랜 도장 텐노 연구소"
+  },
+  {
+   "name": "보루나",
+   "blueprint": "루아 회합 생존 (Yuvarium / Circulus) C / 자리만 욘타 구매",
+   "neuroptics": "루아 회합 생존 (Yuvarium / Circulus) C / 자리만 욘타 구매",
+   "chassis": "루아 회합 생존 (Yuvarium / Circulus) C / 자리만 욘타 구매",
+   "systems": "루아 회합 생존 (Yuvarium / Circulus) C / 자리만 욘타 구매"
+  },
+  {
+   "name": "볼트",
+   "blueprint": "클랜 도장 텐노 연구소",
+   "neuroptics": "클랜 도장 텐노 연구소",
+   "chassis": "클랜 도장 텐노 연구소",
+   "systems": "클랜 도장 텐노 연구소"
+  },
+  {
+   "name": "새린",
+   "blueprint": "상점",
+   "neuroptics": "켈라 드 싸임 (세드나 Merrow)",
+   "chassis": "켈라 드 싸임 (세드나 Merrow)",
+   "systems": "켈라 드 싸임 (세드나 Merrow)"
+  },
+  {
+   "name": "세바고스",
+   "blueprint": "템페스타리의 부름",
+   "neuroptics": "보이드 폭풍 (명왕성 / 해왕성 / 베일 프록시마)",
+   "chassis": "보이드 폭풍 (명왕성 / 해왕성 / 베일 프록시마)",
+   "systems": "보이드 폭풍 (명왕성 / 해왕성 / 베일 프록시마)"
+  },
+  {
+   "name": "스티아낙스",
+   "blueprint": "칼의 주둔지 평판",
+   "neuroptics": "칼의 주둔지 평판",
+   "chassis": "칼의 주둔지 평판",
+   "systems": "칼의 주둔지 평판"
+  },
+  {
+   "name": "시리우스 & 오리온",
+   "blueprint": "옥빛의 그림자: 성좌들",
+   "neuroptics": "천왕성 프록시마 (쿠바의 마녀 or 스코리아의 천사) or 폰티스탑 NPC 구매",
+   "chassis": "천왕성 프록시마 (쿠바의 마녀 or 스코리아의 천사) or 폰티스탑 NPC 구매",
+   "systems": "천왕성 프록시마 (쿠바의 마녀 or 스코리아의 천사) or 폰티스탑 NPC 구매"
+  },
+  {
+   "name": "시트린",
+   "blueprint": "화성 거울상 방어 (Tyana Pass) C / 데이모스 오탁 구매",
+   "neuroptics": "화성 거울상 방어 (Tyana Pass) C / 데이모스 오탁 구매",
+   "chassis": "화성 거울상 방어 (Tyana Pass) C / 데이모스 오탁 구매",
+   "systems": "화성 거울상 방어 (Tyana Pass) C / 데이모스 오탁 구매"
+  },
+  {
+   "name": "아틀라스",
+   "blueprint": "조르다스 수칙",
+   "neuroptics": "조르다스 골렘 (에리스)",
+   "chassis": "조르다스 골렘 (에리스)",
+   "systems": "조르다스 골렘 (에리스)"
+  },
+  {
+   "name": "애쉬",
+   "blueprint": "상점",
+   "neuroptics": "해왕성 프록시마: 방어/생존 A",
+   "chassis": "명왕성 프록시마: 방어/생존 A",
+   "systems": "금성 프록시마: 방어/생존 A"
+  },
+  {
+   "name": "야렐리",
+   "blueprint": "파도의 기수",
+   "neuroptics": "클랜 도장 벤트키드 맞춤 연구소",
+   "chassis": "클랜 도장 벤트키드 맞춤 연구소",
+   "systems": "클랜 도장 벤트키드 맞춤 연구소"
+  },
+  {
+   "name": "엑스칼리버",
+   "blueprint": "상점",
+   "neuroptics": "렉 크릴 중위 (화성 War)",
+   "chassis": "렉 크릴 중위 (화성 War)",
+   "systems": "렉 크릴 중위 (화성 War)"
+  },
+  {
+   "name": "엠버",
+   "blueprint": "상점",
+   "neuroptics": "사가스 럭 장군 (토성 Tethys)",
+   "chassis": "사가스 럭 장군 (토성 Tethys)",
+   "systems": "사가스 럭 장군 (토성 Tethys)"
+  },
+  {
+   "name": "오공",
+   "blueprint": "클랜 도장 텐노 연구소",
+   "neuroptics": "클랜 도장 텐노 연구소",
+   "chassis": "클랜 도장 텐노 연구소",
+   "systems": "클랜 도장 텐노 연구소"
+  },
+  {
+   "name": "오락시아",
+   "blueprint": "두비리 - 섬을 엮는 자 / 도미존 아크리티스로부터 구매",
+   "neuroptics": "두비리 - 섬을 엮는 자 / 도미존 아크리티스로부터 구매",
+   "chassis": "두비리 - 섬을 엮는 자 / 도미존 아크리티스로부터 구매",
+   "systems": "두비리 - 섬을 엮는 자 / 도미존 아크리티스로부터 구매"
+  },
+  {
+   "name": "오베론",
+   "blueprint": "상점",
+   "neuroptics": "지구 프록시마",
+   "chassis": "토성 프록시마",
+   "systems": "지구 프록시마"
+  },
+  {
+   "name": "옥타비아",
+   "blueprint": "옥타비아의 찬가",
+   "neuroptics": "데이모스 생존 (Terrorem) C",
+   "chassis": "루아 화음 퍼즐",
+   "systems": "루아 크로스파이어 섬멸 (Plato) 숨겨진 저장고 A"
+  },
+  {
+   "name": "우리엘",
+   "blueprint": "옛 평화",
+   "neuroptics": "디센디아 21층 / 마피카로 교환",
+   "chassis": "디센디아 21층 / 마피카로 교환",
+   "systems": "디센디아 21층 / 마피카로 교환"
+  },
+  {
+   "name": "위습",
+   "blueprint": "로팔로리스트 (목성)",
+   "neuroptics": "로팔로리스트 (목성)",
+   "chassis": "로팔로리스트 (목성)",
+   "systems": "로팔로리스트 (목성)"
+  },
+  {
+   "name": "이나로스",
+   "blueprint": "이나로스의 모래",
+   "neuroptics": "이나로스의 모래",
+   "chassis": "이나로스의 모래",
+   "systems": "이나로스의 모래"
+  },
+  {
+   "name": "이바라",
+   "blueprint": "상점",
+   "neuroptics": "첩보 T3 (lv 26+)",
+   "chassis": "첩보 T2 (lv 16-25)",
+   "systems": "첩보 T1 (lv 1-15)"
+  },
+  {
+   "name": "이쿼녹스",
+   "blueprint": "상점",
+   "neuroptics": "틸 레거 (천왕성 Titania) - 데이 BP/N/C/S, 나이트 BP/N/C/S 총 8개",
+   "chassis": "틸 레거 (천왕성 Titania) - 데이 BP/N/C/S, 나이트 BP/N/C/S 총 8개",
+   "systems": "틸 레거 (천왕성 Titania) - 데이 BP/N/C/S, 나이트 BP/N/C/S 총 8개"
+  },
+  {
+   "name": "자이어",
+   "blueprint": "자리만 의뢰 T4/T5",
+   "neuroptics": "자리만 의뢰 T1",
+   "chassis": "자리만 의뢰 T2",
+   "systems": "자리만 의뢰 T3"
+  },
+  {
+   "name": "자쿠",
+   "blueprint": "데이모스의 심장",
+   "neuroptics": "네크랄리스크 의뢰 T2",
+   "chassis": "네크랄리스크 의뢰 T5",
+   "systems": "네크랄리스크 의뢰 T4"
+  },
+  {
+   "name": "제이드",
+   "blueprint": "옥빛의 그림자",
+   "neuroptics": "천왕성 상승 (Brutus) A / 드리프터의 야영지 오디스 상점",
+   "chassis": "천왕성 상승 (Brutus) A / 드리프터의 야영지 오디스 상점",
+   "systems": "천왕성 상승 (Brutus) A / 드리프터의 야영지 오디스 상점"
+  },
+  {
+   "name": "제피르",
+   "blueprint": "클랜 도장 텐노 연구소",
+   "neuroptics": "클랜 도장 텐노 연구소",
+   "chassis": "클랜 도장 텐노 연구소",
+   "systems": "클랜 도장 텐노 연구소"
+  },
+  {
+   "name": "칼리반",
+   "blueprint": "상점",
+   "neuroptics": "나르메르 의뢰 C",
+   "chassis": "나르메르 의뢰 B",
+   "systems": "나르메르 의뢰 A"
+  },
+  {
+   "name": "코라",
+   "blueprint": "상점 / 생츄어리 맹습",
+   "neuroptics": "생츄어리 맹습",
+   "chassis": "생츄어리 맹습",
+   "systems": "생츄어리 맹습"
+  },
+  {
+   "name": "코르벡스",
+   "blueprint": "벽 속의 속삭임 / 새3호 (50,000평판)",
+   "neuroptics": "해부의 성역 의뢰 T1 / 새3호 (20,000평판)",
+   "chassis": "해부의 성역 의뢰 T2 / 새3호 (20,000평판)",
+   "systems": "해부의 성역 의뢰 T3 / 새3호 (20,000평판)"
+  },
+  {
+   "name": "코우메이",
+   "blueprint": "선행퀘 - 사야의 기도, 각성의 순간 지구 사야의 예지몽 A / 코우메이의 신사 상점 (지구 시터스)",
+   "neuroptics": "선행퀘 - 사야의 기도, 각성의 순간 지구 사야의 예지몽 A / 코우메이의 신사 상점 (지구 시터스)",
+   "chassis": "선행퀘 - 사야의 기도, 각성의 순간 지구 사야의 예지몽 A / 코우메이의 신사 상점 (지구 시터스)",
+   "systems": "선행퀘 - 사야의 기도, 각성의 순간 지구 사야의 예지몽 A / 코우메이의 신사 상점 (지구 시터스)"
+  },
+  {
+   "name": "쿨레르보",
+   "blueprint": "아크리티스 상점 (두비리)",
+   "neuroptics": "아크리티스 상점 (두비리)",
+   "chassis": "아크리티스 상점 (두비리)",
+   "systems": "아크리티스 상점 (두비리)"
+  },
+  {
+   "name": "크로마",
+   "blueprint": "낯선 신비",
+   "neuroptics": "천왕성 교차점",
+   "chassis": "해왕성 교차점",
+   "systems": "명왕성 교차점"
+  },
+  {
+   "name": "트리니티",
+   "blueprint": "상점",
+   "neuroptics": "앰뷸라스 (명왕성 Hades)",
+   "chassis": "앰뷸라스 (명왕성 Hades)",
+   "systems": "앰뷸라스 (명왕성 Hades)"
+  },
+  {
+   "name": "티타니아",
+   "blueprint": "백은의 숲",
+   "neuroptics": "백은의 숲",
+   "chassis": "백은의 숲",
+   "systems": "백은의 숲"
+  },
+  {
+   "name": "템플",
+   "blueprint": "홀바니아 무대 방어 (솔스티스 광장) A: 0.97% / B: 1.98% / C: 4.58%",
+   "neuroptics": "홀바니아 무대 방어 (솔스티스 광장) A: 0.97% / B: 1.98% / C: 4.58%",
+   "chassis": "홀바니아 무대 방어 (솔스티스 광장) A: 0.97% / B: 1.98% / C: 4.58%",
+   "systems": "홀바니아 무대 방어 (솔스티스 광장) A: 0.97% / B: 1.98% / C: 4.58%"
+  },
+  {
+   "name": "폴리",
+   "blueprint": "금성 베스퍼 릴레이 (폴리의 사냥) or 아무 릴레이에서 지망생 조르바와 교환",
+   "neuroptics": "금성 베스퍼 릴레이 (폴리의 사냥) or 아무 릴레이에서 지망생 조르바와 교환",
+   "chassis": "금성 베스퍼 릴레이 (폴리의 사냥) or 아무 릴레이에서 지망생 조르바와 교환",
+   "systems": "금성 베스퍼 릴레이 (폴리의 사냥) or 아무 릴레이에서 지망생 조르바와 교환"
+  },
+  {
+   "name": "프로스트",
+   "blueprint": "상점",
+   "neuroptics": "캡틴 보어 / 렉 크릴 중위 (세레스 Exta)",
+   "chassis": "캡틴 보어 / 렉 크릴 중위 (세레스 Exta)",
+   "systems": "캡틴 보어 / 렉 크릴 중위 (세레스 Exta)"
+  },
+  {
+   "name": "프로티아",
+   "blueprint": "교착 프로토콜",
+   "neuroptics": "그라넘 보이드: 일반형 C",
+   "chassis": "그라넘 보이드: 모범형 C",
+   "systems": "그라넘 보이드: 정점형 C"
+  },
+  {
+   "name": "하이드로이드",
+   "blueprint": "상점",
+   "neuroptics": "베이 헥 의원 (지구)",
+   "chassis": "베이 헥 의원 (지구)",
+   "systems": "베이 헥 의원 (지구)"
+  },
+  {
+   "name": "해로우",
+   "blueprint": "해로우의 사슬",
+   "neuroptics": "쿠바 요새 첩보 (Pago) A 쿠바 요새 생존 (Taveuni) C",
+   "chassis": "보이드 균열 적",
+   "systems": "(행성 무관) 탈주 B / C 쿠바 요새 생존 (Taveuni) C"
+  },
+  {
+   "name": "힐드린",
+   "blueprint": "복스 솔라리스 평판",
+   "neuroptics": "익스플로이터 오브 (오브 협곡)",
+   "chassis": "익스플로이터 오브 (오브 협곡)",
+   "systems": "익스플로이터 오브 (오브 협곡)"
+  },
+  {
+   "name": "Cyte-09",
+   "blueprint": "헥스",
+   "neuroptics": "홀바니아 의뢰 T2 / T1 / T3 or 헥스 평판 구매",
+   "chassis": "홀바니아 의뢰 T2 / T1 / T3 or 헥스 평판 구매",
+   "systems": "홀바니아 의뢰 T2 / T1 / T3 or 헥스 평판 구매"
+  }
+ ],
+ "primes": {
+  "nextResurgence": "2026-12-11",
+  "groups": [
+   {
+    "status": "영구 미단종",
+    "category": "워프레임",
+    "items": [
+     "닉스 프라임",
+     "발키르 프라임"
+    ]
+   },
+   {
+    "status": "영구 미단종",
+    "category": "주무기",
+    "items": [
+     "버스튼 프라임",
+     "브래튼 프라임",
+     "세르노스 프라임",
+     "패리스 프라임"
+    ]
+   },
+   {
+    "status": "영구 미단종",
+    "category": "보조 무기",
+    "items": [
+     "렉스 프라임",
+     "브롱코 프라임",
+     "아크브롱코 프라임",
+     "히코우 프라임"
+    ]
+   },
+   {
+    "status": "영구 미단종",
+    "category": "근접 무기",
+    "items": [
+     "벤카 프라임",
+     "신도 프라임",
+     "오르도스 프라임",
+     "팽 프라임",
+     "워 프라임"
+    ]
+   },
+   {
+    "status": "영구 미단종",
+    "category": "아크건/아크윙",
+    "items": []
+   },
+   {
+    "status": "영구 미단종",
+    "category": "센티넬/기타",
+    "items": []
+   },
+   {
+    "status": "단종 예정순",
+    "category": "워프레임",
+    "items": [
+     "라보스 프라임",
+     "야렐리 프라임",
+     "칼리반 프라임",
+     "자이어 프라임",
+     "보루나 프라임",
+     "스티아낙스 프라임",
+     "시트린 프라임"
+    ]
+   },
+   {
+    "status": "단종 예정순",
+    "category": "주무기",
+    "items": [
+     "세도 프라임",
+     "다이큐 프라임",
+     "바다르야 프라임",
+     "알터녹스 프라임",
+     "페리게일 프라임",
+     "아펜티스 프라임",
+     "스테플로스 프라임"
+    ]
+   },
+   {
+    "status": "단종 예정순",
+    "category": "보조 무기",
+    "items": [
+     "콤프렛사 프라임",
+     "아쏘다이 프라임"
+    ]
+   },
+   {
+    "status": "단종 예정순",
+    "category": "근접 무기",
+    "items": [
+     "듀얼조런 프라임",
+     "베나토 프라임",
+     "캐스트렐 프라임",
+     "사로팡 프라임",
+     "코루펠 프라임"
+    ]
+   },
+   {
+    "status": "단종 예정순",
+    "category": "아크건/아크윙",
+    "items": []
+   },
+   {
+    "status": "단종 예정순",
+    "category": "센티넬/기타",
+    "items": []
+   },
+   {
+    "status": "리서전스 (복각)",
+    "category": "워프레임",
+    "items": [
+     "하이드로이드 프라임",
+     "세바고스 프라임"
+    ]
+   },
+   {
+    "status": "리서전스 (복각)",
+    "category": "주무기",
+    "items": []
+   },
+   {
+    "status": "리서전스 (복각)",
+    "category": "보조 무기",
+    "items": [
+     "발리스티카 프라임",
+     "에피타프 프라임"
+    ]
+   },
+   {
+    "status": "리서전스 (복각)",
+    "category": "근접 무기",
+    "items": [
+     "나미 스카일라 프라임"
+    ]
+   },
+   {
+    "status": "리서전스 (복각)",
+    "category": "아크건/아크윙",
+    "items": []
+   },
+   {
+    "status": "리서전스 (복각)",
+    "category": "센티넬/기타",
+    "items": [
+     "노틸러스 프라임"
+    ]
+   },
+   {
+    "status": "바로 키티어 전용 성유물",
+    "category": "워프레임",
+    "items": [
+     "볼트 프라임"
+    ]
+   },
+   {
+    "status": "바로 키티어가 완제품 판매 (성유물 X)",
+    "category": "주무기",
+    "items": [
+     "고트바 프라임"
+    ]
+   },
+   {
+    "status": "바로 키티어 전용 성유물",
+    "category": "보조 무기",
+    "items": [
+     "렉스 프라임",
+     "아클렉스 프라임",
+     "매그너스 프라임",
+     "아크매그너스 프라임",
+     "바스토 프라임",
+     "아크바스토 프라임"
+    ]
+   },
+   {
+    "status": "바로 키티어 전용 성유물",
+    "category": "근접 무기",
+    "items": []
+   },
+   {
+    "status": "바로 키티어 전용 성유물",
+    "category": "아크건/아크윙",
+    "items": [
+     "오도나타 프라임"
+    ]
+   },
+   {
+    "status": "바로 키티어 전용 성유물",
+    "category": "센티넬/기타",
+    "items": []
+   }
+  ]
+ }
+}

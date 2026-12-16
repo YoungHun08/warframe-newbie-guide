@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>시세 검색</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/price.ts"></script>
+  </head>
+  <body class="price">
+    <input id="q" type="search" placeholder="아이템 이름 (한글 또는 영어), 예: 애쉬 프라임" autofocus />
+    <p id="status" class="muted small">아이템 목록을 불러오는 중...</p>
+    <ul id="results" class="results"></ul>
+    <section id="detail" hidden>
+      <h2 id="d-name"></h2>
+      <div class="stats">
+        <div><span class="muted small">접속 중 최저가</span><strong id="d-low">-</strong></div>
+        <div><span class="muted small">최저 5명 평균</span><strong id="d-avg">-</strong></div>
+        <div><span class="muted small">48시간 거래 중앙값</span><strong id="d-median">-</strong></div>
+      </div>
+      <p id="d-volume" class="muted small"></p>
+      <ul id="d-sellers" class="sellers"></ul>
+      <button id="d-open" class="ghost">warframe.market에서 열기</button>
+    </section>
+    <p class="muted small foot">Esc: 창 숨기기 · 데이터: warframe.market</p>
+  </body>
+</html>
