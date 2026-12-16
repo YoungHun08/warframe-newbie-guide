@@ -3,6 +3,7 @@ import { renderFrames } from "./pages/frames";
 import { renderGuides } from "./pages/guides";
 import { renderHome } from "./pages/home";
 import { renderLearn } from "./pages/learn";
+import { renderQuests } from "./pages/quests";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
@@ -19,6 +20,8 @@ function route() {
   switch (section) {
     case "learn":
       return renderLearn(page, read?.[1]);
+    case "quests":
+      return renderQuests(page);
     case "guides":
       return renderGuides(page);
     case "frames":

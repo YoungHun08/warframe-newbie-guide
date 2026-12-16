@@ -1,8 +1,8 @@
 // 시작 로드맵: 뉴비가 순서대로 따라갈 단계와 퀘스트 체크리스트.
-import quests from "../data/quests-official.json";
 import { articleById } from "../content/articles";
-import { findGuide, GUIDES, type Guide } from "../lib/guides";
+import { findGuide, type Guide } from "../lib/guides";
 import { countDone, isDone, setDone } from "../lib/progress";
+import { mainProgress } from "./quests";
 import { icon } from "../icons";
 import { esc, guideLi } from "../ui";
 
@@ -86,7 +86,6 @@ const STEPS: Step[] = [
   },
 ];
 
-const QUEST_SUBS = ["메인 퀘스트", "교차점", "사이드 퀘스트"];
 
 function stepHtml(s: Step, i: number, current: number): string {
   const guides = s.guides.map((t) => findGuide(t)).filter((g): g is Guide => !!g);
@@ -119,45 +118,13 @@ function ring(done: number, total: number): string {
     <text x="60" y="78" text-anchor="middle" class="ring-sub">${done}/${total} 단계</text></svg>`;
 }
 
-function questLabel(g: Guide): string {
-  // "워프레임 뉴비 가이드 (메인 퀘스트 - 새로운 전쟁 2)" -> "새로운 전쟁"
-  const m = g.title.match(/\((?:튜토리얼|메인 퀘스트|사이드 퀘스트|교차점) - ([^)]+)\)/);
-  if (m) return m[1].replace(/ \d+$/, "");
-  const q = QUEST_INFO.find((x) => g.title.startsWith(x.ko));
-  return q ? q.ko : g.title;
-}
-
-const QUEST_INFO = quests as { en: string; ko: string; desc: string }[];
-
-interface QuestItem {
-  sub: string;
-  name: string;
-  desc?: string;
-  guides: Guide[];
-}
-
-/** 시트의 퀘스트 공략 글을 퀘스트 단위로 묶고, 공식 퀘스트 설명을 붙인다. */
-function questItems(list: Guide[]): QuestItem[] {
-  const out: QuestItem[] = [];
-  for (const g of list) {
-    const name = questLabel(g);
-    const prev = out.find((q) => q.sub === g.sub && q.name === name);
-    if (prev) prev.guides.push(g);
-    else out.push({ sub: g.sub, name, desc: QUEST_INFO.find((q) => q.ko === name)?.desc, guides: [g] });
-  }
-  return out;
-}
-
 export function renderHome(root: HTMLElement) {
-  const items = questItems(GUIDES.filter((g) => QUEST_SUBS.includes(g.sub) && g.tab.startsWith("뉴비")));
-  // 체크 기록 키는 첫 공략글 주소 (이전 버전과 호환)
-  const questIds = items.map((q) => `q:${q.guides[0].url}`);
   const stepIds = STEPS.map((s) => s.id);
 
   const draw = () => {
     const current = STEPS.findIndex((x) => !isDone(x.id));
     const next = STEPS[current];
-    const qDone = countDone(questIds);
+    const qp = mainProgress();
     root.innerHTML = `
       <section class="hero">
         <div class="hero-text">
@@ -168,29 +135,19 @@ export function renderHome(root: HTMLElement) {
         </div>
         <div class="hero-side">
           ${ring(countDone(stepIds), stepIds.length)}
-          <div class="mini-bar"><span>퀘스트</span><div class="bar"><i style="width:${(qDone / questIds.length) * 100}%"></i></div><b>${qDone}/${questIds.length}</b></div>
+          <a class="mini-bar" href="#quests"><span>메인 퀘스트</span><div class="bar"><i style="width:${(qp.done / qp.total) * 100}%"></i></div><b>${qp.done}/${qp.total}</b></a>
         </div>
       </section>
       <nav class="track">${STEPS.map(
         (x, i) => `<a href="#${x.id}" class="track-node ${isDone(x.id) ? "done" : i === current ? "current" : ""}">${isDone(x.id) ? icon("check") : icon(x.icon)}<span>${x.short}</span></a>`,
       ).join('<i class="track-line"></i>')}</nav>
       <div class="timeline">${STEPS.map((x, i) => stepHtml(x, i, current)).join("")}</div>
-      <section class="card">
-        <h2>퀘스트 순서 체크리스트</h2>
-        <p class="muted">메인 퀘스트는 위에서부터 순서대로 진행돼요. 퀘스트 이름을 누르면 게임 속 소개와 공략글이 펼쳐져요.
-        <a href="#read-quests">퀘스트 순서와 스토리 읽기</a></p>
-        ${QUEST_SUBS.map((sub) => {
-          const qs = items.filter((q) => q.sub === sub);
-          return `<h3>${sub}</h3><ol class="quests">${qs
-            .map((q) => {
-              const id = `q:${q.guides[0].url}`;
-              return `<li><details><summary><input type="checkbox" data-id="${esc(id)}" ${isDone(id) ? "checked" : ""}/> <b>${esc(q.name)}</b></summary>
-                ${q.desc ? `<p class="quest-desc">${esc(q.desc)}</p>` : ""}
-                <ul class="guides">${q.guides.map((g) => guideLi(g)).join("")}</ul></details></li>`;
-            })
-            .join("")}</ol>`;
-        }).join("")}
-      </section>`;
+      <a class="card quest-link" href="#quests">
+        ${icon("scroll", "big")}
+        <span><b>퀘스트 순서 보기</b><small>메인 퀘스트 ${qp.done}/${qp.total} 완료${qp.next ? ` · 다음 차례: ${esc(qp.next)}` : ""}</small>
+        <em>메인 스토리를 순서대로, 사이드 퀘스트는 열리는 시점에 맞춰 정리했어요.</em></span>
+        <i>→</i>
+      </a>`;
     // 단계 바로가기: 주소(#)를 바꾸지 않고 스크롤만 한다.
     root.querySelectorAll<HTMLAnchorElement>('a[href^="#step-"]').forEach((a) =>
       a.addEventListener("click", (e) => {

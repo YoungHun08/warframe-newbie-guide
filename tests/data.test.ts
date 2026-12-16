@@ -53,3 +53,19 @@ describe("articles", () => {
     expect(ARTICLES.every((a) => /^[a-z0-9-]+$/.test(a.id))).toBe(true);
   });
 });
+
+import { ARCS, FREE_SIDES, type QuestEntry } from "../src/content/quest-order";
+import questsOfficial from "../src/data/quests-official.json";
+
+describe("quest order", () => {
+  const all = (l: QuestEntry[]): QuestEntry[] => l.flatMap((q) => [q, ...all(q.sides ?? [])]);
+  const entries = [...all(ARCS.flatMap((a) => a.quests)), ...FREE_SIDES];
+  it("every quest has a Korean name", () => {
+    const ko = new Set((questsOfficial as { en: string }[]).map((q) => q.en.toLowerCase()));
+    for (const q of entries) expect(q.ko || ko.has(q.en.toLowerCase()), q.en).toBeTruthy();
+  });
+  it("no quest listed twice", () => {
+    const names = entries.map((q) => q.en);
+    expect(new Set(names).size).toBe(names.length);
+  });
+});
