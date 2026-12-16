@@ -32,6 +32,16 @@ function route() {
   }
 }
 
+// 이미지가 안 뜨면(오프라인, 미리보기 등) 숨기고 첫 글자 자리표시자를 보여준다.
+document.addEventListener(
+  "error",
+  (e) => {
+    const t = e.target as HTMLElement;
+    if (t instanceof HTMLImageElement) t.classList.add("broken");
+  },
+  true,
+);
+
 window.addEventListener("hashchange", () => {
   route();
   window.scrollTo(0, 0);

@@ -25,7 +25,7 @@ const out = frames
     const k = ko[f.uniqueName] ?? {};
     const abilities = f.abilities.map((a, i) => {
       const ka = k.abilities?.find((x) => x.abilityUniqueName === a.uniqueName) ?? k.abilities?.[i];
-      return { name: ka?.abilityName ?? a.name, desc: ka?.description ?? a.description };
+      return { name: ka?.abilityName ?? a.name, desc: ka?.description ?? a.description, img: a.imageName ?? "" };
     });
     const parts = (f.components ?? [])
       .map((c) => compByName.get(c.uniqueName) ?? { name: c.uniqueName.split("/").pop(), uniqueName: c.uniqueName })
@@ -49,6 +49,7 @@ const out = frames
       mr: f.masteryReq ?? 0,
       released: f.introduced?.date ?? "",
       wiki: f.wikiaUrl ?? "",
+      img: f.imageName ?? "",
       parts,
     };
   })

@@ -2,6 +2,7 @@
 import official from "../data/frames-official.json";
 import tables from "../data/tables.json";
 import { GUIDES, norm } from "../lib/guides";
+import { icon, imgUrl } from "../icons";
 import { $, esc, guideLi } from "../ui";
 
 interface FrameSource {
@@ -17,11 +18,12 @@ interface Official {
   prime: boolean;
   desc: string;
   passive: string;
-  abilities: { name: string; desc: string }[];
+  abilities: { name: string; desc: string; img: string }[];
   stats: { health: number; shield: number; armor: number; energy: number; sprint: number };
   mr: number;
   released: string;
   wiki: string;
+  img: string;
   parts: { part: string; drops: { where: string; chance: number }[] }[];
 }
 const SOURCES = tables.frames as FrameSource[];
@@ -39,6 +41,14 @@ export const FRAMES = allFrames();
 
 let showPrimes = false;
 
+const offByName = new Map(OFFICIAL.map((f) => [f.ko, f]));
+/** 이미지 + 이미지가 안 뜰 때 보이는 첫 글자 */
+function pic(name: string, img: string | undefined, cls = "pic"): string {
+  return `<div class="${cls}"><span>${esc(name.slice(0, 1))}</span>${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
+}
+const MAX = { health: 0, shield: 0, armor: 0, energy: 0 };
+for (const f of OFFICIAL) for (const k of Object.keys(MAX) as (keyof typeof MAX)[]) MAX[k] = Math.max(MAX[k], f.stats[k] ?? 0);
+
 export function renderFrames(root: HTMLElement, index?: number) {
   const name = index === undefined ? undefined : FRAMES[index];
   if (!name) return renderList(root);
@@ -54,24 +64,30 @@ export function renderFrames(root: HTMLElement, index?: number) {
   const baseIdx = FRAMES.indexOf(base);
 
   const part = (label: string, v: string | null) => `<tr><th>${label}</th><td>${v ? esc(v) : '<span class="muted">정보 없음</span>'}</td></tr>`;
-  const stat = (label: string, v: number | string) => `<div><span class="muted small">${label}</span><strong>${esc(String(v))}</strong></div>`;
+  const stat = (label: string, k: keyof typeof MAX, cls: string) => {
+    const v = off!.stats[k] ?? 0;
+    return `<div class="stat-row"><span>${label}</span><div class="bar"><i class="${cls}" style="width:${Math.max(4, (v / MAX[k]) * 100)}%"></i></div><b>${v}</b></div>`;
+  };
 
   root.innerHTML = `
     <a href="#frames" class="muted">← 워프레임 목록</a>
-    <div class="row between">
-      <h1>${esc(name)} ${off ? `<span class="muted small">${esc(off.en)}</span>` : ""}</h1>
-      ${name !== base && baseIdx >= 0 ? `<a class="btn ghost" href="#frame-${baseIdx}">일반 ${esc(base)} 보기</a>` : primeIdx >= 0 ? `<a class="btn ghost" href="#frame-${primeIdx}">${esc(base)} 프라임 보기</a>` : ""}
-    </div>
-    ${off ? `
-      <section class="card">
-        <p class="lead">${esc(off.desc)}</p>
-        <div class="stats">
-          ${stat("체력", off.stats.health)}${stat("실드", off.stats.shield)}${stat("방어력", off.stats.armor)}${stat("에너지", off.stats.energy)}${stat("필요 마스터리", off.mr)}
+    <section class="frame-hero">
+      ${pic(name, off?.img, "pic portrait")}
+      <div class="fh-body">
+        <div class="row between">
+          <div><h1>${esc(name)}</h1>${off ? `<span class="muted">${esc(off.en)}${off.mr ? ` · 마스터리 ${off.mr} 필요` : ""}${off.released ? ` · ${esc(off.released.slice(0, 4))}년 출시` : ""}</span>` : ""}</div>
+          ${name !== base && baseIdx >= 0 ? `<a class="btn ghost" href="#frame-${baseIdx}">일반 ${esc(base)} 보기</a>` : primeIdx >= 0 ? `<a class="btn ghost" href="#frame-${primeIdx}">${icon("star")} ${esc(base)} 프라임 보기</a>` : ""}
         </div>
-        ${off.passive ? `<p><b>패시브</b> ${esc(off.passive)}</p>` : ""}
-        <ol class="abilities">${off.abilities.map((a) => `<li><b>${esc(a.name)}</b><br/><span>${esc(a.desc)}</span></li>`).join("")}</ol>
-        <p class="muted small">설명과 능력치는 게임 데이터(WFCD warframe-items) 기준이에요.</p>
-      </section>` : ""}
+        ${off ? `<p class="lead">${esc(off.desc)}</p>
+        <div class="stat-bars">${stat("체력", "health", "c-hp")}${stat("실드", "shield", "c-sh")}${stat("방어력", "armor", "c-ar")}${stat("에너지", "energy", "c-en")}</div>` : ""}
+      </div>
+    </section>
+    ${off ? `
+      ${off.passive ? `<p class="note tip">${icon("bulb")}<span><b>패시브</b> ${esc(off.passive)}</span></p>` : ""}
+      <div class="abil-grid">${off.abilities
+        .map((a, i) => `<div class="card abil">${pic(a.name, a.img, "pic abil-pic")}<div><span class="step-no">${i + 1}번 어빌리티</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></div>`)
+        .join("")}</div>
+      <p class="muted small">설명과 능력치는 게임 데이터(WFCD warframe-items) 기준이고, 막대는 전체 워프레임 중 최고값 대비 비율이에요.</p>` : ""}
     <div class="cols">
       <section class="card">
         <h2>얻는 곳</h2>
@@ -106,7 +122,7 @@ function renderList(root: HTMLElement) {
     const f = norm(input.value);
     $("#grid", root).innerHTML = FRAMES.map((n, i) => [n, i] as const)
       .filter(([n]) => (showPrimes || !n.endsWith(" 프라임")) && norm(n).includes(f))
-      .map(([n, i]) => `<a class="frame" href="#frame-${i}">${esc(n)}</a>`)
+      .map(([n, i]) => `<a class="frame" href="#frame-${i}">${pic(n, offByName.get(n)?.img)}<span>${esc(n)}</span></a>`)
       .join("");
   };
   input.addEventListener("input", draw);

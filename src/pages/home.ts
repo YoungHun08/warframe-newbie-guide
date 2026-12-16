@@ -3,6 +3,7 @@ import quests from "../data/quests-official.json";
 import { articleById } from "../content/articles";
 import { findGuide, GUIDES, type Guide } from "../lib/guides";
 import { countDone, isDone, setDone } from "../lib/progress";
+import { icon } from "../icons";
 import { esc, guideLi } from "../ui";
 
 interface Step {
@@ -15,11 +16,15 @@ interface Step {
   link?: { href: string; label: string };
   /** 사이트 안 뉴비 가이드 글 id */
   read: string;
+  icon: string;
+  short: string;
 }
 
 const STEPS: Step[] = [
   {
     id: "step-tutorial",
+    icon: "ship",
+    short: "튜토리얼",
     read: "basics",
     title: "1. 튜토리얼과 첫 워프레임",
     why: "처음 받는 워프레임과 무기로 기본 조작, 함선(오비터) 메뉴, 별자리 지도를 익히는 단계예요.",
@@ -28,6 +33,8 @@ const STEPS: Step[] = [
   },
   {
     id: "step-junctions",
+    icon: "planet",
+    short: "교차점",
     read: "junctions",
     title: "2. 교차점을 뚫어서 별자리 지도 넓히기",
     why: "교차점(행성 사이의 관문)을 깨야 다음 행성이 열려요. 새 자원과 워프레임 부품도 행성마다 달라요.",
@@ -36,6 +43,8 @@ const STEPS: Step[] = [
   },
   {
     id: "step-modding",
+    icon: "mod",
+    short: "모딩",
     read: "modding",
     title: "3. 모딩 기초 익히기",
     why: "워프레임은 장비 레벨보다 '모드' 조합이 강함을 결정해요. 처음엔 범용 모드 몇 개만 잘 올려도 충분해요.",
@@ -44,6 +53,8 @@ const STEPS: Step[] = [
   },
   {
     id: "step-resources",
+    icon: "crystal",
+    short: "자원",
     read: "resources",
     title: "4. 자원과 크레딧 모으기",
     why: "워프레임과 무기를 만들 때마다 자원이 필요해요. 어디서 무엇이 나오는지 알면 시간이 크게 줄어요.",
@@ -53,6 +64,8 @@ const STEPS: Step[] = [
   },
   {
     id: "step-plat",
+    icon: "coin",
+    short: "플래티넘",
     read: "trading",
     title: "5. 플래티넘과 거래",
     why: "플래티넘은 다른 유저와 거래해서도 벌 수 있어요. 대신 나중에 재료로 쓰이는 무기를 팔면 다시 구해야 해요.",
@@ -62,6 +75,8 @@ const STEPS: Step[] = [
   },
   {
     id: "step-routine",
+    icon: "calendar",
+    short: "루틴",
     read: "routine",
     title: "6. 매일·매주 할 일 루틴 만들기",
     why: "매일 초기화되는 평판, 매주 보상이 있는 미션을 챙기면 성장이 빨라요.",
@@ -73,17 +88,35 @@ const STEPS: Step[] = [
 
 const QUEST_SUBS = ["메인 퀘스트", "교차점", "사이드 퀘스트"];
 
-function stepHtml(s: Step): string {
+function stepHtml(s: Step, i: number, current: number): string {
   const guides = s.guides.map((t) => findGuide(t)).filter((g): g is Guide => !!g);
   const done = isDone(s.id);
-  return `<section class="card step ${done ? "done" : ""}">
-    <label class="step-head"><input type="checkbox" data-id="${s.id}" ${done ? "checked" : ""}/> <h2>${esc(s.title)}</h2></label>
-    <p>${esc(s.why)}</p>
-    <ul class="todo">${s.todo.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-    ${guides.length ? `<details ${done ? "" : "open"}><summary>참고할 공략 ${guides.length}개</summary><ul class="guides">${guides.map((g) => guideLi(g)).join("")}</ul></details>` : ""}
-    <p class="row"><a class="btn" href="#read-${s.read}">${esc(articleById(s.read)?.title ?? "")} 읽기</a>
-    ${s.link ? `<a class="btn ghost" href="${s.link.href}">${esc(s.link.label)} →</a>` : ""}</p>
+  const state = done ? "done" : i === current ? "current" : "";
+  return `<section class="tl-item ${state}" id="${s.id}">
+    <div class="tl-node">${done ? icon("check") : icon(s.icon)}</div>
+    <div class="card tl-card">
+      <div class="tl-head">
+        <div><span class="step-no">STEP ${i + 1}</span><h2>${esc(s.title.replace(/^\d+\.\s*/, ""))}</h2></div>
+        <label class="done-toggle"><input type="checkbox" data-id="${s.id}" ${done ? "checked" : ""}/> 완료</label>
+      </div>
+      <p>${esc(s.why)}</p>
+      <div class="todo-chips">${s.todo.map((t) => `<span class="todo-chip">${icon("check")}${esc(t)}</span>`).join("")}</div>
+      <div class="row">
+        <a class="btn" href="#read-${s.read}">${icon("book")} ${esc(articleById(s.read)?.title ?? "")} 읽기</a>
+        ${s.link ? `<a class="btn ghost" href="${s.link.href}">${esc(s.link.label)} →</a>` : ""}
+      </div>
+      ${guides.length ? `<details><summary>커뮤니티 공략 ${guides.length}개</summary><ul class="guides">${guides.map((g) => guideLi(g)).join("")}</ul></details>` : ""}
+    </div>
   </section>`;
+}
+
+function ring(done: number, total: number): string {
+  const r = 52, c = 2 * Math.PI * r, pct = total ? done / total : 0;
+  return `<svg class="ring" viewBox="0 0 120 120" aria-label="진행률 ${Math.round(pct * 100)}%">
+    <circle cx="60" cy="60" r="${r}" class="ring-bg"/>
+    <circle cx="60" cy="60" r="${r}" class="ring-fg" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct)}" transform="rotate(-90 60 60)"/>
+    <text x="60" y="58" text-anchor="middle" class="ring-num">${Math.round(pct * 100)}%</text>
+    <text x="60" y="78" text-anchor="middle" class="ring-sub">${done}/${total} 단계</text></svg>`;
 }
 
 function questLabel(g: Guide): string {
@@ -122,14 +155,26 @@ export function renderHome(root: HTMLElement) {
   const stepIds = STEPS.map((s) => s.id);
 
   const draw = () => {
+    const current = STEPS.findIndex((x) => !isDone(x.id));
+    const next = STEPS[current];
+    const qDone = countDone(questIds);
     root.innerHTML = `
       <section class="hero">
-        <h1>처음 시작했다면 여기부터</h1>
-        <p>워프레임은 할 게 많아서 처음엔 막막해요. 아래 순서대로 따라가면서 다 한 단계는 체크해 두세요.
-        체크 기록은 이 브라우저에만 저장돼요.</p>
-        <p class="progress">로드맵 <b>${countDone(stepIds)}/${stepIds.length}</b> · 퀘스트 <b>${countDone(questIds)}/${questIds.length}</b></p>
+        <div class="hero-text">
+          <h1>처음 시작했다면<br/>여기부터 따라오세요</h1>
+          <p>워프레임은 할 게 많아서 처음엔 막막해요. 6단계만 차례로 끝내면 혼자서도 길을 찾을 수 있어요.</p>
+          ${next ? `<a class="next-card" href="#${next.id}">${icon(next.icon, "big")}<span><small>다음 할 일 · STEP ${current + 1}</small><b>${esc(next.title.replace(/^\d+\.\s*/, ""))}</b></span></a>`
+            : `<div class="next-card">${icon("check", "big")}<span><small>로드맵 완료!</small><b>이제 스틸 패스와 원하는 콘텐츠를 즐겨보세요</b></span></div>`}
+        </div>
+        <div class="hero-side">
+          ${ring(countDone(stepIds), stepIds.length)}
+          <div class="mini-bar"><span>퀘스트</span><div class="bar"><i style="width:${(qDone / questIds.length) * 100}%"></i></div><b>${qDone}/${questIds.length}</b></div>
+        </div>
       </section>
-      <div class="steps">${STEPS.map(stepHtml).join("")}</div>
+      <nav class="track">${STEPS.map(
+        (x, i) => `<a href="#${x.id}" class="track-node ${isDone(x.id) ? "done" : i === current ? "current" : ""}">${isDone(x.id) ? icon("check") : icon(x.icon)}<span>${x.short}</span></a>`,
+      ).join('<i class="track-line"></i>')}</nav>
+      <div class="timeline">${STEPS.map((x, i) => stepHtml(x, i, current)).join("")}</div>
       <section class="card">
         <h2>퀘스트 순서 체크리스트</h2>
         <p class="muted">메인 퀘스트는 위에서부터 순서대로 진행돼요. 퀘스트 이름을 누르면 게임 속 소개와 공략글이 펼쳐져요.
@@ -146,6 +191,13 @@ export function renderHome(root: HTMLElement) {
             .join("")}</ol>`;
         }).join("")}
       </section>`;
+    // 단계 바로가기: 주소(#)를 바꾸지 않고 스크롤만 한다.
+    root.querySelectorAll<HTMLAnchorElement>('a[href^="#step-"]').forEach((a) =>
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        root.querySelector(a.getAttribute("href")!)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }),
+    );
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
       cb.addEventListener("change", () => {
         setDone(cb.dataset.id!, cb.checked);

@@ -13,6 +13,7 @@ export interface Reward {
   items: string[];
   countedItems: CountedItem[];
   credits: number;
+  thumbnail?: string;
 }
 
 export interface Invasion {
@@ -54,6 +55,7 @@ export interface VoidTrader {
 
 export interface Cycle {
   id: string;
+  activation?: string;
   expiry: string;
   state: string;
 }

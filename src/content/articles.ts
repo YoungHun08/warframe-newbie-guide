@@ -1,11 +1,20 @@
 // 사이트에서 직접 쓴 뉴비 가이드. 커뮤니티 글을 옮긴 게 아니라 게임의 기본 규칙을 새로 정리한 글이다.
 // 게임 업데이트로 바뀔 수 있는 세부 수치는 되도록 적지 않고, 더 깊은 내용은 related(커뮤니티 원글)로 연결한다.
 
-export type Block = string | { list: string[] } | { tip: string } | { warn: string };
+export type Block =
+  | string
+  | { list: string[] }
+  | { tip: string }
+  | { warn: string }
+  /** 아이콘 상자를 화살표로 이은 흐름도 */
+  | { flow: { icon: string; label: string; sub?: string }[] }
+  /** 그림: 행성 순서 / 성유물 등급 / 모드 용량 */
+  | { visual: "planets" | "tiers" | "capacity" };
 
 export interface Article {
   id: string; // 주소용 (영문, 하이픈)
   title: string;
+  icon: string;
   summary: string;
   sections: { h: string; body: Block[] }[];
   /** 더 읽어볼 커뮤니티 공략 제목 일부 */
@@ -17,6 +26,7 @@ export interface Article {
 export const ARTICLES: Article[] = [
   {
     id: "basics",
+    icon: "ship",
     title: "워프레임 기본 개념",
     summary: "함선, 별자리 지도, 제작, 마스터리 랭크까지 처음 30분 안에 알아두면 편한 것들.",
     sections: [
@@ -38,8 +48,16 @@ export const ARTICLES: Article[] = [
       {
         h: "장비는 대부분 '설계도 + 자원'으로 만들어요",
         body: [
+          {
+            flow: [
+              { icon: "scroll", label: "설계도", sub: "마켓·보스·퀘스트" },
+              { icon: "crystal", label: "자원 + 크레딧", sub: "미션에서 모으기" },
+              { icon: "clock", label: "제작소", sub: "부품 12시간, 본체 72시간" },
+              { icon: "helmet", label: "완성!", sub: "무기고에서 장착" },
+            ],
+          },
           "워프레임 하나는 보통 본체 설계도와 부품 세 개(뉴로옵틱스, 섀시, 시스템)로 이뤄져요. 부품을 먼저 만들고, 다 모이면 본체를 만들어요.",
-          "제작에는 실제 시간이 걸려요. 워프레임 본체는 사흘(72시간) 정도 걸리니, 미리 걸어두고 다른 걸 하는 게 요령이에요.",
+          "제작에는 실제 시간이 걸려요. 워프레임 부품은 반나절, 본체는 사흘 정도 걸리니 미리 걸어두고 다른 걸 하는 게 요령이에요.",
           { tip: "마켓에서 플래티넘으로 바로 사지 말고, 크레딧으로 설계도를 사서 직접 만드는 게 기본이에요. 플래티넘은 아껴두세요." },
         ],
       },
@@ -69,6 +87,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "junctions",
+    icon: "planet",
     title: "교차점과 행성 여는 순서",
     summary: "다음 행성으로 가는 관문인 교차점을 깨는 방법과 대략적인 순서.",
     sections: [
@@ -76,22 +95,20 @@ export const ARTICLES: Article[] = [
         h: "교차점이란",
         body: [
           "별자리 지도에서 행성과 행성 사이에 있는 관문이에요. 교차점마다 몇 가지 과제가 있고, 과제를 마친 뒤 교차점 미션에서 '스펙터'(그림자 같은 적 워프레임)를 이기면 다음 행성이 열려요.",
+          {
+            flow: [
+              { icon: "check", label: "과제 완료", sub: "미션·제작·모드 강화" },
+              { icon: "swords", label: "스펙터 처치", sub: "교차점 미션" },
+              { icon: "planet", label: "새 행성 열림", sub: "새 자원·보스" },
+            ],
+          },
           "과제는 '특정 미션 클리어', '어떤 장비 만들기', '모드 강화해 보기'처럼 그 시점에 배워야 할 걸 시켜요. 그래서 과제를 순서대로 따라가는 것 자체가 튜토리얼이에요.",
         ],
       },
       {
         h: "대략적인 순서",
         body: [
-          {
-            list: [
-              "지구 → 금성 → 수성",
-              "화성 → 포보스, 세레스",
-              "목성",
-              "유로파, 토성",
-              "천왕성 → 해왕성",
-              "명왕성 → 세드나, 에리스",
-            ],
-          },
+          { visual: "planets" },
           "행성이 열려도 그 행성의 모든 노드(미션 지점)를 깨야 주변 노드가 열려요. 나중에 '스틸 패스'는 모든 노드를 깨야 열리니, 지나가면서 빠짐없이 깨두면 편해요.",
           { tip: "스펙터가 어렵다면 무기 모드를 먼저 강화하고 오세요. 교차점은 장비가 약하면 막히도록 만들어져 있어요." },
         ],
@@ -109,6 +126,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "quests",
+    icon: "scroll",
     title: "퀘스트 순서와 스토리",
     summary: "메인 퀘스트는 순서가 있고, 중요한 기능(오퍼레이터, 레일잭 등)이 퀘스트로 열려요.",
     sections: [
@@ -136,6 +154,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "modding",
+    icon: "mod",
     title: "모딩 기초",
     summary: "용량, 극성, 포르마, 반응로/촉매. 이것만 알면 모딩글을 읽을 수 있어요.",
     sections: [
@@ -144,6 +163,7 @@ export const ARTICLES: Article[] = [
         body: [
           "모드는 장비에 꽂는 카드예요. 장비마다 '용량'이 있고, 모드마다 차지하는 용량이 있어서 용량 안에서만 꽂을 수 있어요.",
           "장비 랭크가 오를수록 용량이 커지고(최대 30), 모드는 엔도와 크레딧으로 강화할수록 효과와 차지하는 용량이 같이 커져요.",
+          { visual: "capacity" },
         ],
       },
       {
@@ -180,6 +200,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "resources",
+    icon: "crystal",
     title: "자원과 크레딧 모으기",
     summary: "부족한 자원을 빨리 모으는 기본 요령.",
     sections: [
@@ -208,6 +229,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "relics",
+    icon: "relic",
     title: "성유물과 프라임",
     summary: "프라임 장비는 성유물을 열어서 얻어요. 등급, 정제, 단종을 알면 헷갈리지 않아요.",
     sections: [
@@ -215,7 +237,16 @@ export const ARTICLES: Article[] = [
         h: "성유물이란",
         body: [
           "성유물은 프라임 장비 부품이 들어 있는 상자예요. 등급은 리스, 메소, 네오, 액시 순서로 올라가요.",
+          { visual: "tiers" },
           "성유물은 '보이드 균열' 미션에서만 열 수 있어요. 미션 중 쓰러뜨린 적에게서 나오는 '반응물'을 10개 모으면 미션 끝에 성유물이 열려요.",
+          {
+            flow: [
+              { icon: "relic", label: "성유물 장착", sub: "같은 등급의 균열로" },
+              { icon: "crystal", label: "반응물 10개", sub: "적에게서 줍기" },
+              { icon: "check", label: "미션 완료", sub: "성유물이 열림" },
+              { icon: "helmet", label: "보상 선택", sub: "4명 결과 중 하나" },
+            ],
+          },
           "파티원 4명이 각자 연 성유물 보상 중 하나를 골라 가질 수 있어서, 같은 성유물을 함께 여는 모집(일명 '랜뽑')이 흔해요.",
         ],
       },
@@ -239,6 +270,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "trading",
+    icon: "coin",
     title: "플래티넘과 거래",
     summary: "현질 없이도 플래티넘을 벌 수 있어요. 대신 몇 가지 규칙과 주의할 점이 있어요.",
     sections: [
@@ -259,6 +291,14 @@ export const ARTICLES: Article[] = [
               "리벤 모드, 일부 무기 등",
             ],
           },
+          {
+            flow: [
+              { icon: "search", label: "시세 확인", sub: "warframe.market" },
+              { icon: "scroll", label: "귓속말", sub: "사이트의 문구 복사" },
+              { icon: "trader", label: "게임 안에서 만남", sub: "릴레이·도장 거래소" },
+              { icon: "coin", label: "거래 완료", sub: "크레딧 수수료" },
+            ],
+          },
           "시세는 warframe.market에서 확인하는 게 일반적이에요. 그 사이트에서 판매 글을 올리거나 판매자에게 귓속말을 보내고, 게임 안에서 만나서 거래해요.",
           { warn: "다른 무기의 재료로 쓰이는 무기나, 곧 단종될 프라임 부품은 팔기 전에 한 번 더 생각하세요." },
         ],
@@ -275,6 +315,7 @@ export const ARTICLES: Article[] = [
   },
   {
     id: "routine",
+    icon: "calendar",
     title: "매일·매주 할 일",
     summary: "매일 초기화되는 것과 매주 초기화되는 것만 챙겨도 성장이 빨라요.",
     sections: [
