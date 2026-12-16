@@ -1,8 +1,9 @@
 // 시작 로드맵: 뉴비가 순서대로 따라갈 단계와 퀘스트 체크리스트.
 import { articleById } from "../content/articles";
 import { findGuide, type Guide } from "../lib/guides";
-import { countDone, isDone, setDone } from "../lib/progress";
+import { countDone, getMr, isDone, setDone } from "../lib/progress";
 import { mainProgress } from "./quests";
+import { weaponCounts } from "../lib/weapons";
 import { icon } from "../icons";
 import { esc, guideLi } from "../ui";
 
@@ -125,6 +126,7 @@ export function renderHome(root: HTMLElement) {
     const current = STEPS.findIndex((x) => !isDone(x.id));
     const next = STEPS[current];
     const qp = mainProgress();
+    const mr = getMr();
     root.innerHTML = `
       <section class="hero">
         <div class="hero-text">
@@ -146,6 +148,12 @@ export function renderHome(root: HTMLElement) {
         ${icon("scroll", "big")}
         <span><b>퀘스트 순서 보기</b><small>메인 퀘스트 ${qp.done}/${qp.total} 완료${qp.next ? ` · 다음 차례: ${esc(qp.next)}` : ""}</small>
         <em>메인 스토리를 순서대로, 사이드 퀘스트는 열리는 시점에 맞춰 정리했어요.</em></span>
+        <i>→</i>
+      </a>
+      <a class="card quest-link" href="#weapons">
+        ${icon("swords", "big")}
+        <span><b>무기 성장 가이드</b><small>내 랭크 MR ${mr} · 지금 쓸 수 있는 추천 무기 ${weaponCounts(mr).available}개</small>
+        <em>언제 바꾸고 뭘 쓰면 좋은지 한눈에 볼 수 있어요.</em></span>
         <i>→</i>
       </a>`;
     // 단계 바로가기: 주소(#)를 바꾸지 않고 스크롤만 한다.

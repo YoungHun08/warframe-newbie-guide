@@ -69,3 +69,67 @@ describe("quest order", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 });
+
+import weaponsOfficial from "../src/data/weapons-official.json";
+import { RELATED_GUIDES, STAGES, STRONG, type Slot } from "../src/content/weapon-guide";
+import { guideWeaponNames, stageForMr, weaponByName, weaponCounts, WEAPONS } from "../src/lib/weapons";
+
+describe("weapon progression", () => {
+  const slots: Slot[] = ["primary", "secondary", "melee"];
+  const listed: { en: string; slot: Slot }[] = [
+    ...STAGES.flatMap((s) => slots.flatMap((slot) => s.picks[slot].map((p) => ({ en: p.en, slot })))),
+    ...slots.flatMap((slot) => STRONG[slot].map((p) => ({ en: p.en, slot }))),
+  ];
+
+  it("every listed weapon is in the official data with the same slot", () => {
+    for (const { en, slot } of listed) {
+      const w = weaponByName(en);
+      expect(w, en).toBeTruthy();
+      expect(w!.slot, en).toBe(slot);
+    }
+  });
+
+  it("official data has Korean name, numeric MR, valid slot, stats, desc and wiki", () => {
+    for (const w of weaponsOfficial.weapons) {
+      expect(w.ko, w.en).toMatch(/[가-힣]/);
+      expect(Number.isInteger(w.mr) && w.mr >= 0 && w.mr <= 30, w.en).toBe(true);
+      expect(slots).toContain(w.slot);
+      for (const k of ["crit", "critMult", "status"] as const) expect(typeof w[k] === "number" && w[k] >= 0, `${w.en} ${k}`).toBe(true);
+      expect(w.critMult, w.en).toBeGreaterThan(0);
+      expect(w.desc.length, w.en).toBeGreaterThan(0);
+      expect(w.wiki, w.en).toMatch(/^https:\/\/wiki\.warframe\.com\//);
+    }
+  });
+
+  it("official data holds exactly the listed weapons, no duplicates", () => {
+    const names = weaponsOfficial.weapons.map((w) => w.en);
+    expect(new Set(names).size).toBe(names.length);
+    expect([...names].sort()).toEqual([...new Set(listed.map((l) => l.en))].sort());
+  });
+
+  it("has 4 stages, each with at least one weapon per slot", () => {
+    expect(STAGES).toHaveLength(4);
+    for (const s of STAGES) for (const slot of slots) expect(s.picks[slot].length, `${s.id} ${slot}`).toBeGreaterThan(0);
+  });
+
+  it("related community guides exist", () => {
+    for (const t of RELATED_GUIDES) expect(findGuide(t), t).toBeTruthy();
+  });
+
+  it("maps MR to stage at the boundaries", () => {
+    const want: [number, string][] = [[0, "s1"], [3, "s1"], [4, "s2"], [7, "s2"], [8, "s3"], [12, "s3"], [13, "s4"], [30, "s4"]];
+    for (const [mr, id] of want) expect(stageForMr(mr), String(mr)).toBe(id);
+  });
+
+  it("counts each weapon once even when listed in several places", () => {
+    const unique = guideWeaponNames();
+    expect(unique.length).toBeLessThan(listed.length); // 일부 무기는 두 곳 이상에 나온다
+    expect(weaponCounts(30).available).toBe(unique.length);
+    for (const mr of [0, 5, 15]) {
+      const expected = unique.filter((en) => weaponByName(en)!.mr <= mr).length;
+      expect(weaponCounts(mr).available).toBe(expected);
+      expect(weaponCounts(mr).next).toBe(unique.filter((en) => weaponByName(en)!.mr === mr + 1).length);
+    }
+    expect(WEAPONS.length).toBe(unique.length);
+  });
+});

@@ -29,7 +29,15 @@ npm run build:single # dist-single/index.html 하나로 빌드 (더블클릭으�
 | `src/data/guides.json` 공략 링크 | 오디스 코덱스 시트 (오디스 갤러리) | 아래 시트 추출 |
 | `src/data/tables.json` 재료 무기, 워프레임 획득처, 프라임 현황 | 같은 시트 | 아래 시트 추출 |
 | `src/data/items-ko.json` 아이템 한글 이름 | warframe.market API | `npm run fetch-items` |
+| `src/data/weapons-official.json` 무기 성장 화면의 무기 정보 (MR, 능력치, 설명) | [@wfcd/items](https://github.com/WFCD/warframe-items) 1.1276.59 | 아래 무기 데이터 |
 | 실시간 현황 | warframestat.us API | 브라우저에서 바로 조회 |
+
+무기 데이터 (`src/content/weapon-guide.ts`에 나오는 무기만 뽑음, Node 22.18+):
+
+```bash
+mkdir -p /tmp/wfitems && (cd /tmp/wfitems && npm pack @wfcd/items@1.1276.59 && tar xzf wfcd-items-*.tgz)
+npm run build-weapons -- /tmp/wfitems/package
+```
 
 시트 추출 (Python 3, 시트가 "링크가 있는 모든 사용자" 보기 권한이어야 함):
 

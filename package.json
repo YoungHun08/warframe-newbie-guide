@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "fetch-items": "node scripts/fetch-items.mjs",
-    "build:single": "vite build -c vite.single.config.ts"
+    "build:single": "vite build -c vite.single.config.ts",
+    "build-weapons": "node scripts/build-weapons.mjs"
   },
   "devDependencies": {
     "typescript": "~7.0.2",

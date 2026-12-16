@@ -4,6 +4,7 @@ import { renderGuides } from "./pages/guides";
 import { renderHome } from "./pages/home";
 import { renderLearn } from "./pages/learn";
 import { renderQuests } from "./pages/quests";
+import { renderWeapons } from "./pages/weapons";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
@@ -22,6 +23,8 @@ function route() {
       return renderLearn(page, read?.[1]);
     case "quests":
       return renderQuests(page);
+    case "weapons":
+      return renderWeapons(page);
     case "guides":
       return renderGuides(page);
     case "frames":

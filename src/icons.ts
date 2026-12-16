@@ -22,6 +22,8 @@ const P: Record<string, string> = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
   moon: '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
   trader: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M9 4l3-2 3 2"/>',
+  rifle: '<path d="M2 11h15l3-2h2v3l-3 1H9l-1 4H5l1-4H2z"/><path d="M12 13v2"/>',
+  pistol: '<path d="M4 8h15v4H11l-1 6H6l1-6H4z"/><path d="M11 12l1 2h2"/>',
   swords: '<path d="M4 4l10 10M4 4h4M4 4v4M20 4L10 14M20 4h-4M20 4v4M7 17l-3 3M17 17l3 3M8 14l2 2M16 14l-2 2"/>',
 };
 

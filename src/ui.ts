@@ -6,6 +6,7 @@ export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: Parent
   root.querySelector<T>(sel)!;
 
 import { isOld, type Guide } from "./lib/guides";
+import { imgUrl } from "./icons";
 
 /** 공략 링크 한 줄 */
 export function guideLi(g: Guide, opts: { showWhere?: boolean } = {}): string {
@@ -13,4 +14,9 @@ export function guideLi(g: Guide, opts: { showWhere?: boolean } = {}): string {
   const old = isOld(g) ? `<span class="tag warn" title="2년 넘은 글이라 지금과 다를 수 있어요">오래된 글</span>` : "";
   return `<li class="guide"><a href="${esc(g.url)}" target="_blank" rel="noreferrer">${esc(g.title)}</a>
     <span class="meta">${g.date ? esc(g.date) : ""} ${old} ${where}</span></li>`;
+}
+
+/** 공식 이미지 + 첫 글자 자리표시자. 이미지가 막히면(main.ts가 .broken을 붙임) 글자만 보인다. */
+export function pic(name: string, img: string | undefined, cls = "pic"): string {
+  return `<div class="${cls}"><span>${esc(name.slice(0, 1))}</span>${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
 }

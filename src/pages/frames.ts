@@ -2,8 +2,8 @@
 import official from "../data/frames-official.json";
 import tables from "../data/tables.json";
 import { GUIDES, norm } from "../lib/guides";
-import { icon, imgUrl } from "../icons";
-import { $, esc, guideLi } from "../ui";
+import { icon } from "../icons";
+import { $, esc, guideLi, pic } from "../ui";
 
 interface FrameSource {
   name: string;
@@ -43,9 +43,6 @@ let showPrimes = false;
 
 const offByName = new Map(OFFICIAL.map((f) => [f.ko, f]));
 /** 이미지 + 이미지가 안 뜰 때 보이는 첫 글자 */
-function pic(name: string, img: string | undefined, cls = "pic"): string {
-  return `<div class="${cls}"><span>${esc(name.slice(0, 1))}</span>${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
-}
 const MAX = { health: 0, shield: 0, armor: 0, energy: 0 };
 for (const f of OFFICIAL) for (const k of Object.keys(MAX) as (keyof typeof MAX)[]) MAX[k] = Math.max(MAX[k], f.stats[k] ?? 0);
 

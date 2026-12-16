@@ -196,7 +196,10 @@ export const ARTICLES: Article[] = [
       },
     ],
     related: ["뉴비는 모딩을 어떻게", "뉴비용 범용 모드 모음", "워프레임 모딩 가이드 - 워프레임", "주, 보조 무기 모딩 가이드", "뉴비를 위한 상위모드 투자", "속성에 대해 알아보자"],
-    links: [{ href: "#frames", label: "워프레임별 커뮤니티 모딩글" }],
+    links: [
+      { href: "#frames", label: "워프레임별 커뮤니티 모딩글" },
+      { href: "#weapons", label: "무기 언제 바꿀까 보기" },
+    ],
   },
   {
     id: "resources",
