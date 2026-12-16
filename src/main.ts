@@ -2,6 +2,7 @@ import "./style.css";
 import { renderFrames } from "./pages/frames";
 import { renderGuides } from "./pages/guides";
 import { renderHome } from "./pages/home";
+import { renderLearn } from "./pages/learn";
 
 const app = document.querySelector<HTMLElement>("#app")!;
 
@@ -9,12 +10,15 @@ const app = document.querySelector<HTMLElement>("#app")!;
 function route() {
   const hash = location.hash.replace(/^#/, "");
   const frame = hash.match(/^frame-(\d+)$/);
-  const section = frame ? "frames" : hash || "home";
+  const read = hash.match(/^read-([a-z0-9-]+)$/);
+  const section = frame ? "frames" : read ? "learn" : hash || "home";
   document.querySelectorAll<HTMLAnchorElement>("#nav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${section}`));
   // 페이지마다 새 컨테이너를 만들어서 이전 페이지의 타이머가 스스로 멈추게 한다.
   const page = document.createElement("div");
   app.replaceChildren(page);
   switch (section) {
+    case "learn":
+      return renderLearn(page, read?.[1]);
     case "guides":
       return renderGuides(page);
     case "frames":

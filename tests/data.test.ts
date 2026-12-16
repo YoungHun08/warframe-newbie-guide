@@ -41,3 +41,15 @@ describe("tables", () => {
     expect(tables.primes.groups.some((g) => g.status === "영구 미단종" && g.items.length)).toBe(true);
   });
 });
+
+import { ARTICLES } from "../src/content/articles";
+
+describe("articles", () => {
+  it("직접 쓴 가이드의 '더 자세히' 공략 제목이 전부 실제로 찾아진다", () => {
+    const missing = ARTICLES.flatMap((a) => a.related.filter((t) => !findGuide(t)).map((t) => `${a.id}: ${t}`));
+    expect(missing).toEqual([]);
+  });
+  it("가이드 id는 주소에 쓸 수 있는 영문", () => {
+    expect(ARTICLES.every((a) => /^[a-z0-9-]+$/.test(a.id))).toBe(true);
+  });
+});

@@ -99,3 +99,17 @@ table.mat { margin-top: 10px; }
 ol.abilities { padding-left: 22px; }
 ol.abilities li { margin: 8px 0; }
 #ff { flex: 1; }
+.article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.article-card { display: block; color: var(--text); margin: 0; }
+.article-card:hover { border-color: var(--accent); text-decoration: none; }
+.article-card p { margin: 4px 0 0; color: var(--muted); }
+.article { max-width: 760px; }
+.article section { margin: 22px 0; }
+.article p { margin: 8px 0; }
+.note { padding: 10px 12px; border-radius: 8px; background: var(--panel); border-left: 3px solid var(--hit); }
+.note.warn { border-left-color: var(--warn); }
+.pager { margin-top: 16px; }
+ol.quests details summary { color: var(--text); padding: 4px 0; display: flex; gap: 8px; align-items: center; }
+ol.quests details summary::-webkit-details-marker { display: none; }
+.quest-desc { color: var(--muted); white-space: pre-line; margin: 4px 0 6px 26px; }
+ol.quests ul.guides { margin-left: 26px; }
