@@ -109,7 +109,8 @@ export interface ParsedProfile {
   /** 게임 속 랭크 그대로 (31 이상은 레전더리 랭크) */
   masteryRank: number;
   xp: { path: string; xp: number }[];
-  missions: { key: string; completes: number; tier: number }[];
+  /** 응답에 미션 목록이 없거나 형식이 틀리면 undefined ('기록 없음'과 '0곳'을 구분한다) */
+  missions?: { key: string; completes: number; tier: number }[];
   challenges: { name: string; progress: number }[];
   unlockedOperator: boolean;
   /** WFCD 이름 기준 (공식 원본의 Tag도 같은 이름으로 바꿈) */
@@ -130,6 +131,11 @@ const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const num = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
+
+type Mission = NonNullable<ParsedProfile["missions"]>[number];
+/** 미션 목록. 배열이 아니면 '알 수 없음'(undefined)으로 둬서 저장된 기록을 0으로 덮어쓰지 않게 한다. */
+const missionList = (v: unknown, read: (m: Obj) => Mission | undefined): Mission[] | undefined =>
+  Array.isArray(v) ? v.flatMap((m) => (isObj(m) ? (read(m) ?? []) : [])) : undefined;
 
 function mastery(v: unknown): number {
   const n = num(v);
@@ -154,8 +160,8 @@ function fromWfcd(o: Obj): ParsedProfile {
     xp: arr(loadout.xpInfo).flatMap((x) =>
       isObj(x) && str(x.uniqueName) && num(x.xp) !== undefined ? [{ path: str(x.uniqueName), xp: num(x.xp)! }] : [],
     ),
-    missions: arr(o.missions).flatMap((m) =>
-      isObj(m) && str(m.nodeKey) ? [{ key: str(m.nodeKey), completes: num(m.completes) ?? 0, tier: num(m.tier) ?? 0 }] : [],
+    missions: missionList(o.missions, (m) =>
+      str(m.nodeKey) ? { key: str(m.nodeKey), completes: num(m.completes) ?? 0, tier: num(m.tier) ?? 0 } : undefined,
     ),
     challenges: arr(o.challengeProgress).flatMap((c) =>
       isObj(c) && str(c.name) && num(c.progress) !== undefined ? [{ name: str(c.name), progress: num(c.progress)! }] : [],
@@ -181,8 +187,8 @@ function fromOfficial(o: Obj): ParsedProfile {
     displayName: str(r.DisplayName),
     masteryRank: mastery(r.PlayerLevel),
     xp: arr(inv.XPInfo).flatMap((x) => (isObj(x) && str(x.ItemType) && num(x.XP) !== undefined ? [{ path: str(x.ItemType), xp: num(x.XP)! }] : [])),
-    missions: arr(r.Missions).flatMap((m) =>
-      isObj(m) && str(m.Tag) ? [{ key: str(m.Tag), completes: num(m.Completes) ?? 0, tier: num(m.Tier) ?? 0 }] : [],
+    missions: missionList(r.Missions, (m) =>
+      str(m.Tag) ? { key: str(m.Tag), completes: num(m.Completes) ?? 0, tier: num(m.Tier) ?? 0 } : undefined,
     ),
     challenges: arr(r.ChallengeProgress).flatMap((c) =>
       isObj(c) && str(c.Name) && num(c.Progress) !== undefined ? [{ name: str(c.Name), progress: num(c.Progress)! }] : [],
@@ -355,7 +361,7 @@ export interface MissionSummary {
   junctions: string[];
 }
 
-export function summarizeMissions(missions: ParsedProfile["missions"]): MissionSummary {
+export function summarizeMissions(missions: NonNullable<ParsedProfile["missions"]>): MissionSummary {
   const all = new Set<string>();
   const steel = new Set<string>();
   const planets = new Set<string>();

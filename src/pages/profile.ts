@@ -65,7 +65,8 @@ interface Review {
   rank: number;
   rows: XpRow[];
   hidden: number;
-  missions: MissionSummary;
+  /** 프로필에 미션 목록이 없으면 undefined: 저장할 수 없게 막는다 */
+  missions?: MissionSummary;
   quests: QuestPick[];
   example: boolean;
   /** 입력한 ID와 프로필의 계정 ID를 비교해서 같았는지 (ID 없이 붙여 넣었거나 예시면 false) */
@@ -80,7 +81,7 @@ function toReview(p: ParsedProfile, example: boolean, idMatched: boolean): Revie
     rank: p.masteryRank,
     rows,
     hidden: all.length - rows.length,
-    missions: summarizeMissions(p.missions),
+    missions: p.missions ? summarizeMissions(p.missions) : undefined,
     quests: questPicks(p),
     example,
     idMatched: idMatched && !example,
@@ -265,15 +266,23 @@ function reviewHtml(r: Review): string {
         <small>장비 경험치</small><b class="pf-big">${fmt(r.rows.length)}<em>개</em></b>
         <span class="muted small">워프레임 ${r.rows.filter((x) => x.item!.c === "frame").length} · 무기 ${r.rows.filter((x) => x.item!.c !== "frame").length}</span>
       </label>
-      <label class="card pf-sum-card"><span class="pf-pick"><input type="checkbox" data-save="missions" checked/> 저장</span>
-        <small>미션 완료 기록</small><b class="pf-big">${fmt(m.completed)}<em>곳</em></b>
-        <span class="muted small">강철의 길 기록 ${fmt(m.steelPath)}곳 포함 · 통과한 교차점 ${m.junctions.length}개</span>
+      <label class="card pf-sum-card"><span class="pf-pick"><input type="checkbox" data-save="missions" ${!m ? "disabled" : m.completed ? "checked" : ""}/> 저장</span>
+        <small>미션 완료 기록</small><b class="pf-big">${m ? `${fmt(m.completed)}<em>곳</em>` : "—"}</b>
+        <span class="muted small">${
+          m
+            ? `강철의 길 기록 ${fmt(m.steelPath)}곳 포함 · 통과한 교차점 ${m.junctions.length}개`
+            : "프로필에 미션 기록이 없어서 저장하지 않아요. 이미 저장된 미션 기록은 그대로 둬요."
+        }</span>
       </label>
     </div>
     <label class="pf-apply"><input type="checkbox" id="pf-apply" checked/> 무기 성장 화면의 추천에 이 랭크를 쓸게요 <small class="muted">(나중에 슬라이더를 직접 움직이면 직접 고른 랭크가 우선돼요)</small></label>
 
-    <section class="card"><h2>${icon("planet")} 통과한 교차점 ${m.junctions.length}개</h2>${junctionBadges(m.junctions)}
-      <p class="muted small">미션 기록에는 특별 지역도 섞여 있어서 별자리 지도 완료율은 계산하지 않아요.</p></section>
+    ${
+      m
+        ? `<section class="card"><h2>${icon("planet")} 통과한 교차점 ${m.junctions.length}개</h2>${junctionBadges(m.junctions)}
+      <p class="muted small">미션 기록에는 특별 지역도 섞여 있어서 별자리 지도 완료율은 계산하지 않아요.</p></section>`
+        : ""
+    }
 
     <section class="card"><h2>${icon("rifle")} 장비별 경험치</h2>
       <p class="note small">${icon("bulb")}<span>경험치를 얻은 기록이에요. 현재 보유 여부와 숙련 완료 여부는 알 수 없어요.</span></p>
@@ -374,9 +383,14 @@ export function renderProfile(root: HTMLElement): () => void {
   let mode: "form" | "review" | "saved" = getProfile() ? "saved" : "form";
   let review: Review | null = null;
   let ctl: AbortController | null = null;
+  let seq = 0; // 지금 진행 중인 요청 번호. 오래된 응답은 버린다.
   let alive = true;
 
   const go = (next: typeof mode) => {
+    // 조회 중에 다른 화면(저장된 진행도 등)으로 가면 그 요청을 취소하고, 늦게 온 응답이 화면을 덮지 않게 한다.
+    seq++;
+    ctl?.abort();
+    ctl = null;
     mode = next;
     draw();
     window.scrollTo(0, 0);
@@ -413,7 +427,6 @@ export function renderProfile(root: HTMLElement): () => void {
 
     // 같은 계정에서 404가 난 뒤 다시 누를 때만 WFCD가 저장해 둔 404(최대 2분)를 건너뛴다.
     let notFoundId = "";
-    let seq = 0; // 지금 진행 중인 요청 번호. 오래된 응답은 버린다.
     const setBusy = (busy: boolean) => {
       lockable.forEach((el) => (el.disabled = busy));
       load.innerHTML = busy
@@ -517,7 +530,7 @@ export function renderProfile(root: HTMLElement): () => void {
       const u: ProfileUpdate = {};
       if (picked("rank")) u.rank = { value: r.rank, apply: apply.checked };
       if (picked("xp")) u.xp = r.rows.map((x) => ({ u: x.path, xp: x.xp }));
-      if (picked("missions")) u.missions = r.missions;
+      if (picked("missions") && r.missions) u.missions = r.missions;
       if (quests.length) u.quests = quests;
       if (!u.rank && !u.xp && !u.missions && !u.quests) return showMsg(msg, "저장할 기록을 하나 이상 골라 주세요.");
       if (!saveProfile(u)) return showMsg(msg, errorMessage("storage"));

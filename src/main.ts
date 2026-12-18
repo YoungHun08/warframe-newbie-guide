@@ -40,7 +40,12 @@ function route() {
     case "tools":
       return import("./pages/tools").then((m) => m.renderTools(page));
     case "live":
-      return import("./pages/live").then((m) => m.renderLive(page));
+      return import("./pages/live").then((m) => {
+        const cleanup = m.renderLive(page);
+        // 불러오는 사이 다른 화면으로 옮겼다면 바로 정리한다
+        if (app.contains(page)) leave = cleanup;
+        else cleanup();
+      });
     default:
       return renderHome(page);
   }

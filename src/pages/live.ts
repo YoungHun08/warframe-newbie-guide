@@ -3,6 +3,7 @@ import { itemKo } from "../lib/items";
 import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
 import { fetchWorldState, rewardNames, type Platform, type WorldState } from "../lib/worldstate";
 import { icon } from "../icons";
+import { latestOnly } from "../lib/latest";
 import { $, esc } from "../ui";
 
 /** 뉴비에게 특히 가치 있는 보상 (부분 일치) */
@@ -28,7 +29,7 @@ function cycleRow(w: keyof typeof WORLD_KO, c: NonNullable<WorldState["cetusCycl
   const pct = Number.isFinite(start) && end > start ? Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100)) : 0;
   const night = NIGHT.has(c.state);
   return `<div class="cycle ${night ? "night" : "day"}">${icon(night ? "moon" : "sun", "big")}
-    <div><b>${WORLD_KO[w]}</b><div class="row between small"><span>지금 <b>${stateKo(c.state)}</b></span><span class="muted">${left(c.expiry)} 남음</span></div>
+    <div><b>${WORLD_KO[w]}</b><div class="row between small"><span>지금 <b>${esc(stateKo(c.state))}</b></span><span class="muted">${left(c.expiry)} 남음</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
 }
 
@@ -53,7 +54,8 @@ function invasionSides(i: WorldState["invasions"][number]): string {
 
 let timer: number | undefined;
 
-export function renderLive(root: HTMLElement) {
+/** 화면을 그리고, 다른 화면으로 갈 때 부를 정리 함수를 돌려준다 (진행 중인 요청 취소, 타이머 정지). */
+export function renderLive(root: HTMLElement): () => void {
   const platform = (localStorage.getItem("wfng-platform") as Platform) || "pc";
   root.innerHTML = `
     <div class="row between">
@@ -73,12 +75,18 @@ export function renderLive(root: HTMLElement) {
   });
 
   let ws: WorldState | undefined;
+  // 플랫폼을 빠르게 바꾸면 느린 이전 요청이 나중에 도착할 수 있다. 마지막 요청의 응답만 쓴다.
+  const requests = latestOnly();
   const load = async (p: Platform) => {
+    const req = requests.start();
     try {
-      ws = await fetchWorldState(p, (u, i) => fetch(u, i));
+      const next = await fetchWorldState(p, (u, i) => fetch(u, { ...i, signal: req.signal }));
+      if (!req.isCurrent()) return;
+      ws = next;
       $("#status", root).textContent = `마지막 갱신: ${timeFmt.format(new Date())}`;
       draw();
     } catch (e) {
+      if (!req.isCurrent()) return; // 취소됐거나 더 새 요청이 있음
       $("#status", root).textContent =
         `실시간 정보를 불러오지 못했어요. 인터넷 연결을 확인하거나 잠시 후 다시 시도해 주세요. ` +
         `(미리보기 화면에서는 외부 연결이 막혀 있어서 이 탭이 비어 보일 수 있어요.)`;
@@ -116,10 +124,10 @@ export function renderLive(root: HTMLElement) {
       <section class="card"><h2>${icon("sun")} 오픈 월드 시간</h2><div class="cycles">${cycles}</div><p class="muted small">시터스 밤에는 에이돌론 사냥, 일부 생물/물고기는 특정 시간에만 나와요.</p></section>
       <section class="card wide"><h2>${icon("swords")} 침공 (${invs.length})</h2><p class="muted small">한쪽 편을 들어 3번 이기면 보상을 받아요.</p>
         <ul class="plain">${invs.map((i) => `<li class="${[...rewardNames(i.attacker.reward), ...rewardNames(i.defender.reward)].some(isValuable) ? "watched" : ""}"><b>${esc(i.node)}</b> <span class="muted">${esc(i.desc)}</span>${invasionBar(i)}${invasionSides(i)}</li>`).join("") || '<li class="muted">진행 중인 침공이 없어요.</li>'}</ul></section>
-      <section class="card"><h2>${icon("warn")} 알럿 (${alerts.length})</h2><ul class="plain">${alerts.map((a) => `<li><b>${esc(a.mission.node)}</b> ${missionKo(a.mission.type)}<br/>${rewards(rewardNames(a.mission.reward))} <span class="muted">(${left(a.expiry)})</span></li>`).join("") || '<li class="muted">지금 알럿이 없어요.</li>'}</ul></section>
-      <section class="card"><h2>${icon("star")} 스틸 패스 보상</h2>${sp ? `<p>이번 주: <b>${esc(itemKo(sp.name))}</b> (스틸 에센스 ${sp.cost}개)</p>` : '<p class="muted">정보 없음</p>'}<p class="muted small">스틸 패스는 모든 노드를 클리어한 뒤 열리는 고난도 모드예요.</p></section>
+      <section class="card"><h2>${icon("warn")} 알럿 (${alerts.length})</h2><ul class="plain">${alerts.map((a) => `<li><b>${esc(a.mission.node)}</b> ${esc(missionKo(a.mission.type))}<br/>${rewards(rewardNames(a.mission.reward))} <span class="muted">(${left(a.expiry)})</span></li>`).join("") || '<li class="muted">지금 알럿이 없어요.</li>'}</ul></section>
+      <section class="card"><h2>${icon("star")} 스틸 패스 보상</h2>${sp ? `<p>이번 주: <b>${esc(itemKo(sp.name))}</b> (스틸 에센스 ${esc(String(sp.cost))}개)</p>` : '<p class="muted">정보 없음</p>'}<p class="muted small">스틸 패스는 모든 노드를 클리어한 뒤 열리는 고난도 모드예요.</p></section>
       <section class="card wide"><h2>${icon("relic")} 보이드 균열 (${fis.length})</h2><p class="muted small">성유물을 열 수 있는 미션. 같은 등급(리스, 메소 등)의 성유물을 장착하고 가세요.</p>
-        <table class="fis"><tbody>${fis.map((f) => `<tr><td><span class="tier-dot" style="--c:${TIER_COLOR[f.tier] ?? "#888"}">${icon("relic")}${tierKo(f.tier)}</span>${f.isHard ? ' <span class="tag warn">스틸 패스</span>' : ""}</td><td>${missionKo(f.missionType)}</td><td>${esc(f.node)}</td><td class="muted">${left(f.expiry)}</td></tr>`).join("")}</tbody></table></section>`;
+        <table class="fis"><tbody>${fis.map((f) => `<tr><td><span class="tier-dot" style="--c:${TIER_COLOR[f.tier] ?? "#888"}">${icon("relic")}${esc(tierKo(f.tier))}</span>${f.isHard ? ' <span class="tag warn">스틸 패스</span>' : ""}</td><td>${esc(missionKo(f.missionType))}</td><td>${esc(f.node)}</td><td class="muted">${left(f.expiry)}</td></tr>`).join("")}</tbody></table></section>`;
   };
 
   if (timer) clearInterval(timer);
@@ -131,4 +139,10 @@ export function renderLive(root: HTMLElement) {
     else draw();
   }, 60_000);
   void load(platform);
+
+  return () => {
+    requests.cancel();
+    clearInterval(timer);
+    timer = undefined;
+  };
 }

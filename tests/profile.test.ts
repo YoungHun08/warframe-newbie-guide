@@ -150,9 +150,17 @@ describe("응답 파싱", () => {
       }),
     );
     expect(p.xp).toEqual([{ path: "/z", xp: 5 }]);
-    expect(p.missions).toEqual([]);
+    expect(p.missions).toBeUndefined(); // 형식이 틀리면 '0곳'이 아니라 '알 수 없음'
     expect(p.challenges).toEqual([]);
     expect(p.syndicates).toEqual([]);
+  });
+
+  it("미션 목록이 빠진 응답은 '0곳'이 아니라 '알 수 없음'으로 읽어 저장된 기록을 지키게 한다", () => {
+    const { Missions: _drop, ...rest } = official().Results[0];
+    expect(parseProfile({ Results: [rest] }, ID).missions).toBeUndefined();
+    expect(parseProfile(wfcd({ missions: undefined }), ID).missions).toBeUndefined();
+    // 빈 배열은 진짜로 기록이 없는 것
+    expect(parseProfile(official({ Missions: [] }), ID).missions).toEqual([]);
   });
 
   it("브라우저 JSON 화면에서 복사할 때 섞이는 글자(Pretty-print 등)는 무시한다", () => {
@@ -359,7 +367,7 @@ describe("저장과 기존 진행도 보호", () => {
 
   it("개인정보(계정 ID, 닉네임, 원본)는 저장하지 않는다", () => {
     const parsed = parseProfile(official(), ID);
-    const sum = summarizeMissions(parsed.missions);
+    const sum = summarizeMissions(parsed.missions!);
     saveProfile({ rank: { value: parsed.masteryRank, apply: true }, xp: parsed.xp.map((x) => ({ u: x.path, xp: x.xp })), missions: sum, quests: ["q:x"] });
     const all = [...store.m.values()].join("\n");
     expect(all).not.toContain(ID);
@@ -548,7 +556,7 @@ describe("붙여 넣기 후 저장도 개인정보 없이", () => {
     setMr(5);
     setDone("q:manual", true);
     const p = parseProfileText(`Pretty-print\n${JSON.stringify(official())}`, ID);
-    saveProfile({ rank: { value: p.masteryRank, apply: true }, missions: summarizeMissions(p.missions) });
+    saveProfile({ rank: { value: p.masteryRank, apply: true }, missions: summarizeMissions(p.missions!) });
     const all = [...store.m.values()].join("\n");
     expect(all).not.toContain(ID);
     expect(all).not.toContain("가상텐노");

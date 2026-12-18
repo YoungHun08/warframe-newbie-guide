@@ -112,7 +112,7 @@ function render(ws: WorldState) {
   ];
   $("#cycles").innerHTML = cycles
     .filter(([, c]) => c)
-    .map(([w, c]) => li(`<b>${WORLD_KO[w]}</b>: 지금 ${stateKo(c!.state)} · ${left(c!.expiry)} 남음`))
+    .map(([w, c]) => li(`<b>${WORLD_KO[w]}</b>: 지금 ${esc(stateKo(c!.state))} · ${left(c!.expiry)} 남음`))
     .join("");
 
   const invs = ws.invasions.filter((i) => !i.completed);
@@ -128,7 +128,7 @@ function render(ws: WorldState) {
   $("#alerts").innerHTML =
     alerts
       .map((a) =>
-        li(`<b>${esc(a.mission.node)}</b> ${missionKo(a.mission.type)} — ${rewardHtml(rewardNames(a.mission.reward))} <span class="muted">(${left(a.expiry)})</span>`),
+        li(`<b>${esc(a.mission.node)}</b> ${esc(missionKo(a.mission.type))} — ${rewardHtml(rewardNames(a.mission.reward))} <span class="muted">(${left(a.expiry)})</span>`),
       )
       .join("") || li("지금 알럿이 없어요.", "muted");
 
@@ -143,7 +143,7 @@ function render(ws: WorldState) {
   );
   $("#fissures").innerHTML =
     fis
-      .map((x) => li(`${tierKo(x.tier)} ${missionKo(x.missionType)} — ${esc(x.node)}${x.isHard ? " (스틸 패스)" : ""} <span class="muted">(${left(x.expiry)})</span>`))
+      .map((x) => li(`${esc(tierKo(x.tier))} ${esc(missionKo(x.missionType))} — ${esc(x.node)}${x.isHard ? " (스틸 패스)" : ""} <span class="muted">(${left(x.expiry)})</span>`))
       .join("") || li("조건에 맞는 균열이 없어요.", "muted");
 
   renderLog();
@@ -176,7 +176,7 @@ function fillForm(s: Settings) {
   el("fis-steel").checked = s.fissures.steelPath;
   el("fis-storms").checked = s.fissures.storms;
   $("#tier-checks").innerHTML = TIERS.map(
-    (t) => `<label class="check"><input type="checkbox" name="tier" value="${t}" ${s.fissures.tiers.includes(t) ? "checked" : ""}/> ${tierKo(t)}</label>`,
+    (t) => `<label class="check"><input type="checkbox" name="tier" value="${t}" ${s.fissures.tiers.includes(t) ? "checked" : ""}/> ${esc(tierKo(t))}</label>`,
   ).join("");
 }
 
