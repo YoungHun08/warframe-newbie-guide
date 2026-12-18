@@ -15,9 +15,9 @@ export const cleanId = (raw: string) => raw.trim();
 export const isValidPlayerId = (raw: string) => PLAYER_ID_RE.test(cleanId(raw));
 
 /**
- * WFCD 주소. WFCD 앞단(Cloudflare)은 404 응답도 2분(max-age=120) 동안 저장해 두기 때문에,
- * 한 번 실패한 뒤 바로 같은 주소로 다시 물으면 공식 서버에 다시 묻지 않고 같은 404를 돌려준다.
- * 사용자가 '다시 조회'를 직접 눌렀을 때만 nonce(시각)를 붙여 저장된 실패 응답을 건너뛴다.
+ * WFCD 주소. WFCD 앞단(Cloudflare)은 404 응답도 2분(max-age=120) 동안 저장해 둘 수 있다.
+ * 같은 계정에서 404가 난 뒤 사용자가 '다시 조회'를 직접 눌렀을 때만 nonce(시각)를 붙인다.
+ * 다만 저장되지 않은 새 요청에서도 404가 날 수 있어서, 이것만으로 해결되지는 않는다.
  */
 export const wfcdProfileUrl = (id: string, nonce?: number) =>
   `https://api.warframestat.us/profile/${encodeURIComponent(id.toLowerCase())}?language=en${nonce ? `&_=${nonce}` : ""}`;
@@ -40,6 +40,10 @@ export type ProfileErrorCode =
   | "empty-json"
   | "bad-json"
   | "too-big"
+  | "no-results"
+  | "official-error"
+  | "json-viewer"
+  | "no-name"
   | "storage";
 
 export class ProfileError extends Error {
@@ -63,29 +67,37 @@ export function errorMessage(code: ProfileErrorCode, status?: number): string {
     case "no-consent":
       return "조회하려면 먼저 계정 ID를 WFCD에 보내는 데 동의해 주세요.";
     case "not-found":
-      return "커뮤니티 서버(WFCD)가 공식 서버에서 프로필을 받아 오지 못했어요(404). ID가 맞아도 자주 생기는 일이에요. 아래 '공식 프로필 열기'로 내 닉네임이 보이면 ID는 맞는 거예요. 그 내용을 복사해 붙여 넣으면 바로 불러올 수 있어요.";
+      return "WFCD에서 프로필을 가져오지 못했어요(404). ID가 맞아도 생길 수 있어요. 아래에서 공식 프로필을 열고 내용을 붙여 넣으면 ID와 진행도를 확인할 수 있어요.";
     case "rate-limit":
-      return "요청이 너무 많아 잠시 막혔어요(429). 몇 분 뒤에 다시 해 보거나 'JSON으로 직접 불러오기'를 이용해 주세요.";
+      return "요청이 너무 많아 잠시 막혔어요(429). 몇 분 뒤에 다시 해 보거나 아래 '공식 프로필로 확인'을 이용해 주세요.";
     case "server":
-      return `커뮤니티 서버에 문제가 생겼어요(${status ?? "500번대"}). 나중에 다시 해 보거나 'JSON으로 직접 불러오기'를 이용해 주세요.`;
+      return `커뮤니티 서버에 문제가 생겼어요(${status ?? "500번대"}). 나중에 다시 해 보거나 아래 '공식 프로필로 확인'을 이용해 주세요.`;
     case "http":
-      return `조회에 실패했어요(HTTP ${status ?? "오류"}). 'JSON으로 직접 불러오기'를 이용해 주세요.`;
+      return `조회에 실패했어요(HTTP ${status ?? "오류"}). 아래 '공식 프로필로 확인'을 이용해 주세요.`;
     case "network":
       return "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 광고 차단 프로그램이나 브라우저 보안 설정(CORS)이 막았을 수도 있어요.";
     case "timeout":
-      return "15초 동안 응답이 없어서 멈췄어요. 잠시 뒤 다시 해 보거나 'JSON으로 직접 불러오기'를 이용해 주세요.";
+      return "15초 동안 응답이 없어서 멈췄어요. 잠시 뒤 다시 해 보거나 아래 '공식 프로필로 확인'을 이용해 주세요.";
     case "aborted":
       return "조회를 취소했어요.";
     case "bad-response":
-      return "공개 프로필 내용이 예상과 달라서 읽지 못했어요. 'JSON으로 직접 불러오기'로 공식 프로필을 붙여 넣어 보세요.";
+      return "공개 프로필 내용이 예상과 달라서 읽지 못했어요. 아래 '공식 프로필로 확인'으로 공식 프로필을 붙여 넣어 보세요.";
     case "mismatch":
-      return "입력한 계정 ID와 불러온 프로필의 계정이 달라요. ID를 다시 확인해 주세요.";
+      return "입력한 계정 ID와 프로필의 계정 ID가 달라요. 다른 계정의 프로필일 수 있으니 저장하지 말고 ID를 다시 확인해 주세요.";
     case "empty-json":
-      return "붙여 넣은 내용이 비어 있어요. 공식 프로필 페이지에서 전체 선택(Ctrl+A) 후 복사(Ctrl+C)해 주세요.";
+      return "붙여 넣은 내용이 비어 있어요. 공식 프로필 새 탭에서 전체 선택 후 복사해 주세요 (Windows: Ctrl+A → Ctrl+C, Mac: Cmd+A → Cmd+C).";
     case "bad-json":
-      return "붙여 넣은 내용을 읽지 못했어요. 일부만 복사됐을 수 있어요. 공식 프로필 페이지에서 Ctrl+A로 전체 선택한 뒤 다시 복사해 주세요.";
+      return "붙여 넣은 내용을 읽지 못했어요. 일부만 복사됐을 수 있어요. 공식 프로필 새 탭에서 전체를 다시 복사해 주세요 (Windows: Ctrl+A → Ctrl+C, Mac: Cmd+A → Cmd+C).";
     case "too-big":
       return "붙여 넣은 내용이 너무 커요. 공식 프로필 페이지의 내용만 복사해 주세요.";
+    case "no-results":
+      return "공식 프로필의 Results가 비어 있어요. PC 계정 ID와 크로스 세이브의 주요 계정을 확인해 주세요. 맞다면 잠시 뒤 다시 열어 보세요.";
+    case "official-error":
+      return "프로필 대신 오류 메시지가 복사됐어요. PC 계정 ID를 확인하고 잠시 뒤 공식 프로필을 다시 열어 주세요.";
+    case "json-viewer":
+      return "화면에 표시된 항목만 복사됐어요. Firefox에서 ‘원본 데이터(Raw Data)’ 탭을 선택하고 ‘복사(Copy)’를 눌러 주세요.";
+    case "no-name":
+      return "프로필에 닉네임이 없어서 본인 계정인지 확인할 수 없어요. 공식 프로필을 다시 열어 전체 내용을 복사해 주세요.";
     case "storage":
       return "이 브라우저에서 저장이 막혀 있어서 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.";
   }
@@ -127,6 +139,7 @@ function mastery(v: unknown): number {
 
 function finish(p: ParsedProfile, expectedId?: string): ParsedProfile {
   if (!PLAYER_ID_RE.test(p.accountId)) throw new ProfileError("bad-response");
+  if (!p.displayName.trim()) throw new ProfileError("no-name");
   if (expectedId && p.accountId.toLowerCase() !== cleanId(expectedId).toLowerCase()) throw new ProfileError("mismatch");
   return p;
 }
@@ -156,8 +169,10 @@ function fromWfcd(o: Obj): ParsedProfile {
 
 /** 공식 DE getProfileViewingData 원본 (Results 배열 안에 계정 하나) */
 function fromOfficial(o: Obj): ParsedProfile {
-  const results = arr(o.Results);
-  if (results.length !== 1 || !isObj(results[0])) throw new ProfileError("bad-response");
+  if (!Array.isArray(o.Results)) throw new ProfileError("bad-response");
+  const results = o.Results;
+  if (results.length === 0) throw new ProfileError("no-results");
+  if (results.length !== 1 || !isObj(results[0])) throw new ProfileError("bad-response"); // 여러 계정은 거부
   const r = results[0];
   const id = isObj(r.AccountId) ? str(r.AccountId.$oid) : "";
   const inv = isObj(r.LoadOutInventory) ? r.LoadOutInventory : {};
@@ -187,27 +202,47 @@ export function parseProfile(json: unknown, expectedId?: string): ParsedProfile 
   if (typeof json.accountId === "string") return finish(fromWfcd(json), expectedId);
   // 혹시 { profile: {...} } 로 감싸서 올 때
   if (isObj(json.profile) && typeof json.profile.accountId === "string") return finish(fromWfcd(json.profile), expectedId);
+  // 프로필 대신 오류 내용 ({"error": ...}, {"Error": ...}, {"message": ...} 등)
+  if (["error", "Error", "message", "Message", "code"].some((k) => k in json)) throw new ProfileError("official-error");
   throw new ProfileError("bad-response");
 }
 
+/** 브라우저 메뉴 글자로 볼 수 있는 앞뒤 군더더기 최대 길이 */
+const MAX_JUNK = 2000;
+
 /**
- * 브라우저의 JSON 보기 화면에서 Ctrl+A로 복사하면 앞뒤에 'Pretty-print' 체크박스 글자나
- * 'JSON / 원본 데이터 / 헤더' 같은 탭 이름이 섞여 들어온다. 그대로 읽어 보고, 안 되면
- * 첫 '{' 부터 마지막 '}' 까지만 다시 읽어 본다.
+ * Firefox JSON 트리 화면에서 전체 복사하면 구조가 사라진 '이름<탭>값' 표가 들어온다.
+ * 이런 내용은 원래 JSON으로 되돌릴 수 없으니 따로 알려 준다.
  */
-function parseLoose(t: string): unknown {
+export function looksLikeJsonViewerTable(t: string): boolean {
+  if (t.includes('"Results"') || t.includes('"accountId"')) return false;
+  const lines = t.split(/\r?\n/).map((l) => l.trim());
+  const keyLines = lines.filter((l) => /^(Results|AccountId|DisplayName|PlayerLevel|LoadOutInventory|Missions|\$oid)(\t|$)/.test(l)).length;
+  return keyLines >= 2 && t.includes("\t");
+}
+
+/**
+ * 붙여 넣은 글자에서 JSON 하나를 읽는다. eval 없이 JSON.parse만 쓴다.
+ * 1) 그대로 읽기  2) 브라우저 메뉴 글자('Pretty-print', 'JSON 원본 데이터 헤더' 등)가 앞뒤에만 붙어 있으면
+ * 첫 '{' 부터 마지막 '}' 까지를 한 덩어리로 읽기. 앞뒤 군더더기에 괄호·따옴표가 있거나, 덩어리가
+ * JSON 하나가 아니면(잘린 JSON, 객체 여러 개) 고치거나 일부만 고르지 않고 거부한다.
+ */
+export function parseLoose(text: string): unknown {
+  const t = text.replace(/^\uFEFF/, "").trim();
   try {
     return JSON.parse(t);
   } catch {
-    const a = t.indexOf("{");
-    const b = t.lastIndexOf("}");
-    if (a >= 0 && b > a) {
-      try {
-        return JSON.parse(t.slice(a, b + 1));
-      } catch {
-        /* 아래에서 오류 */
-      }
-    }
+    /* 아래에서 군더더기를 떼고 다시 */
+  }
+  if (looksLikeJsonViewerTable(t)) throw new ProfileError("json-viewer");
+  const a = t.indexOf("{");
+  const b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new ProfileError("bad-json");
+  const junk = t.slice(0, a) + t.slice(b + 1);
+  if (junk.length > MAX_JUNK || /[[\]{}"]/.test(junk)) throw new ProfileError("bad-json");
+  try {
+    return JSON.parse(t.slice(a, b + 1));
+  } catch {
     throw new ProfileError("bad-json");
   }
 }
@@ -215,9 +250,8 @@ function parseLoose(t: string): unknown {
 /** 붙여 넣은 글자를 읽는다 (브라우저 안에서만). */
 export function parseProfileText(text: string, expectedId?: string): ParsedProfile {
   if (text.length > MAX_JSON_CHARS) throw new ProfileError("too-big");
-  const t = text.trim();
-  if (!t) throw new ProfileError("empty-json");
-  return parseProfile(parseLoose(t), expectedId);
+  if (!text.replace(/^\uFEFF/, "").trim()) throw new ProfileError("empty-json");
+  return parseProfile(parseLoose(text), expectedId);
 }
 
 export interface FetchOptions {
@@ -244,7 +278,11 @@ export async function fetchProfile(rawId: string, opts: FetchOptions = {}): Prom
     ctl.abort();
   }, opts.timeoutMs ?? FETCH_TIMEOUT_MS);
   const onAbort = () => ctl.abort();
-  if (opts.signal?.aborted) ctl.abort();
+  // 이미 취소된 요청은 보내지 않는다
+  if (opts.signal?.aborted) {
+    clearTimeout(timer);
+    throw new ProfileError("aborted");
+  }
   opts.signal?.addEventListener("abort", onAbort);
 
   try {
@@ -255,6 +293,7 @@ export async function fetchProfile(rawId: string, opts: FetchOptions = {}): Prom
         credentials: "omit",
         referrerPolicy: "no-referrer",
         cache: "no-store",
+        redirect: "error",
         signal: ctl.signal,
         headers: { Accept: "application/json" },
       });
@@ -271,9 +310,12 @@ export async function fetchProfile(rawId: string, opts: FetchOptions = {}): Prom
     } catch {
       throw new ProfileError(timedOut ? "timeout" : ctl.signal.aborted ? "aborted" : "bad-response");
     }
-    // WFCD는 가끔 200 대신 본문에 오류를 담아 보낸다: {"error":"No Result","code":404}
+    // 응답을 읽는 동안 취소·시간 초과됐다면 결과를 쓰지 않는다
+    if (ctl.signal.aborted) throw new ProfileError(timedOut ? "timeout" : "aborted");
+    // WFCD가 200 본문에 오류를 담아 보낼 때: {"error":"No Result","code":404}, {"error":"Too Many Requests","code":429}
     if (isObj(json) && typeof json.error === "string" && !("accountId" in json)) {
-      throw new ProfileError(json.code === 404 ? "not-found" : "bad-response", num(json.code));
+      const c = num(json.code);
+      throw new ProfileError(c === 404 ? "not-found" : c === 429 ? "rate-limit" : "bad-response", c);
     }
     return parseProfile(json, id);
   } finally {

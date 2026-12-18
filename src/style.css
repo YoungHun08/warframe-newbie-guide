@@ -531,3 +531,28 @@ label.pf-sum-card:has(input:checked) { border-color: rgba(217, 178, 95, 0.6); }
   .pf-big { font-size: 24px; }
 }
 .btn[hidden], .pf-confirm[hidden] { display: none; }
+/* 공식 프로필로 확인 (3단계) */
+.pf-json[open] { border-color: rgba(217, 178, 95, 0.75); background: rgba(217, 178, 95, 0.05); }
+.pf-json summary { color: var(--accent); }
+.pf-step { margin: 12px 0 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pf-step h4 { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; color: var(--accent); font-size: 15px; }
+.pf-step h4 span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--accent); font-size: 12.5px; }
+.pf-step p { margin: 6px 0; }
+.btn.pf-open { border: 2px solid var(--accent); color: var(--accent); font-weight: 700; }
+.btn.pf-open:hover { background: rgba(217, 178, 95, 0.12); }
+.pf-cases { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.pf-cases li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; overflow-wrap: anywhere; }
+.pf-cases li .ic { width: 17px; height: 17px; flex: none; margin-top: 2px; }
+.pf-cases li.ok { background: rgba(121, 214, 160, 0.1); border: 1px solid rgba(121, 214, 160, 0.4); }
+.pf-cases li.ok .ic { color: var(--hit); }
+.pf-cases li.warn { background: rgba(231, 163, 90, 0.08); border: 1px solid rgba(231, 163, 90, 0.35); }
+.pf-cases li.warn .ic { color: var(--warn); }
+.pf-keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--panel2); }
+.pf-os { font-size: 13px; color: var(--muted); font-weight: 700; }
+.pf-match { display: flex; gap: 6px; align-items: center; margin: 6px 0 0; color: var(--hit); font-size: 14px; }
+.pf-match .ic { width: 16px; height: 16px; flex: none; }
+.pf-msg { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .pf-actions .btn, .pf-step .btn { width: 100%; justify-content: center; text-align: center; }
+  .pf-go { display: flex; }
+}

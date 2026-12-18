@@ -8,6 +8,8 @@ import {
   MAX_JSON_CHARS,
   mrForWeapons,
   parseProfile,
+  officialProfileUrl,
+  parseLoose,
   parseProfileText,
   ProfileError,
   rankLabel,
@@ -133,7 +135,7 @@ describe("응답 파싱", () => {
     const two = official();
     two.Results.push(two.Results[0]);
     expect(code(() => parseProfile(two))).toBe("bad-response");
-    expect(code(() => parseProfile({ Results: [] }))).toBe("bad-response");
+    expect(code(() => parseProfile({ Results: [] }))).toBe("no-results"); // 빈 Results는 따로 안내
     expect(code(() => parseProfile(wfcd({ accountId: "not-an-id" })))).toBe("bad-response");
     expect(code(() => parseProfileText(" ".repeat(MAX_JSON_CHARS + 1)))).toBe("too-big");
   });
@@ -184,7 +186,8 @@ describe("조회 (fetch)", () => {
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(wfcdProfileUrl(ID));
     expect(url).toBe(`https://api.warframestat.us/profile/${ID}?language=en`);
-    expect(init).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+    expect(init).toMatchObject({ method: "GET", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error" });
+    expect(init.headers).toMatchObject({ Accept: "application/json" });
     expect(init.signal).toBeInstanceOf(AbortSignal);
   });
 
@@ -395,5 +398,162 @@ describe("저장과 기존 진행도 보호", () => {
     expect(setDone("q:x", true)).toBe(false);
     expect(clearProfile()).toBe(false);
     expect(() => setMr(5)).not.toThrow();
+  });
+});
+
+// ---- 공식 프로필 붙여 넣기와 WFCD 404 대응 (2026-12-18 추가) ----
+
+describe("공식 프로필 주소", () => {
+  it("ID를 소문자로 바꿔 공식 주소를 만든다", () => {
+    expect(officialProfileUrl(ID.toUpperCase())).toBe(`https://api.warframe.com/cdn/getProfileViewingData.php?playerId=${ID}`);
+    expect(wfcdProfileUrl(ID.toUpperCase())).toBe(`https://api.warframestat.us/profile/${ID}?language=en`);
+  });
+});
+
+describe("WFCD 조회 보강", () => {
+  const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  const asFetch = (f: unknown) => f as typeof fetch;
+
+  it("유효한 ID의 404는 not-found이고, 첫 요청에는 캐시 회피 값을 붙이지 않는다", async () => {
+    const f = vi.fn(async () => res(404, { error: "No Result", code: 404 }));
+    await expect(fetchProfile(ID, { fetchImpl: asFetch(f) })).rejects.toMatchObject({ code: "not-found" });
+    expect((f.mock.calls[0] as unknown as [string])[0]).not.toContain("&_=");
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("200 본문 안의 404·429 오류", async () => {
+    const nf = vi.fn(async () => res(200, { error: "No Result", code: 404 }));
+    await expect(fetchProfile(ID, { fetchImpl: asFetch(nf) })).rejects.toMatchObject({ code: "not-found" });
+    const tm = vi.fn(async () => res(200, { error: "Too Many Requests", code: 429 }));
+    await expect(fetchProfile(ID, { fetchImpl: asFetch(tm) })).rejects.toMatchObject({ code: "rate-limit", status: 429 });
+    expect(tm).toHaveBeenCalledTimes(1);
+  });
+
+  it("429는 다시 묻지 않는다", async () => {
+    const f = vi.fn(async () => res(429, {}));
+    await expect(fetchProfile(ID, { fetchImpl: asFetch(f) })).rejects.toMatchObject({ code: "rate-limit" });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect((f.mock.calls[0] as unknown as [string])[0]).not.toContain("&_=");
+  });
+
+  it("이미 취소된 요청은 보내지 않는다", async () => {
+    const f = vi.fn(async () => res(200, wfcd()));
+    const ctl = new AbortController();
+    ctl.abort();
+    await expect(fetchProfile(ID, { fetchImpl: asFetch(f), signal: ctl.signal })).rejects.toMatchObject({ code: "aborted" });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it("응답을 읽는 중에 취소되면 늦게 온 결과를 쓰지 않는다", async () => {
+    const ctl = new AbortController();
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => {
+        await gate;
+        return wfcd();
+      },
+    }));
+    const p = fetchProfile(ID, { fetchImpl: asFetch(slow), signal: ctl.signal });
+    await Promise.resolve();
+    ctl.abort();
+    release();
+    await expect(p).rejects.toMatchObject({ code: "aborted" });
+  });
+
+  it("리디렉션은 따라가지 않는다 (redirect: error → 네트워크 오류로 안내)", async () => {
+    const f = vi.fn(async (_u: string, init: RequestInit) => {
+      if (init.redirect === "error") throw new TypeError("redirect");
+      return res(200, wfcd());
+    });
+    await expect(fetchProfile(ID, { fetchImpl: asFetch(f) })).rejects.toMatchObject({ code: "network" });
+  });
+});
+
+describe("붙여 넣은 JSON 읽기 (브라우저별)", () => {
+  const body = JSON.stringify(official());
+  const pretty = JSON.stringify(official(), null, 2);
+  const codeOf = (f: () => unknown) => {
+    try {
+      f();
+    } catch (e) {
+      return (e as ProfileError).code;
+    }
+    return "ok";
+  };
+
+  it("Chrome Pretty-print 메뉴, 영문·한글 메뉴가 섞여도 읽는다", () => {
+    expect(parseProfileText(`Pretty-print\n${pretty}`, ID).accountId).toBe(ID);
+    expect(parseProfileText(`자동 줄바꿈\n${pretty}`, ID).accountId).toBe(ID);
+    expect(parseProfileText(`JSON\tRaw Data\tHeaders\nSave\tCopy\tCollapse All\tExpand All\n${pretty}`, ID).accountId).toBe(ID);
+  });
+
+  it("Firefox 원본 데이터, Edge, WebKit 형식(그대로 JSON, BOM, 줄바꿈)", () => {
+    expect(parseProfileText(pretty, ID).accountId).toBe(ID); // Firefox Raw Data → Copy
+    expect(parseProfileText(`\uFEFF${body}`, ID).accountId).toBe(ID); // BOM
+    expect(parseProfileText(`\r\n${pretty.replace(/\n/g, "\r\n")}\r\n`, ID).accountId).toBe(ID); // Windows 줄바꿈
+  });
+
+  it("Firefox JSON 트리를 복사한 표는 따로 알려 주고 복원하지 않는다", () => {
+    const table = `Results\n0\nAccountId\n$oid\t"${ID}"\nDisplayName\t"Example"\nPlayerLevel\t8\nMissions\t[]\nStats\t{}`;
+    expect(codeOf(() => parseProfileText(table))).toBe("json-viewer");
+    expect(errorMessage("json-viewer")).toContain("원본 데이터(Raw Data)");
+  });
+
+  it("JSON 안의 중괄호·따옴표는 그대로 둔다", () => {
+    const o = official({ DisplayName: '중괄호{}"따옴표"텐노' });
+    const p = parseProfileText(`Pretty-print\n${JSON.stringify(o)}`, ID);
+    expect(p.displayName).toBe('중괄호{}"따옴표"텐노');
+  });
+
+  it("빈 Results, 오류 내용, 다른 계정, 닉네임 없음", () => {
+    expect(codeOf(() => parseProfileText(JSON.stringify({ Results: [] }), ID))).toBe("no-results");
+    expect(codeOf(() => parseProfileText(JSON.stringify({ error: "Something" }), ID))).toBe("official-error");
+    expect(codeOf(() => parseProfileText(body, OTHER))).toBe("mismatch");
+    expect(codeOf(() => parseProfileText(JSON.stringify(official({ DisplayName: "" })), ID))).toBe("no-name");
+    expect(codeOf(() => parseProfile(wfcd({ displayName: "  " })))).toBe("no-name");
+    for (const c of ["no-results", "official-error", "no-name"] as const) expect(errorMessage(c)).toMatch(/[가-힣]/);
+  });
+
+  it("잘린 JSON, 여러 객체, 잘린 배열 안의 객체는 거부하고 일부만 고르지 않는다", () => {
+    expect(codeOf(() => parseProfileText(body.slice(0, body.length - 5)))).toBe("bad-json");
+    expect(codeOf(() => parseProfileText(`${body}\n${body}`))).toBe("bad-json");
+    expect(codeOf(() => parseProfileText(`${body}{"x":1}`))).toBe("bad-json");
+    // 잘린 Results 배열: 안쪽 객체 하나는 완전해도 읽지 않는다
+    const cut = `{"Results":[${JSON.stringify(official().Results[0])},{"AccountId":`;
+    expect(codeOf(() => parseProfileText(cut))).toBe("bad-json");
+    expect(codeOf(() => parseProfileText(`Pretty-print "quoted" ${body}`))).toBe("bad-json");
+  });
+
+  it("너무 긴 입력은 읽지 않고, eval 없이 데이터로만 다룬다", () => {
+    expect(codeOf(() => parseProfileText(" ".repeat(MAX_JSON_CHARS + 1)))).toBe("too-big");
+    expect(codeOf(() => parseLoose("alert(1)"))).toBe("bad-json");
+    expect(parseLoose('{"a":"<img src=x onerror=alert(1)>"}')).toEqual({ a: "<img src=x onerror=alert(1)>" });
+  });
+
+  it("오류 안내는 404를 없는 계정이라 하지 않고, 차단이라고 단정하지 않으며, 두 단축키를 모두 알려 준다", () => {
+    expect(errorMessage("not-found")).toBe(
+      "WFCD에서 프로필을 가져오지 못했어요(404). ID가 맞아도 생길 수 있어요. 아래에서 공식 프로필을 열고 내용을 붙여 넣으면 ID와 진행도를 확인할 수 있어요.",
+    );
+    expect(errorMessage("not-found")).not.toMatch(/막고|차단|없는 계정/);
+    expect(errorMessage("bad-json")).toContain("Ctrl+A");
+    expect(errorMessage("bad-json")).toContain("Cmd+A");
+  });
+});
+
+describe("붙여 넣기 후 저장도 개인정보 없이", () => {
+  it("공식 JSON으로 불러와 저장해도 ID·닉네임·원본은 남지 않고 기존 기록은 유지된다", () => {
+    setMr(5);
+    setDone("q:manual", true);
+    const p = parseProfileText(`Pretty-print\n${JSON.stringify(official())}`, ID);
+    saveProfile({ rank: { value: p.masteryRank, apply: true }, missions: summarizeMissions(p.missions) });
+    const all = [...store.m.values()].join("\n");
+    expect(all).not.toContain(ID);
+    expect(all).not.toContain("가상텐노");
+    expect(isDone("q:manual")).toBe(true);
+    expect(getManualMr()).toBe(5);
+    expect(getMr()).toBe(30);
   });
 });

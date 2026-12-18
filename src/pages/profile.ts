@@ -68,9 +68,11 @@ interface Review {
   missions: MissionSummary;
   quests: QuestPick[];
   example: boolean;
+  /** 입력한 ID와 프로필의 계정 ID를 비교해서 같았는지 (ID 없이 붙여 넣었거나 예시면 false) */
+  idMatched: boolean;
 }
 
-function toReview(p: ParsedProfile, example: boolean): Review {
+function toReview(p: ParsedProfile, example: boolean, idMatched: boolean): Review {
   const all = xpRows(p.xp);
   const rows = all.filter((r) => r.item);
   return {
@@ -81,6 +83,7 @@ function toReview(p: ParsedProfile, example: boolean): Review {
     missions: summarizeMissions(p.missions),
     quests: questPicks(p),
     example,
+    idMatched: idMatched && !example,
   };
 }
 
@@ -124,6 +127,38 @@ function infoCard(): string {
   </section>`;
 }
 
+function officialSteps(): string {
+  return `<details class="pf-json" id="pf-json">
+          <summary>공식 프로필로 확인 · JSON 직접 불러오기</summary>
+          <p class="muted small">WFCD에 ID를 보내지 않고도 확인할 수 있어요. 이미 복사한 내용이 있다면 3단계에 붙여 넣으세요.</p>
+          <section class="pf-step">
+            <h4><span>1</span>내 닉네임 확인하기</h4>
+            <button type="button" class="btn ghost pf-open" id="pf-open">공식 프로필 열기 ↗</button>
+            <p class="muted small">위에 입력한 ID를 워프레임 공식 서버로 보내요. 새 탭의 방문 기록에 ID가 남을 수 있어요.</p>
+            <ul class="pf-cases">
+              <li class="ok">${icon("check")}<span><b>내 닉네임이 보이면</b> 다음 단계로 가세요. 새 탭에서 <code>DisplayName</code>을 검색하면 쉽게 찾을 수 있어요.</span></li>
+              <li class="warn">${icon("warn")}<span><b>다른 닉네임이 보이면</b> 저장하지 말고 로그인한 계정과 ID를 확인하세요.</span></li>
+              <li class="warn">${icon("warn")}<span><b><code>Results: []</code> 또는 오류가 보이면</b> PC 계정 ID와 크로스 세이브의 주요 계정을 확인하세요. 일시적인 문제일 수도 있어요.</span></li>
+            </ul>
+          </section>
+          <section class="pf-step">
+            <h4><span>2</span>전체 내용 복사하기</h4>
+            <div class="pf-keys">
+              <span class="pf-os">Windows</span><span><kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+              <span class="pf-os">Mac</span><span><kbd>Cmd</kbd>+<kbd>A</kbd> → <kbd>Cmd</kbd>+<kbd>C</kbd></span>
+            </div>
+            <p class="muted small">Firefox에 탭이 보이면 원본 데이터(Raw Data) → 복사(Copy)를 이용하세요.</p>
+          </section>
+          <section class="pf-step">
+            <h4><span>3</span>여기에 붙여 넣기</h4>
+            <textarea id="pf-text" rows="5" autocomplete="off" spellcheck="false" placeholder="여기에 공식 프로필 내용을 붙여 넣으세요" aria-label="공식 프로필 내용"></textarea>
+            <p class="muted small">이 브라우저에서만 읽어요. 원본을 전송하거나 저장하지 않아요.</p>
+            <button type="button" class="btn" id="pf-parse">JSON 확인하기</button>
+            <p class="pf-msg" id="pf-json-msg" role="status" aria-live="polite" hidden></p>
+          </section>
+        </details>`;
+}
+
 function formHtml(hasSaved: boolean): string {
   return `
     <h1 class="pf-title">${icon("user")} 내 진행도 불러오기</h1>
@@ -148,6 +183,8 @@ function formHtml(hasSaved: boolean): string {
             <li>이름 앞에 밑줄이 있는 <code>_gid</code>는 다른 항목이에요.</li>
             <li>비밀번호, 로그인 토큰, 다른 쿠키, 화면 캡처는 공유하지 마세요.</li>
             <li><code>gid</code>가 보이지 않으면 기존 <a href="#quests">퀘스트 순서</a>와 <a href="#weapons">무기 성장</a>의 직접 기록 기능을 이용해 주세요.</li>
+            <li>gid는 커뮤니티에서 쓰는 방법이에요. 모든 계정에서 일치한다고 보장할 수 없어요. <a href="https://www.warframe.com/ko/crossprogression" target="_blank" rel="noopener noreferrer">크로스 세이브</a>를 쓴다면 주요 계정의 진행도도 확인해 주세요.</li>
+            <li>아래 공식 프로필로 확인을 펼쳐 내 닉네임이 나오는지 확인하세요. 내용을 붙여 넣으면 입력한 ID와 응답의 계정 ID를 비교해 드려요.</li>
             <li>이 방법은 커뮤니티에서 알려진 방법이며 공식 홈페이지 변경에 따라 달라질 수 있어요.</li>
           </ul>
         </details>
@@ -155,10 +192,10 @@ function formHtml(hasSaved: boolean): string {
         <div class="pf-actions">
           <button type="button" class="btn pf-go" id="pf-load">${icon("search")} 진행도 불러오기</button>
           <button type="button" class="btn ghost" id="pf-cancel" hidden>조회 취소</button>
-          <button type="button" class="btn ghost" id="pf-open2" hidden>공식 프로필로 확인 ↗</button>
           <button type="button" class="btn ghost" id="pf-example">예시 보기</button>
         </div>
         <p class="pf-msg" id="pf-msg" role="status" aria-live="polite" hidden></p>
+        ${officialSteps()}
         <div class="pf-privacy">
           <p><b>${icon("shield")} 길잡이는 계정 ID와 닉네임, 원본 응답을 저장하지 않아요.</b></p>
           <p class="muted small">저장 버튼을 눌렀을 때 고른 기록(랭크, 장비 경험치, 미션 수, 확인한 퀘스트)만 이 브라우저에 남아요. 다른 곳으로 보내지 않아요.
@@ -166,24 +203,6 @@ function formHtml(hasSaved: boolean): string {
           이 서버들은 요청 기록(계정 ID, 접속 IP 주소 등)을 따로 남길 수 있고, 길잡이는 이를 관리하지 않아요.
           비밀번호나 로그인 정보는 절대 묻지 않아요.</p>
         </div>
-        <details class="pf-json" id="pf-json">
-          <summary>공개 프로필 JSON으로 직접 불러오기</summary>
-          <p class="muted small">WFCD 조회가 안 되거나, 커뮤니티 서비스에 ID를 보내고 싶지 않을 때 쓰는 방법이에요.</p>
-          <ol>
-            <li>위에 자신의 PC 계정 ID를 입력해요.</li>
-            <li>아래 <b>공식 프로필 열기</b> 버튼을 눌러요.</li>
-            <li>새 탭에서 공식 프로필 페이지(글자가 가득한 화면)가 열려요.</li>
-            <li><kbd>Ctrl</kbd>+<kbd>A</kbd>로 전체 선택해요.</li>
-            <li><kbd>Ctrl</kbd>+<kbd>C</kbd>로 복사해요.</li>
-            <li>길잡이로 돌아와 아래 입력란에 붙여 넣어요.</li>
-            <li><b>JSON 확인하기</b> 버튼을 눌러요.</li>
-          </ol>
-          <button type="button" class="btn ghost" id="pf-open">공식 프로필 열기 ↗</button>
-          <p class="note warn small">${icon("warn")}<span>공식 프로필을 열면 계정 ID가 워프레임 공식 서버로 전송되고 브라우저 방문 기록에 주소가 남을 수 있어요. 붙여 넣은 내용은 이 브라우저 안에서만 읽고, 어디로도 보내거나 저장하지 않아요.</span></p>
-          <textarea id="pf-text" rows="5" autocomplete="off" spellcheck="false" placeholder="여기에 공식 프로필 내용을 붙여 넣으세요"></textarea>
-          <button type="button" class="btn" id="pf-parse">JSON 확인하기</button>
-          <p class="pf-msg" id="pf-json-msg" role="status" aria-live="polite" hidden></p>
-        </details>
       </section>
       ${infoCard()}
     </div>`;
@@ -234,7 +253,8 @@ function reviewHtml(r: Review): string {
     <div class="card pf-who">
       <span class="pf-feat-ic">${icon("user")}</span>
       <div><small class="muted">불러온 계정</small><b class="pf-nick">${esc(r.name || "(닉네임 없음)")}</b>
-      <p class="muted small">본인 계정이 맞는지 확인해 주세요. 아직 아무것도 저장하지 않았어요. 저장할 기록만 체크한 뒤 아래 저장 버튼을 누르세요.</p></div>
+      ${r.idMatched ? `<p class="pf-match">${icon("check")}<span>입력한 ID와 프로필의 계정 ID가 일치해요.</span></p>` : ""}
+      <p class="muted small">내 닉네임과 진행도가 맞는지 확인해 주세요. 아직 저장되지 않았어요. 저장할 기록만 골라 주세요.</p></div>
     </div>
     <div class="pf-sum">
       <label class="card pf-sum-card"><span class="pf-pick"><input type="checkbox" data-save="rank" checked/> 저장</span>
@@ -362,8 +382,8 @@ export function renderProfile(root: HTMLElement): () => void {
     window.scrollTo(0, 0);
   };
 
-  const startReview = (p: ParsedProfile, example: boolean) => {
-    review = toReview(p, example);
+  const startReview = (p: ParsedProfile, example: boolean, idMatched: boolean) => {
+    review = toReview(p, example, idMatched);
     go("review");
   };
 
@@ -382,22 +402,38 @@ export function renderProfile(root: HTMLElement): () => void {
     const msg = root.querySelector<HTMLElement>("#pf-msg");
     const json = root.querySelector<HTMLDetailsElement>("#pf-json")!;
     const jsonMsg = root.querySelector<HTMLElement>("#pf-json-msg");
+    const lockable = ["#pf-id", "#pf-load", "#pf-agree", "#pf-open", "#pf-parse", "#pf-example"].map(
+      (s) => root.querySelector<HTMLInputElement | HTMLButtonElement>(s)!,
+    );
 
     root.querySelector('[data-act="show-saved"]')?.addEventListener("click", (e) => {
       e.preventDefault();
       go("saved");
     });
 
-    // 같은 ID로 실패한 뒤 다시 누르면 WFCD가 저장해 둔 실패 응답(최대 2분)을 건너뛰고 새로 묻는다.
-    let failedId = "";
+    // 같은 계정에서 404가 난 뒤 다시 누를 때만 WFCD가 저장해 둔 404(최대 2분)를 건너뛴다.
+    let notFoundId = "";
+    let seq = 0; // 지금 진행 중인 요청 번호. 오래된 응답은 버린다.
     const setBusy = (busy: boolean) => {
-      load.disabled = busy;
+      lockable.forEach((el) => (el.disabled = busy));
       load.innerHTML = busy
         ? `<span class="pf-spin" aria-hidden="true"></span> 불러오는 중…`
-        : `${icon("search")} ${failedId ? "다시 조회하기" : "진행도 불러오기"}`;
+        : `${icon("search")} ${notFoundId ? "다시 조회하기" : "진행도 불러오기"}`;
       cancel.hidden = !busy;
-      root.querySelector<HTMLButtonElement>("#pf-example")!.disabled = busy;
     };
+
+    // ID를 바꾸면 이전 오류·재조회 상태와 전송 동의를 처음으로 돌린다.
+    let lastId = "";
+    idEl.addEventListener("input", () => {
+      const now = cleanId(idEl.value).toLowerCase();
+      if (now === lastId) return;
+      lastId = now;
+      notFoundId = "";
+      agree.checked = false;
+      showMsg(msg, "");
+      showMsg(jsonMsg, "");
+      setBusy(false);
+    });
 
     load.addEventListener("click", async () => {
       if (ctl) return; // 조회 중 중복 요청 막기
@@ -406,35 +442,34 @@ export function renderProfile(root: HTMLElement): () => void {
       if (!isValidPlayerId(id)) return showMsg(msg, errorMessage("bad-id"));
       if (!agree.checked) return showMsg(msg, errorMessage("no-consent"));
       showMsg(msg, "공개 프로필을 불러오는 중이에요… (최대 15초)", "info");
-      ctl = new AbortController();
+      const mine = new AbortController();
+      const my = ++seq;
+      ctl = mine;
+      const retry = notFoundId === id.toLowerCase();
       setBusy(true);
-      const retry = failedId === id.toLowerCase();
       try {
-        const p = await fetchProfile(id, { signal: ctl.signal, bypassCache: retry ? Date.now() : undefined });
-        if (!alive) return;
+        const p = await fetchProfile(id, { signal: mine.signal, bypassCache: retry ? Date.now() : undefined });
+        if (!alive || my !== seq || ctl !== mine || mine.signal.aborted) return; // 취소됐거나 오래된 응답
         ctl = null;
-        startReview(p, false);
+        startReview(p, false, true);
       } catch (e) {
+        if (!alive || my !== seq) return;
         ctl = null;
-        if (!alive) return;
         const code = fail(e, msg);
-        if (code !== "aborted") {
-          failedId = id.toLowerCase();
-          json.open = true; // 실패하면 대체 방법을 바로 보여 준다
-          root.querySelector<HTMLElement>("#pf-open2")!.hidden = false;
-          if (retry) showMsg(msg, `${errorMessage(code)} 다시 조회해도 안 되면 공식 서버가 커뮤니티 서버의 요청을 막고 있을 가능성이 커요. '공식 프로필로 확인'을 이용해 주세요.`);
-        }
+        notFoundId = code === "not-found" ? id.toLowerCase() : "";
+        if (code !== "aborted") json.open = true; // 실패하면 공식 프로필 방법을 바로 보여 준다
         setBusy(false);
       }
     });
-    cancel.addEventListener("click", () => ctl?.abort());
-    root.querySelector("#pf-open2")!.addEventListener("click", () => {
-      json.open = true;
-      root.querySelector<HTMLButtonElement>("#pf-open")!.click();
-      root.querySelector("#pf-text")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    cancel.addEventListener("click", () => {
+      seq++;
+      ctl?.abort();
+      ctl = null;
+      showMsg(msg, errorMessage("aborted"), "info");
+      setBusy(false);
     });
 
-    root.querySelector("#pf-example")!.addEventListener("click", () => startReview(parseProfile(EXAMPLE_PROFILE), true));
+    root.querySelector("#pf-example")!.addEventListener("click", () => startReview(parseProfile(EXAMPLE_PROFILE), true, false));
 
     root.querySelector("#pf-open")!.addEventListener("click", () => {
       const id = cleanId(idEl.value);
@@ -451,7 +486,7 @@ export function renderProfile(root: HTMLElement): () => void {
       try {
         const p = parseProfileText(text.value, id || undefined);
         text.value = ""; // 원본은 남기지 않는다
-        startReview(p, false);
+        startReview(p, false, !!id);
       } catch (e) {
         fail(e, jsonMsg);
       }
