@@ -1,42 +1,167 @@
-// 체크리스트 진행 상황을 브라우저(localStorage)에 저장한다. 서버로 보내지 않는다.
+// 진행 기록은 이 브라우저(localStorage)에만 저장한다. 서버로 보내지 않는다.
+// - wfng-progress-v1 : 직접 체크한 기록 (로드맵, 퀘스트)
+// - wfng-mr          : 무기 성장 화면에서 직접 고른 랭크 (0~30)
+// - wfng-profile-v1  : '내 진행도'에서 불러와 저장한 기록. 계정 ID·닉네임·원본 응답은 넣지 않는다.
+// 저장이 막힌 환경(시크릿 모드 등)에서도 화면이 깨지지 않게 모든 접근을 감싼다.
 const KEY = "wfng-progress-v1";
+const MR_KEY = "wfng-mr";
+export const PROFILE_KEY = "wfng-profile-v1";
+
+function getItem(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function setItem(key: string, value: string): boolean {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function removeItem(key: string): boolean {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function read(): Record<string, boolean> {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const v = JSON.parse(getItem(KEY) ?? "{}");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
   } catch {
     return {};
   }
 }
 
-export const isDone = (id: string) => !!read()[id];
+// ---- 불러온 진행도 ----
 
-export function setDone(id: string, done: boolean) {
+export interface SavedProfile {
+  v: 1;
+  /** 마지막 저장 시각 (ms) */
+  savedAt: number;
+  /** 게임 속 랭크 그대로 (31 이상은 LR) */
+  rank?: number;
+  /** 무기 추천에 이 랭크를 쓸지. 슬라이더를 직접 움직이면 꺼진다. */
+  applyRank?: boolean;
+  /** 장비 경험치 요약: 장비 경로와 경험치만 */
+  xp?: { u: string; xp: number }[];
+  missions?: { completed: number; steelPath: number; junctions: string[] };
+  /** 여기서 직접 확인한 퀘스트의 저장 키 (퀘스트 화면의 questKey) */
+  quests: string[];
+}
+
+const isNum = (v: unknown, min = 0) => typeof v === "number" && Number.isFinite(v) && v >= min;
+
+/** 저장된 내용을 검사해서 이상한 값은 버린다. */
+function cleanProfile(raw: unknown): SavedProfile | null {
+  if (!raw || typeof raw !== "object") return null;
+  const o = raw as Record<string, unknown>;
+  if (o.v !== 1 || !isNum(o.savedAt)) return null;
+  const p: SavedProfile = { v: 1, savedAt: o.savedAt as number, quests: [] };
+  if (isNum(o.rank) && Number.isInteger(o.rank) && (o.rank as number) <= 60) {
+    p.rank = o.rank as number;
+    p.applyRank = o.applyRank === true;
+  }
+  if (Array.isArray(o.xp)) {
+    p.xp = o.xp.filter((x) => x && typeof x.u === "string" && isNum(x.xp)).map((x) => ({ u: x.u, xp: x.xp }));
+  }
+  const m = o.missions as Record<string, unknown> | undefined;
+  if (m && isNum(m.completed) && isNum(m.steelPath) && Array.isArray(m.junctions)) {
+    p.missions = { completed: m.completed as number, steelPath: m.steelPath as number, junctions: m.junctions.filter((j) => typeof j === "string") };
+  }
+  if (Array.isArray(o.quests)) p.quests = [...new Set(o.quests.filter((q): q is string => typeof q === "string"))];
+  return p;
+}
+
+export function getProfile(): SavedProfile | null {
+  try {
+    return cleanProfile(JSON.parse(getItem(PROFILE_KEY) ?? "null"));
+  } catch {
+    return null;
+  }
+}
+
+/** 새로 고른 항목 (고르지 않은 항목은 undefined) */
+export interface ProfileUpdate {
+  rank?: { value: number; apply: boolean };
+  xp?: { u: string; xp: number }[];
+  missions?: SavedProfile["missions"];
+  /** 새로 확인한 퀘스트 키. 기존에 확인한 퀘스트에 더한다. */
+  quests?: string[];
+}
+
+/** 고른 항목만 덮어쓰고 나머지 기존 기록은 그대로 둔다. 저장에 실패하면 false. */
+export function saveProfile(u: ProfileUpdate, now = Date.now()): boolean {
+  const old = getProfile();
+  const p: SavedProfile = old ? { ...old } : { v: 1, savedAt: now, quests: [] };
+  p.savedAt = now;
+  if (u.rank) {
+    p.rank = u.rank.value;
+    p.applyRank = u.rank.apply;
+  }
+  if (u.xp) p.xp = u.xp.map((x) => ({ u: x.u, xp: x.xp }));
+  if (u.missions) p.missions = { ...u.missions, junctions: [...u.missions.junctions] };
+  if (u.quests) p.quests = [...new Set([...p.quests, ...u.quests])];
+  return setItem(PROFILE_KEY, JSON.stringify(p));
+}
+
+/** 불러온 기록과 여기서 확인한 퀘스트만 지운다. 직접 체크한 기록과 직접 고른 랭크는 남는다. */
+export function clearProfile(): boolean {
+  return removeItem(PROFILE_KEY);
+}
+
+// ---- 완료 체크 ----
+
+/** 직접 체크했거나, '내 진행도'에서 확인한 퀘스트면 완료 */
+export const isDone = (id: string) => !!read()[id] || !!getProfile()?.quests.includes(id);
+
+/** 체크는 직접 기록에 저장. 해제하면 직접 기록과 불러온 기록 양쪽에서 지운다. */
+export function setDone(id: string, done: boolean): boolean {
   const p = read();
   if (done) p[id] = true;
   else delete p[id];
-  localStorage.setItem(KEY, JSON.stringify(p));
+  let ok = setItem(KEY, JSON.stringify(p));
+  if (!done) {
+    const prof = getProfile();
+    if (prof?.quests.includes(id)) {
+      prof.quests = prof.quests.filter((q) => q !== id);
+      ok = setItem(PROFILE_KEY, JSON.stringify(prof)) && ok;
+    }
+  }
+  return ok;
 }
 
 export const countDone = (ids: string[]) => ids.filter(isDone).length;
 
-// 무기 성장 화면에서 고른 내 마스터리 랭크 (0~30). 저장이 막혀도 화면이 깨지지 않게 한다.
-const MR_KEY = "wfng-mr";
+// ---- 마스터리 랭크 ----
 
-export function getMr(): number {
-  try {
-    const n = Number(localStorage.getItem(MR_KEY));
-    return Number.isInteger(n) && n >= 0 && n <= 30 ? n : 0;
-  } catch {
-    return 0;
-  }
+/** 직접 고른 랭크 (0~30) */
+export function getManualMr(): number {
+  const n = Number(getItem(MR_KEY));
+  return Number.isInteger(n) && n >= 0 && n <= 30 ? n : 0;
 }
 
+/** 무기 추천에 쓰는 랭크: 불러온 랭크를 쓰기로 했으면 그것(최대 30), 아니면 직접 고른 랭크 */
+export function getMr(): number {
+  const p = getProfile();
+  if (p?.applyRank && p.rank !== undefined) return Math.min(30, p.rank);
+  return getManualMr();
+}
+
+/** 슬라이더로 직접 고른 랭크. 이후로는 직접 고른 값이 불러온 랭크보다 우선한다. */
 export function setMr(mr: number) {
   const n = Math.min(30, Math.max(0, Math.round(Number(mr) || 0)));
-  try {
-    localStorage.setItem(MR_KEY, String(n));
-  } catch {
-    /* 저장이 막힌 환경: 이번 화면에서만 쓴다 */
+  setItem(MR_KEY, String(n));
+  const p = getProfile();
+  if (p?.applyRank) {
+    p.applyRank = false;
+    setItem(PROFILE_KEY, JSON.stringify(p));
   }
 }

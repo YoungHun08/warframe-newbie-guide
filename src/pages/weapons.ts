@@ -14,7 +14,9 @@ import {
   type Slot,
 } from "../content/weapon-guide";
 import { findGuide, type Guide } from "../lib/guides";
-import { getMr, setMr } from "../lib/progress";
+import { getManualMr, getMr, getProfile, setMr } from "../lib/progress";
+import { rankLabel } from "../lib/profile";
+import { fmtXp, weaponPaths } from "../lib/profile-items";
 import { STAT_MAX, stageForMr, weaponByName, weaponCounts, weaponMarketUrl, type Weapon } from "../lib/weapons";
 import { icon } from "../icons";
 import { esc, guideLi, pic } from "../ui";
@@ -35,6 +37,12 @@ function statRow(label: string, v: number, max: number, text: string, cls: strin
   return `<div class="stat-row w-stat"><span>${label}</span><div class="bar"><i class="${cls}" style="width:${w}%"></i></div><b>${text}</b></div>`;
 }
 
+/** '내 진행도'에 저장한 장비 경험치 (경로 → 경험치) */
+let savedXp = new Map<string, number>();
+function myXp(en: string): number {
+  return Math.max(0, ...weaponPaths(en).map((u) => savedXp.get(u) ?? 0));
+}
+
 /** 랭크별 추천과 지금 강한 무기가 함께 쓰는 무기 카드. */
 function weaponCard(p: Pick & { ease?: Ease }, w: Weapon, showSlot: boolean): string {
   const market = weaponMarketUrl(w);
@@ -53,6 +61,7 @@ function weaponCard(p: Pick & { ease?: Ease }, w: Weapon, showSlot: boolean): st
           <span class="w-badge mr">MR ${w.mr}</span>
           ${p.tag ? `<span class="w-badge kind">${esc(p.tag)}</span>` : ""}
           ${p.ease ? `<span class="w-badge ease ${EASE_CLS[p.ease]}">얻기 ${p.ease}</span>` : ""}
+          ${myXp(w.en) ? `<span class="w-badge xp" title="내 진행도에서 불러온 경험치 기록이에요. 지금 갖고 있는지는 알 수 없어요.">내 경험치 ${fmtXp(myXp(w.en))}</span>` : ""}
         </div>
         <p class="w-why">${esc(p.why)}</p>
         ${how}
@@ -106,12 +115,18 @@ const strongList = () =>
 
 export function renderWeapons(root: HTMLElement) {
   let mr = getMr();
+  const prof = getProfile();
+  savedXp = new Map((prof?.xp ?? []).map((x) => [x.u, x.xp]));
+  const fromProfile = () => {
+    const p = getProfile();
+    return p?.applyRank && p.rank !== undefined ? p.rank : undefined;
+  };
   let slotFilter: Slot | "all" = "all";
   let onlyMine = false;
   const guides = RELATED_GUIDES.map((t) => findGuide(t)).filter((g): g is Guide => !!g);
 
   root.innerHTML = `
-    <h1 class="w-title">${icon("swords")} 무기 성장</h1>
+    <div class="page-head"><h1 class="w-title">${icon("swords")} 무기 성장</h1><a class="pf-link" href="#profile">${icon("user")}내 진행도 →</a></div>
     <p class="muted">언제 바꾸고, 랭크마다 뭘 쓰면 좋은지 정리했어요.</p>
 
     <section class="card w-mr">
@@ -119,6 +134,7 @@ export function renderWeapons(root: HTMLElement) {
       <div class="w-mr-ctl">
         <input id="w-mr" type="range" min="0" max="30" step="1" value="${mr}" aria-label="내 마스터리 랭크"/>
         <div class="w-ticks" aria-hidden="true">${[0, 5, 10, 15, 20, 25, 30].map((n) => `<span>${n}</span>`).join("")}</div>
+        <p class="w-from" id="w-from" hidden></p>
         <p class="w-sum"><span>지금 쓸 수 있는 추천 무기 <b class="hit" id="w-avail">0</b>개</span><span class="w-dot">·</span><span>다음 랭크에서 열리는 무기 <b class="gold" id="w-next">0</b>개</span></p>
       </div>
     </section>
@@ -188,6 +204,15 @@ export function renderWeapons(root: HTMLElement) {
     const stage = stageForMr(mr);
     root.querySelectorAll<HTMLElement>(".w-stage-item").forEach((s) => s.classList.toggle("current", s.dataset.stage === stage));
     root.querySelectorAll<HTMLElement>(".w-card").forEach((c) => c.classList.toggle("locked", +c.dataset.mr! > mr));
+    const from = root.querySelector<HTMLElement>("#w-from")!;
+    const r = fromProfile();
+    from.hidden = r === undefined && prof?.rank === undefined;
+    from.innerHTML =
+      r !== undefined
+        ? `${icon("user")}<span>내 진행도에서 불러온 랭크 <b>${rankLabel(r)}</b> 기준이에요${r > 30 ? " (추천은 MR 30까지)" : ""}. 슬라이더를 움직이면 직접 고른 랭크가 우선돼요.</span>`
+        : prof?.rank !== undefined
+          ? `${icon("user")}<span>직접 고른 MR ${getManualMr()} 기준이에요. 불러온 랭크는 ${rankLabel(prof.rank)}예요.</span>`
+          : "";
     applyFilters();
   };
 

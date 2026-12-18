@@ -1,7 +1,7 @@
 // 시작 로드맵: 뉴비가 순서대로 따라갈 단계와 퀘스트 체크리스트.
 import { articleById } from "../content/articles";
 import { findGuide, type Guide } from "../lib/guides";
-import { countDone, getMr, isDone, setDone } from "../lib/progress";
+import { countDone, getMr, getProfile, isDone, setDone } from "../lib/progress";
 import { mainProgress } from "./quests";
 import { weaponCounts } from "../lib/weapons";
 import { icon } from "../icons";
@@ -138,6 +138,7 @@ export function renderHome(root: HTMLElement) {
         <div class="hero-side">
           ${ring(countDone(stepIds), stepIds.length)}
           <a class="mini-bar" href="#quests"><span>메인 퀘스트</span><div class="bar"><i style="width:${(qp.done / qp.total) * 100}%"></i></div><b>${qp.done}/${qp.total}</b></a>
+          <a class="pf-link" href="#profile">${icon("user")}${getProfile() ? "내 진행도 보기 →" : "내 계정 진행도 불러오기 →"}</a>
         </div>
       </section>
       <nav class="track">${STEPS.map(

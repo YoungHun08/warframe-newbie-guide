@@ -101,7 +101,7 @@ export function renderQuests(root: HTMLElement) {
     const mDone = countDone(mainKeys);
     let n = 0;
     root.innerHTML = `
-      <h1>${icon("scroll")} 퀘스트 순서</h1>
+      <div class="page-head"><h1>${icon("scroll")} 퀘스트 순서</h1><a class="pf-link" href="#profile">${icon("user")}내 진행도 →</a></div>
       <p class="muted">메인 퀘스트는 위에서부터 차례대로 하면 돼요. 앞 퀘스트를 끝내야 다음이 열려요.
       사이드 퀘스트는 메인 퀘스트 옆에 <b>언제 열리는지</b> 붙여 뒀어요. 끝낸 퀘스트는 오른쪽 동그라미를 눌러 표시하세요.</p>
       <div class="q-summary card">

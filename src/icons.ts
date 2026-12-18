@@ -24,6 +24,7 @@ const P: Record<string, string> = {
   trader: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M9 4l3-2 3 2"/>',
   rifle: '<path d="M2 11h15l3-2h2v3l-3 1H9l-1 4H5l1-4H2z"/><path d="M12 13v2"/>',
   pistol: '<path d="M4 8h15v4H11l-1 6H6l1-6H4z"/><path d="M11 12l1 2h2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/>',
   swords: '<path d="M4 4l10 10M4 4h4M4 4v4M20 4L10 14M20 4h-4M20 4v4M7 17l-3 3M17 17l3 3M8 14l2 2M16 14l-2 2"/>',
 };
 

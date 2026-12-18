@@ -3,10 +3,13 @@ import { renderFrames } from "./pages/frames";
 import { renderGuides } from "./pages/guides";
 import { renderHome } from "./pages/home";
 import { renderLearn } from "./pages/learn";
+import { renderProfile } from "./pages/profile";
 import { renderQuests } from "./pages/quests";
 import { renderWeapons } from "./pages/weapons";
 
 const app = document.querySelector<HTMLElement>("#app")!;
+// 화면을 떠날 때 할 정리 (예: 내 진행도의 진행 중인 조회 취소)
+let leave: (() => void) | undefined;
 
 // 주소는 #guides, #frames, #frame-12 처럼 단순한 이름만 쓴다 (어디에 올려도 링크가 깨지지 않게).
 function route() {
@@ -14,7 +17,9 @@ function route() {
   const frame = hash.match(/^frame-(\d+)$/);
   const read = hash.match(/^read-([a-z0-9-]+)$/);
   const section = frame ? "frames" : read ? "learn" : hash || "home";
-  document.querySelectorAll<HTMLAnchorElement>("#nav a").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${section}`));
+  leave?.();
+  leave = undefined;
+  document.querySelectorAll<HTMLAnchorElement>("#nav a, a.me-btn").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${section}`));
   // 페이지마다 새 컨테이너를 만들어서 이전 페이지의 타이머가 스스로 멈추게 한다.
   const page = document.createElement("div");
   app.replaceChildren(page);
@@ -25,6 +30,9 @@ function route() {
       return renderQuests(page);
     case "weapons":
       return renderWeapons(page);
+    case "profile":
+      leave = renderProfile(page);
+      return;
     case "guides":
       return renderGuides(page);
     case "frames":
