@@ -18,6 +18,8 @@ export default defineConfig(() => ({
   },
   // 2. tauri expects a fixed port, fail if that port is not available
   server: {
+    // 웹사이트의 공용 코드(../src/lib, ../src/data)를 개발 서버에서도 읽을 수 있게 한다.
+    fs: { allow: [".."] },
     port: 1420,
     strictPort: true,
     host: host || false,

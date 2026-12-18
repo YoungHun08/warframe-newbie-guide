@@ -12,6 +12,8 @@ import { evaluate, filterNew, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
 import { fetchWorldState, rewardNames, type WorldState } from "./lib/worldstate";
 import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "./lib/names";
+import { mountProfile } from "./profile";
+import { bindTabs } from "./tabs";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -236,17 +238,16 @@ async function showPrice() {
 // ---------- 시작 ----------
 
 async function init() {
+  // 탭과 '내 진행도'는 저장소·알림 준비보다 먼저 연결해서, 그쪽이 실패해도 화면은 쓸 수 있게 한다.
+  bindTabs();
+  // 내 진행도: 버튼을 눌렀을 때만 공식 프로필을 한 번 조회한다. 월드 상태 자동 조회(poll)와는 따로 동작한다.
+  mountProfile($("#tab-profile"), { fetchImpl: fetch });
+
   store = await load("settings.json", { autoSave: false, defaults: {} });
   settings = mergeSettings((await store.get<Partial<Settings>>("settings")) ?? null);
   sent = (await store.get<Record<string, number>>("sent")) ?? {};
   log = (await store.get<typeof log>("log")) ?? [];
 
-  document.querySelectorAll<HTMLButtonElement>(".tab").forEach((b) =>
-    b.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
-      document.querySelectorAll<HTMLElement>(".tab-panel").forEach((p) => (p.hidden = p.id !== `tab-${b.dataset.tab}`));
-    }),
-  );
   $("#refresh").addEventListener("click", () => void poll());
   $("#open-price").addEventListener("click", () => void showPrice());
   $("#preset").addEventListener("click", () => {

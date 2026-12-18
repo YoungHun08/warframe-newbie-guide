@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "profile",
+  "description": "Allow the main window to read public PC profiles",
+  "windows": ["main"],
+  "permissions": [
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://api.warframe.com/cdn/getProfileViewingData.php"
+        }
+      ]
+    }
+  ]
+}

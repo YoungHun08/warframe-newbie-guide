@@ -2,6 +2,9 @@
 //!
 //! 이 앱은 게임 메모리, 게임 파일, 게임 로그를 읽지 않고 키 입력도 자동화하지 않는다.
 //! 모든 데이터는 공개 웹 API(warframestat.us, warframe.market)에서 가져온다.
+//! '내 진행도' 탭은 사용자가 불러오기를 누를 때만 워프레임 공식 공개 프로필
+//! (api.warframe.com/cdn/getProfileViewingData.php)을 HTTP 플러그인으로 한 번 조회한다.
+//! 허용 주소는 capabilities/profile.json(main 창 전용)에 있다.
 //! Rust 쪽은 트레이 아이콘, 창 숨기기/보이기, 플러그인 등록만 담당하고
 //! 실제 조회/알림 로직은 TypeScript(src/)에 있다.
 
@@ -31,6 +34,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        // 월드 상태·시세·공식 공개 프로필 요청에 같이 쓴다 (허용 주소는 capabilities/*.json).
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())

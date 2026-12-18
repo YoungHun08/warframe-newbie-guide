@@ -94,3 +94,8 @@ Actions 탭에서 **Deploy to GitHub Pages** 워크플로를 수동 실행하면
 
 트레이에 상주하며 침공 보상, 바로 키티어, 오픈 월드 시간, 보이드 균열을 윈도우 알림으로 알려주고
 단축키로 시세를 검색하는 Tauri v2 앱의 첫 버전이에요. 웹 버전을 완성한 뒤 이어서 작업할 예정이에요.
+
+**내 진행도 탭 (데스크톱):** 24자리 PC 계정 ID만 넣고 **불러오기**를 누르면 앱이 워프레임 공식 서버(`api.warframe.com/cdn/getProfileViewingData.php`)에서
+공개 프로필을 직접 한 번 가져와요. 브라우저와 달리 Tauri HTTP 플러그인(네이티브 요청)이라 CORS에 막히지 않아서 JSON 복사·붙여넣기나 중계 서버가 필요 없어요.
+응답 분석(랭크, 장비 경험치, 미션·교차점, 완료 추정 퀘스트)은 웹과 같은 `src/lib/profile.ts`, `src/lib/profile-items.ts`, `src/lib/quest-signals.ts`와 데이터를 그대로 써요.
+ID와 결과는 앱이 켜져 있는 동안 메모리에만 있고 저장하지 않아요. 자세한 내용은 [desktop/README.md](desktop/README.md).
