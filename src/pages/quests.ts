@@ -3,7 +3,7 @@ import { ARCS, FREE_SIDES, type QuestEntry } from "../content/quest-order";
 import { GUIDES, type Guide } from "../lib/guides";
 import { countDone, isDone, setDone } from "../lib/progress";
 import { icon } from "../icons";
-import { esc, guideLi } from "../ui";
+import { esc, guideLi, showSaveFailed } from "../ui";
 
 const INFO = quests as { en: string; ko: string; desc: string }[];
 const info = (en: string) => INFO.find((q) => q.en.toLowerCase() === en.toLowerCase());
@@ -138,9 +138,10 @@ export function renderQuests(root: HTMLElement) {
     );
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
       cb.addEventListener("change", () => {
-        setDone(cb.dataset.id!, cb.checked);
+        const saved = setDone(cb.dataset.id!, cb.checked);
         const y = window.scrollY;
         draw();
+        if (!saved) showSaveFailed(root);
         window.scrollTo(0, y);
       }),
     );

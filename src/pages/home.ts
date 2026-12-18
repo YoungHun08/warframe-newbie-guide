@@ -5,7 +5,7 @@ import { countDone, getMr, getProfile, isDone, setDone } from "../lib/progress";
 import { mainProgress } from "./quests";
 import { weaponCounts } from "../lib/weapons";
 import { icon } from "../icons";
-import { esc, guideLi } from "../ui";
+import { esc, guideLi, showSaveFailed } from "../ui";
 
 interface Step {
   id: string;
@@ -166,9 +166,10 @@ export function renderHome(root: HTMLElement) {
     );
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
       cb.addEventListener("change", () => {
-        setDone(cb.dataset.id!, cb.checked);
+        const saved = setDone(cb.dataset.id!, cb.checked);
         const y = window.scrollY;
         draw();
+        if (!saved) showSaveFailed(root);
         window.scrollTo(0, y);
       }),
     );

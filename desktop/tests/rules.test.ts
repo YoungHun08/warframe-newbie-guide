@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, filterNew } from "../src/lib/rules";
+import { deliverNew, evaluate, type AlertNotice } from "../src/lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings } from "../src/lib/settings";
-import { itemKo } from "../src/lib/names";
-import type { WorldState } from "../src/lib/worldstate";
+import { itemKo } from "../../src/lib/names";
+import type { WorldState } from "../../src/lib/worldstate";
 
 const NOW = Date.parse("2026-12-16T06:00:00Z");
 const iso = (minFromNow: number) => new Date(NOW + minFromNow * 60_000).toISOString();
@@ -65,13 +65,33 @@ describe("evaluate", () => {
   });
 });
 
-describe("filterNew", () => {
-  it("같은 알림은 한 번만, 만료 기록은 정리", () => {
-    const n = { id: "x", title: "", body: "", expiresAt: NOW + 1000 };
-    const first = filterNew([n], { old: NOW - 1 }, NOW);
-    expect(first.fresh).toHaveLength(1);
-    expect(first.sent).toEqual({ x: NOW + 1000 });
-    expect(filterNew([n], first.sent, NOW).fresh).toHaveLength(0);
+describe("deliverNew", () => {
+  const n = (id: string): AlertNotice => ({ id, title: id, body: "", expiresAt: NOW + 1000 });
+
+  it("같은 알림은 한 번만, 만료 기록은 정리", async () => {
+    const got: string[] = [];
+    const send = async (x: AlertNotice) => (got.push(x.id), true);
+    const first = await deliverNew([n("x")], { old: NOW - 1 }, NOW, send);
+    expect(first).toEqual({ x: NOW + 1000 });
+    await deliverNew([n("x")], first, NOW, send);
+    expect(got).toEqual(["x"]);
+  });
+
+  it("권한이 없어 못 보낸 알림은 기록하지 않고, 나중에 권한을 주면 보낸다", async () => {
+    const denied = await deliverNew([n("x")], {}, NOW, async () => false);
+    expect(denied).toEqual({});
+    const got: string[] = [];
+    const granted = await deliverNew([n("x")], denied, NOW, async (x) => (got.push(x.id), true));
+    expect(got).toEqual(["x"]);
+    expect(granted).toEqual({ x: NOW + 1000 });
+  });
+
+  it("일부만 실패하면 보낸 것만 기록한다", async () => {
+    const sent = await deliverNew([n("a"), n("b"), n("c")], {}, NOW, async (x) => {
+      if (x.id === "b") throw new Error("os error");
+      return true;
+    });
+    expect(Object.keys(sent).sort()).toEqual(["a", "c"]);
   });
 });
 

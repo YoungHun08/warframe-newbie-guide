@@ -1,8 +1,8 @@
 // 월드 상태 + 설정 -> 보낼 알림 목록. 부작용이 없는 순수 함수라 테스트하기 쉽다.
 
-import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "./names";
+import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "../../../src/lib/names";
 import type { CycleWorld, Settings } from "./settings";
-import { rewardNames, type Cycle, type WorldState } from "./worldstate";
+import { rewardNames, type Cycle, type WorldState } from "../../../src/lib/worldstate";
 
 export interface AlertNotice {
   /** 같은 알림을 두 번 보내지 않기 위한 고유 키. */
@@ -129,19 +129,34 @@ export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[
   return out;
 }
 
-/** 이미 보낸 알림 기록에서 새 알림만 골라내고, 만료된 기록은 정리한다. */
-export function filterNew(
+/** 보낸 알림 기록에서 만료된 것을 지운다. */
+function pruneSent(sent: Record<string, number>, now: number): Record<string, number> {
+  const next: Record<string, number> = {};
+  for (const [id, exp] of Object.entries(sent)) if (exp > now) next[id] = exp;
+  return next;
+}
+
+/**
+ * 아직 보내지 않은 알림만 send로 보내고, 실제로 보낸 것만 기록한다.
+ * 알림 권한이 없거나 보내다 실패하면 기록하지 않으므로, 나중에 권한을 주면 아직 유효한 알림을 다시 받을 수 있다.
+ * send는 보냈으면 true를 돌려준다.
+ */
+export async function deliverNew(
   notices: AlertNotice[],
   sent: Record<string, number>,
   now: number,
-): { fresh: AlertNotice[]; sent: Record<string, number> } {
-  const next: Record<string, number> = {};
-  for (const [id, exp] of Object.entries(sent)) if (exp > now) next[id] = exp;
-  const fresh: AlertNotice[] = [];
+  send: (n: AlertNotice) => Promise<boolean>,
+): Promise<Record<string, number>> {
+  const next = pruneSent(sent, now);
   for (const n of notices) {
     if (next[n.id]) continue;
-    fresh.push(n);
-    next[n.id] = n.expiresAt;
+    let ok = false;
+    try {
+      ok = await send(n);
+    } catch {
+      ok = false;
+    }
+    if (ok) next[n.id] = n.expiresAt;
   }
-  return { fresh, sent: next };
+  return next;
 }

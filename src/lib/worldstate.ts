@@ -1,3 +1,4 @@
+// 데스크톱 앱(desktop/)도 이 파일을 그대로 가져다 쓴다. 바꿀 때는 desktop 테스트도 함께 돌려 주세요.
 // warframestat.us 월드 상태 API의 필요한 부분만 정의한 타입과 조회 함수.
 // 문서: https://docs.warframestat.us
 

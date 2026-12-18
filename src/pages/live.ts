@@ -4,6 +4,7 @@ import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
 import { fetchWorldState, rewardNames, type Platform, type WorldState } from "../lib/worldstate";
 import { icon } from "../icons";
 import { latestOnly } from "../lib/latest";
+import { getItem, setItem } from "../lib/storage";
 import { $, esc } from "../ui";
 
 /** 뉴비에게 특히 가치 있는 보상 (부분 일치) */
@@ -54,9 +55,14 @@ function invasionSides(i: WorldState["invasions"][number]): string {
 
 let timer: number | undefined;
 
+const PLATFORM_KEY = "wfng-platform";
+const PLATFORMS: Platform[] = ["pc", "ps4", "xb1", "swi"];
+
 /** 화면을 그리고, 다른 화면으로 갈 때 부를 정리 함수를 돌려준다 (진행 중인 요청 취소, 타이머 정지). */
 export function renderLive(root: HTMLElement): () => void {
-  const platform = (localStorage.getItem("wfng-platform") as Platform) || "pc";
+  // 저장소가 막혀 있어도 화면은 PC 기준으로 뜬다. 이상한 저장값도 무시한다.
+  const savedPlatform = getItem(PLATFORM_KEY);
+  const platform: Platform = PLATFORMS.includes(savedPlatform as Platform) ? (savedPlatform as Platform) : "pc";
   root.innerHTML = `
     <div class="row between">
       <h1>지금 게임 현황</h1>
@@ -70,7 +76,7 @@ export function renderLive(root: HTMLElement): () => void {
   const sel = $<HTMLSelectElement>("#plat", root);
   sel.value = platform;
   sel.addEventListener("change", () => {
-    localStorage.setItem("wfng-platform", sel.value);
+    setItem(PLATFORM_KEY, sel.value); // 실패해도 이번 화면에서는 고른 플랫폼으로 보여 준다
     void load(sel.value as Platform);
   });
 

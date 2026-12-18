@@ -8,10 +8,10 @@ import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
 import { enable as enableAutostart, disable as disableAutostart, isEnabled as autostartEnabled } from "@tauri-apps/plugin-autostart";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
-import { evaluate, filterNew, type AlertNotice } from "./lib/rules";
+import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
-import { fetchWorldState, rewardNames, type WorldState } from "./lib/worldstate";
-import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "./lib/names";
+import { fetchWorldState, rewardNames, type WorldState } from "../../src/lib/worldstate";
+import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "../../src/lib/names";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -45,12 +45,14 @@ async function ensurePermission(): Promise<boolean> {
   return (await requestPermission()) === "granted";
 }
 
-async function notify(n: Pick<AlertNotice, "title" | "body">) {
-  if (!(await ensurePermission())) return;
+/** 알림을 보내고 기록에 남긴다. 권한이 없으면 보내지 않고 false. */
+async function notify(n: Pick<AlertNotice, "title" | "body">, allowed?: boolean): Promise<boolean> {
+  if (!(allowed ?? (await ensurePermission()))) return false;
   sendNotification({ title: n.title, body: n.body });
   log.unshift({ at: Date.now(), title: n.title, body: n.body });
   log = log.slice(0, 30);
   await store.set("log", log);
+  return true;
 }
 
 // ---------- 조회 ----------
@@ -62,9 +64,12 @@ async function poll() {
     lastState = ws;
     err.hidden = true;
     const now = Date.now();
-    const { fresh, sent: nextSent } = filterNew(evaluate(ws, settings, now), sent, now);
-    sent = nextSent;
-    for (const n of fresh) await notify(n);
+    // 권한은 보낼 알림이 있을 때 한 번만 확인한다. 실제로 보낸 알림만 '보냄'으로 기록된다.
+    let allowed: boolean | undefined;
+    sent = await deliverNew(evaluate(ws, settings, now), sent, now, async (n) => {
+      allowed ??= await ensurePermission();
+      return notify(n, allowed);
+    });
     await store.set("sent", sent);
     await store.save();
     $("#last-check").textContent = `마지막 조회: ${timeFmt.format(new Date())} · ${settings.pollMinutes}분마다 자동 조회`;

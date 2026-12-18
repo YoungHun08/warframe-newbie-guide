@@ -20,6 +20,8 @@ export default defineConfig(() => ({
   server: {
     port: 1420,
     strictPort: true,
+    // 이름표·월드 상태 코드는 웹사이트(../src/lib)와 같이 쓴다. 개발 서버가 그 폴더를 읽을 수 있게 허용한다.
+    fs: { allow: [".."] },
     host: host || false,
     hmr: host
       ? {

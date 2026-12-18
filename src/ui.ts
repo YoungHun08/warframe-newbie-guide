@@ -8,6 +8,17 @@ export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: Parent
 import { isOld, type Guide } from "./lib/guides";
 import { imgUrl } from "./icons";
 
+/** 체크 기록을 저장하지 못했을 때 화면 맨 위에 알린다 (다시 그려도 사라지지 않게 그린 뒤에 부른다). */
+export function showSaveFailed(root: HTMLElement) {
+  root.querySelector(".save-failed")?.remove();
+  const p = document.createElement("p");
+  p.className = "pf-msg error save-failed";
+  p.setAttribute("role", "alert");
+  p.textContent =
+    "이 브라우저에서 저장이 막혀 있어서 방금 체크한 내용을 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.";
+  root.prepend(p);
+}
+
 /** 공략 링크 한 줄 */
 export function guideLi(g: Guide, opts: { showWhere?: boolean } = {}): string {
   const where = opts.showWhere ? `<span class="tag">${esc(g.cat || g.tab)}${g.sub ? ` · ${esc(g.sub)}` : ""}</span>` : "";

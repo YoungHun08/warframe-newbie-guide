@@ -3,33 +3,10 @@
 // - wfng-mr          : 무기 성장 화면에서 직접 고른 랭크 (0~30)
 // - wfng-profile-v1  : '내 진행도'에서 불러와 저장한 기록. 계정 ID·닉네임·원본 응답은 넣지 않는다.
 // 저장이 막힌 환경(시크릿 모드 등)에서도 화면이 깨지지 않게 모든 접근을 감싼다.
+import { getItem, removeItem, setItem } from "./storage";
 const KEY = "wfng-progress-v1";
 const MR_KEY = "wfng-mr";
 export const PROFILE_KEY = "wfng-profile-v1";
-
-function getItem(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function setItem(key: string, value: string): boolean {
-  try {
-    localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-function removeItem(key: string): boolean {
-  try {
-    localStorage.removeItem(key);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function read(): Record<string, boolean> {
   try {
