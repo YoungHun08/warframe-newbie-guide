@@ -155,6 +155,7 @@ function formHtml(hasSaved: boolean): string {
         <div class="pf-actions">
           <button type="button" class="btn pf-go" id="pf-load">${icon("search")} 진행도 불러오기</button>
           <button type="button" class="btn ghost" id="pf-cancel" hidden>조회 취소</button>
+          <button type="button" class="btn ghost" id="pf-open2" hidden>공식 프로필로 확인 ↗</button>
           <button type="button" class="btn ghost" id="pf-example">예시 보기</button>
         </div>
         <p class="pf-msg" id="pf-msg" role="status" aria-live="polite" hidden></p>
@@ -387,9 +388,13 @@ export function renderProfile(root: HTMLElement): () => void {
       go("saved");
     });
 
+    // 같은 ID로 실패한 뒤 다시 누르면 WFCD가 저장해 둔 실패 응답(최대 2분)을 건너뛰고 새로 묻는다.
+    let failedId = "";
     const setBusy = (busy: boolean) => {
       load.disabled = busy;
-      load.innerHTML = busy ? `<span class="pf-spin" aria-hidden="true"></span> 불러오는 중…` : `${icon("search")} 진행도 불러오기`;
+      load.innerHTML = busy
+        ? `<span class="pf-spin" aria-hidden="true"></span> 불러오는 중…`
+        : `${icon("search")} ${failedId ? "다시 조회하기" : "진행도 불러오기"}`;
       cancel.hidden = !busy;
       root.querySelector<HTMLButtonElement>("#pf-example")!.disabled = busy;
     };
@@ -403,20 +408,31 @@ export function renderProfile(root: HTMLElement): () => void {
       showMsg(msg, "공개 프로필을 불러오는 중이에요… (최대 15초)", "info");
       ctl = new AbortController();
       setBusy(true);
+      const retry = failedId === id.toLowerCase();
       try {
-        const p = await fetchProfile(id, { signal: ctl.signal });
+        const p = await fetchProfile(id, { signal: ctl.signal, bypassCache: retry ? Date.now() : undefined });
         if (!alive) return;
         ctl = null;
         startReview(p, false);
       } catch (e) {
         ctl = null;
         if (!alive) return;
-        setBusy(false);
         const code = fail(e, msg);
-        if (code !== "aborted") json.open = true; // 실패하면 대체 방법을 바로 보여 준다
+        if (code !== "aborted") {
+          failedId = id.toLowerCase();
+          json.open = true; // 실패하면 대체 방법을 바로 보여 준다
+          root.querySelector<HTMLElement>("#pf-open2")!.hidden = false;
+          if (retry) showMsg(msg, `${errorMessage(code)} 다시 조회해도 안 되면 공식 서버가 커뮤니티 서버의 요청을 막고 있을 가능성이 커요. '공식 프로필로 확인'을 이용해 주세요.`);
+        }
+        setBusy(false);
       }
     });
     cancel.addEventListener("click", () => ctl?.abort());
+    root.querySelector("#pf-open2")!.addEventListener("click", () => {
+      json.open = true;
+      root.querySelector<HTMLButtonElement>("#pf-open")!.click();
+      root.querySelector("#pf-text")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
 
     root.querySelector("#pf-example")!.addEventListener("click", () => startReview(parseProfile(EXAMPLE_PROFILE), true));
 

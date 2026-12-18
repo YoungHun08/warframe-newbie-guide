@@ -14,7 +14,13 @@ export const FETCH_TIMEOUT_MS = 15_000;
 export const cleanId = (raw: string) => raw.trim();
 export const isValidPlayerId = (raw: string) => PLAYER_ID_RE.test(cleanId(raw));
 
-export const wfcdProfileUrl = (id: string) => `https://api.warframestat.us/profile/${encodeURIComponent(id.toLowerCase())}?language=en`;
+/**
+ * WFCD 주소. WFCD 앞단(Cloudflare)은 404 응답도 2분(max-age=120) 동안 저장해 두기 때문에,
+ * 한 번 실패한 뒤 바로 같은 주소로 다시 물으면 공식 서버에 다시 묻지 않고 같은 404를 돌려준다.
+ * 사용자가 '다시 조회'를 직접 눌렀을 때만 nonce(시각)를 붙여 저장된 실패 응답을 건너뛴다.
+ */
+export const wfcdProfileUrl = (id: string, nonce?: number) =>
+  `https://api.warframestat.us/profile/${encodeURIComponent(id.toLowerCase())}?language=en${nonce ? `&_=${nonce}` : ""}`;
 export const officialProfileUrl = (id: string) =>
   `https://api.warframe.com/cdn/getProfileViewingData.php?playerId=${encodeURIComponent(id.toLowerCase())}`;
 
@@ -57,7 +63,7 @@ export function errorMessage(code: ProfileErrorCode, status?: number): string {
     case "no-consent":
       return "조회하려면 먼저 계정 ID를 WFCD에 보내는 데 동의해 주세요.";
     case "not-found":
-      return "공개 프로필을 찾지 못했어요(404). ID가 맞아도 가끔 이렇게 실패할 때가 있어요. 잠시 뒤 다시 해 보거나 아래 'JSON으로 직접 불러오기'를 이용해 주세요.";
+      return "커뮤니티 서버(WFCD)가 공식 서버에서 프로필을 받아 오지 못했어요(404). ID가 맞아도 자주 생기는 일이에요. 아래 '공식 프로필 열기'로 내 닉네임이 보이면 ID는 맞는 거예요. 그 내용을 복사해 붙여 넣으면 바로 불러올 수 있어요.";
     case "rate-limit":
       return "요청이 너무 많아 잠시 막혔어요(429). 몇 분 뒤에 다시 해 보거나 'JSON으로 직접 불러오기'를 이용해 주세요.";
     case "server":
@@ -184,23 +190,41 @@ export function parseProfile(json: unknown, expectedId?: string): ParsedProfile 
   throw new ProfileError("bad-response");
 }
 
+/**
+ * 브라우저의 JSON 보기 화면에서 Ctrl+A로 복사하면 앞뒤에 'Pretty-print' 체크박스 글자나
+ * 'JSON / 원본 데이터 / 헤더' 같은 탭 이름이 섞여 들어온다. 그대로 읽어 보고, 안 되면
+ * 첫 '{' 부터 마지막 '}' 까지만 다시 읽어 본다.
+ */
+function parseLoose(t: string): unknown {
+  try {
+    return JSON.parse(t);
+  } catch {
+    const a = t.indexOf("{");
+    const b = t.lastIndexOf("}");
+    if (a >= 0 && b > a) {
+      try {
+        return JSON.parse(t.slice(a, b + 1));
+      } catch {
+        /* 아래에서 오류 */
+      }
+    }
+    throw new ProfileError("bad-json");
+  }
+}
+
 /** 붙여 넣은 글자를 읽는다 (브라우저 안에서만). */
 export function parseProfileText(text: string, expectedId?: string): ParsedProfile {
   if (text.length > MAX_JSON_CHARS) throw new ProfileError("too-big");
   const t = text.trim();
   if (!t) throw new ProfileError("empty-json");
-  let json: unknown;
-  try {
-    json = JSON.parse(t);
-  } catch {
-    throw new ProfileError("bad-json");
-  }
-  return parseProfile(json, expectedId);
+  return parseProfile(parseLoose(t), expectedId);
 }
 
 export interface FetchOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** 사용자가 '다시 조회'를 눌렀을 때만: 저장된 실패 응답을 건너뛰는 값 (보통 Date.now()) */
+  bypassCache?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -226,7 +250,7 @@ export async function fetchProfile(rawId: string, opts: FetchOptions = {}): Prom
   try {
     let res: Response;
     try {
-      res = await (opts.fetchImpl ?? fetch)(wfcdProfileUrl(id), {
+      res = await (opts.fetchImpl ?? fetch)(wfcdProfileUrl(id, opts.bypassCache), {
         method: "GET",
         credentials: "omit",
         referrerPolicy: "no-referrer",

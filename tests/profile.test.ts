@@ -153,6 +153,13 @@ describe("응답 파싱", () => {
     expect(p.syndicates).toEqual([]);
   });
 
+  it("브라우저 JSON 화면에서 복사할 때 섞이는 글자(Pretty-print 등)는 무시한다", () => {
+    const body = JSON.stringify(official());
+    expect(parseProfileText(`Pretty-print\n${body}`, ID).accountId).toBe(ID);
+    expect(parseProfileText(`JSON\t원본 데이터\t헤더\n저장\t복사\n${body}\n`, ID).accountId).toBe(ID);
+    expect(() => parseProfileText(`Pretty-print\n${body.slice(0, 200)}`)).toThrow(expect.objectContaining({ code: "bad-json" }));
+  });
+
   it("ID 없이 붙여 넣은 공식 JSON도 읽는다", () => {
     expect(parseProfileText(JSON.stringify(official())).accountId).toBe(ID);
   });
@@ -179,6 +186,14 @@ describe("조회 (fetch)", () => {
     expect(url).toBe(`https://api.warframestat.us/profile/${ID}?language=en`);
     expect(init).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
     expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("사용자가 다시 조회를 누를 때만 저장된 실패 응답을 건너뛰는 주소를 쓴다", async () => {
+    const f = vi.fn(async () => res(200, wfcd()));
+    await fetchProfile(ID, { fetchImpl: f as unknown as typeof fetch, bypassCache: 1234 });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect((f.mock.calls[0] as unknown as [string])[0]).toBe(`https://api.warframestat.us/profile/${ID}?language=en&_=1234`);
+    expect(wfcdProfileUrl(ID)).not.toContain("&_=");
   });
 
   it.each<[number, ProfileErrorCode]>([
@@ -221,8 +236,8 @@ describe("조회 (fetch)", () => {
   it("모든 오류에 한국어 안내가 있고, 404는 계정이 없다고 단정하지 않는다", () => {
     const codes: ProfileErrorCode[] = ["empty-id", "bad-id", "no-consent", "not-found", "rate-limit", "server", "http", "network", "timeout", "aborted", "bad-response", "mismatch", "empty-json", "bad-json", "too-big", "storage"];
     for (const c of codes) expect(errorMessage(c), c).toMatch(/[가-힣]/);
-    expect(errorMessage("not-found")).toContain("가끔");
-    expect(errorMessage("not-found")).toContain("JSON");
+    expect(errorMessage("not-found")).toContain("ID가 맞아도");
+    expect(errorMessage("not-found")).toContain("붙여 넣으면");
     expect(errorMessage("network")).toContain("CORS");
   });
 });
