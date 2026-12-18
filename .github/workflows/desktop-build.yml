@@ -1,0 +1,72 @@
+# 데스크톱 앱 빌드. Windows x64(설치 파일 NSIS + 무설치 ZIP)와 macOS universal(.dmg)을 Actions 결과물(artifact)로 올린다.
+# 서명하지 않은 빌드라서 처음 실행할 때 Windows SmartScreen / macOS Gatekeeper 경고가 뜰 수 있다.
+name: Desktop build
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["desktop/**", "src/lib/**", "src/data/**", "src/content/quest-order.ts", ".github/workflows/desktop-build.yml"]
+  push:
+    branches: [main]
+    paths: ["desktop/**", "src/lib/**", "src/data/**", "src/content/quest-order.ts", ".github/workflows/desktop-build.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run: { working-directory: desktop }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop/src-tauri }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run tauri build
+      - name: 무설치 ZIP 만들기
+        shell: pwsh
+        run: |
+          $out = "portable/wf-newbie-alert"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item src-tauri/target/release/wf-newbie-alert.exe $out/
+          # WebView2Loader.dll이 따로 생기는 경우에만 함께 넣는다 (Tauri v2는 보통 실행 파일에 포함)
+          if (Test-Path src-tauri/target/release/WebView2Loader.dll) { Copy-Item src-tauri/target/release/WebView2Loader.dll $out/ }
+          Compress-Archive -Path "$out/*" -DestinationPath portable/wf-newbie-alert-windows-x64-portable.zip -Force
+          Get-ChildItem -Recurse src-tauri/target/release/bundle/nsis, portable | Select-Object FullName, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wf-newbie-alert-windows-x64-setup
+          path: desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wf-newbie-alert-windows-x64-portable
+          path: desktop/portable/wf-newbie-alert-windows-x64-portable.zip
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    defaults:
+      run: { working-directory: desktop }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop/src-tauri }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      # 애플 실리콘과 인텔 맥에서 모두 실행되는 universal 빌드. tauri.conf.json의 기본 대상(nsis)은 Windows 전용이라 여기서 지정한다.
+      - run: npm run tauri build -- --target universal-apple-darwin --bundles app,dmg
+      - run: ls -la src-tauri/target/universal-apple-darwin/release/bundle/dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wf-newbie-alert-macos-universal-dmg
+          path: desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
