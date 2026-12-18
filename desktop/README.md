@@ -14,8 +14,14 @@ npm run tauri build   # Windows 설치 파일 (nsis)
 ```
 
 테스트 중 `tests/profile-ui.test.ts`는 화면 테스트라서 개발 의존성 `happy-dom`을 쓴다.
-GitHub Actions의 **Desktop Windows build** 워크플로(`.github/workflows/desktop-windows.yml`)는 Windows 러너에서
-설치 파일(NSIS)과 무설치 ZIP을 만들어 Actions 결과물(artifact)로 올린다. Actions 탭에서 직접 실행할 수도 있다.
+GitHub Actions의 **Desktop build** 워크플로(`.github/workflows/desktop-build.yml`)는 Windows 러너에서
+설치 파일(NSIS)과 무설치 ZIP을, macOS 러너에서 universal(.dmg, 애플 실리콘·인텔 공용)을 만들어 Actions 결과물(artifact)로 올린다.
+Actions 탭에서 직접 실행할 수도 있다. 맥에서 직접 빌드하려면 `npm run tauri build -- --bundles app,dmg`.
+
+서명하지 않은 빌드라서 macOS에서 처음 열 때 "확인되지 않은 개발자" 경고가 뜬다. 앱을 '응용 프로그램'으로 옮긴 뒤
+Finder에서 우클릭 → 열기(macOS 15부터는 시스템 설정 → 개인정보 보호 및 보안 → '그래도 열기'), 또는
+`xattr -dr com.apple.quarantine "/Applications/워프레임 뉴비 알리미.app"`. 맥에서는 메뉴 막대 아이콘으로 상주하고,
+단축키는 Cmd+Shift+M, 창을 닫은 뒤 Dock 아이콘을 누르면 다시 열린다. 게임은 맥에서 할 수 없지만 개발·확인용으로 쓸 수 있다.
 
 알림 규칙은 `src/lib/rules.ts`(순수 함수, 테스트 있음), 화면은 `src/main.ts`, `src/price.ts`.
 warframe.market API는 User-Agent가 없으면 403을 돌려주므로 `src/lib/market.ts`에서 직접 지정한다.

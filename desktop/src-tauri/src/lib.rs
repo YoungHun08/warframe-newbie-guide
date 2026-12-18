@@ -85,6 +85,15 @@ pub fn run() {
                 let _ = window.hide();
             }
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, _event| {
+            // macOS: 창을 닫아 숨긴 뒤 Dock 아이콘을 누르면 메인 창을 다시 보여 준다.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { has_visible_windows, .. } = _event {
+                if !has_visible_windows {
+                    show_window(_app, "main");
+                }
+            }
+        });
 }
