@@ -451,15 +451,13 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 .pf-cautions { padding-left: 18px; margin: 8px 0 0; color: #f3c28d; font-size: 13.5px; }
 kbd { display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--panel2); font-size: 12.5px; font-family: inherit; }
 code { padding: 0 5px; border-radius: 4px; background: var(--panel2); color: var(--accent); }
-.pf-consent { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); cursor: pointer; }
-.pf-consent input { flex: none; margin-top: 2px; }
 .pf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.pf-go { padding: 10px 18px; font-size: 16px; display: inline-flex; gap: 6px; align-items: center; }
+.pf-remembered { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(121, 214, 160, 0.1); color: var(--hit); }
+.pf-remembered span { color: var(--text); flex: 1; min-width: 200px; }
+.pf-remembered .btn { padding: 4px 10px; font-size: 13px; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn.danger { background: #c9605a; color: #fff; }
 .btn.ghost.danger { background: transparent; color: #f09a93; border-color: rgba(224, 103, 95, 0.5); }
-.pf-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(26, 26, 26, 0.3); border-top-color: #1a1a1a; border-radius: 50%; animation: pf-spin 0.8s linear infinite; }
-@keyframes pf-spin { to { transform: rotate(360deg); } }
 .pf-msg { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
 .pf-msg.error { background: rgba(224, 103, 95, 0.12); color: #f5b0aa; border: 1px solid rgba(224, 103, 95, 0.4); }
 .pf-msg.info { background: var(--panel2); color: var(--text); }
@@ -538,8 +536,7 @@ label.pf-sum-card:has(input:checked) { border-color: rgba(217, 178, 95, 0.6); }
 .pf-step h4 { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; color: var(--accent); font-size: 15px; }
 .pf-step h4 span { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--accent); font-size: 12.5px; }
 .pf-step p { margin: 6px 0; }
-.btn.pf-open { border: 2px solid var(--accent); color: var(--accent); font-weight: 700; }
-.btn.pf-open:hover { background: rgba(217, 178, 95, 0.12); }
+.btn.pf-open { font-weight: 700; padding: 10px 18px; display: inline-flex; gap: 6px; align-items: center; }
 .pf-cases { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .pf-cases li { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; font-size: 13.5px; overflow-wrap: anywhere; }
 .pf-cases li .ic { width: 17px; height: 17px; flex: none; margin-top: 2px; }
@@ -554,5 +551,4 @@ label.pf-sum-card:has(input:checked) { border-color: rgba(217, 178, 95, 0.6); }
 .pf-msg { overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   .pf-actions .btn, .pf-step .btn { width: 100%; justify-content: center; text-align: center; }
-  .pf-go { display: flex; }
 }

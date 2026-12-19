@@ -2,11 +2,31 @@
 // - wfng-progress-v1 : 직접 체크한 기록 (로드맵, 퀘스트)
 // - wfng-mr          : 무기 성장 화면에서 직접 고른 랭크 (0~30)
 // - wfng-profile-v1  : '내 진행도'에서 불러와 저장한 기록. 계정 ID·닉네임·원본 응답은 넣지 않는다.
+// - wfng-player-id-v1: 사용자가 '이 기기에서 계정 ID 기억하기'를 켰을 때만 계정 ID 하나 (선택)
 // 저장이 막힌 환경(시크릿 모드 등)에서도 화면이 깨지지 않게 모든 접근을 감싼다.
 import { getItem, removeItem, setItem } from "./storage";
 const KEY = "wfng-progress-v1";
 const MR_KEY = "wfng-mr";
 export const PROFILE_KEY = "wfng-profile-v1";
+/** 사용자가 '이 기기에서 계정 ID 기억하기'를 켰을 때만 쓰는 키. 계정 ID 하나만 넣는다. */
+export const ID_KEY = "wfng-player-id-v1";
+const ID_RE = /^[0-9a-f]{24}$/;
+
+// ---- 기억한 계정 ID (선택) ----
+
+/** 기억해 둔 계정 ID (소문자). 없거나 형식이 틀리면 빈 문자열. */
+export function getRememberedId(): string {
+  const v = (getItem(ID_KEY) ?? "").trim().toLowerCase();
+  return ID_RE.test(v) ? v : "";
+}
+/** 형식이 맞는 계정 ID만 기억한다. 저장에 성공하면 true. */
+export function rememberId(id: string): boolean {
+  const v = id.trim().toLowerCase();
+  return ID_RE.test(v) && setItem(ID_KEY, v);
+}
+export function forgetId(): boolean {
+  return removeItem(ID_KEY);
+}
 
 function read(): Record<string, boolean> {
   try {
@@ -90,8 +110,11 @@ export function saveProfile(u: ProfileUpdate, now = Date.now()): boolean {
 }
 
 /** 불러온 기록과 여기서 확인한 퀘스트만 지운다. 직접 체크한 기록과 직접 고른 랭크는 남는다. */
+/** 불러온 기록을 지운다. 기억해 둔 계정 ID도 함께 지운다. */
 export function clearProfile(): boolean {
-  return removeItem(PROFILE_KEY);
+  const a = removeItem(PROFILE_KEY);
+  const b = forgetId();
+  return a && b;
 }
 
 // ---- 완료 체크 ----

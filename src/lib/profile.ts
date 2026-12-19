@@ -1,40 +1,25 @@
 // '내 진행도': 워프레임 공개 프로필 읽기.
-// - WFCD 커뮤니티 API(api.warframestat.us) 응답과 공식 DE 원본 JSON을 같은 모양으로 바꾼다.
-// - 사용자가 버튼을 눌렀을 때 한 번만 요청한다. 자동 재시도·반복 조회는 하지 않는다.
+// - 사용자가 공식 프로필 페이지에서 직접 복사한 JSON만 읽는다. 길잡이가 서버에 조회를 보내지 않는다.
+//   (공식 서버는 CORS를 허용하지 않고, WFCD·Cloudflare 같은 중계 서버의 요청도 거절해서 ID만으로는 조회할 수 없다.)
+// - 예시 화면은 WFCD 형식이라 두 형식을 같은 모양으로 바꾼다.
 // - 계정 ID, 닉네임, 원본 응답은 여기서 저장하지 않는다 (화면에 잠깐 보여 줄 뿐).
 
 export const PLAYER_ID_RE = /^[0-9a-fA-F]{24}$/;
-export const WFCD_DOCS = "https://docs.warframestat.us/";
 export const OFFICIAL_LOGIN = "https://www.warframe.com/ko/login";
 /** 붙여 넣는 JSON 최대 길이 (글자 수). 보통 공개 프로필은 수백 KB 정도예요. */
 export const MAX_JSON_CHARS = 5_000_000;
-export const FETCH_TIMEOUT_MS = 15_000;
 
 /** 앞뒤 공백만 지운다. 길이를 자르거나 고치지 않는다. */
 export const cleanId = (raw: string) => raw.trim();
 export const isValidPlayerId = (raw: string) => PLAYER_ID_RE.test(cleanId(raw));
 
-/**
- * WFCD 주소. WFCD 앞단(Cloudflare)은 404 응답도 2분(max-age=120) 동안 저장해 둘 수 있다.
- * 같은 계정에서 404가 난 뒤 사용자가 '다시 조회'를 직접 눌렀을 때만 nonce(시각)를 붙인다.
- * 다만 저장되지 않은 새 요청에서도 404가 날 수 있어서, 이것만으로 해결되지는 않는다.
- */
-export const wfcdProfileUrl = (id: string, nonce?: number) =>
-  `https://api.warframestat.us/profile/${encodeURIComponent(id.toLowerCase())}?language=en${nonce ? `&_=${nonce}` : ""}`;
 export const officialProfileUrl = (id: string) =>
   `https://api.warframe.com/cdn/getProfileViewingData.php?playerId=${encodeURIComponent(id.toLowerCase())}`;
 
 export type ProfileErrorCode =
   | "empty-id"
   | "bad-id"
-  | "no-consent"
-  | "not-found"
-  | "rate-limit"
-  | "server"
-  | "http"
-  | "network"
-  | "timeout"
-  | "aborted"
+  | "clipboard"
   | "bad-response"
   | "mismatch"
   | "empty-json"
@@ -48,40 +33,24 @@ export type ProfileErrorCode =
 
 export class ProfileError extends Error {
   readonly code: ProfileErrorCode;
-  readonly status?: number;
-  constructor(code: ProfileErrorCode, status?: number) {
+  constructor(code: ProfileErrorCode) {
     super(code);
     this.code = code;
-    this.status = status;
     this.name = "ProfileError";
   }
 }
 
 /** 오류를 뉴비도 이해할 수 있는 말로. */
-export function errorMessage(code: ProfileErrorCode, status?: number): string {
+export function errorMessage(code: ProfileErrorCode): string {
   switch (code) {
     case "empty-id":
       return "워프레임 계정 ID를 입력해 주세요.";
     case "bad-id":
       return "계정 ID는 숫자와 영문 a~f로 된 24자리예요. 빠진 글자나 공백이 없는지 확인해 주세요.";
-    case "no-consent":
-      return "조회하려면 먼저 계정 ID를 WFCD에 보내는 데 동의해 주세요.";
-    case "not-found":
-      return "WFCD에서 프로필을 가져오지 못했어요(404). ID가 맞아도 생길 수 있어요. 아래에서 공식 프로필을 열고 내용을 붙여 넣으면 ID와 진행도를 확인할 수 있어요.";
-    case "rate-limit":
-      return "요청이 너무 많아 잠시 막혔어요(429). 몇 분 뒤에 다시 해 보거나 아래 '공식 프로필로 확인'을 이용해 주세요.";
-    case "server":
-      return `커뮤니티 서버에 문제가 생겼어요(${status ?? "500번대"}). 나중에 다시 해 보거나 아래 '공식 프로필로 확인'을 이용해 주세요.`;
-    case "http":
-      return `조회에 실패했어요(HTTP ${status ?? "오류"}). 아래 '공식 프로필로 확인'을 이용해 주세요.`;
-    case "network":
-      return "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. 광고 차단 프로그램이나 브라우저 보안 설정(CORS)이 막았을 수도 있어요.";
-    case "timeout":
-      return "15초 동안 응답이 없어서 멈췄어요. 잠시 뒤 다시 해 보거나 아래 '공식 프로필로 확인'을 이용해 주세요.";
-    case "aborted":
-      return "조회를 취소했어요.";
+    case "clipboard":
+      return "브라우저가 복사한 내용을 읽지 못하게 막았어요. 아래 '직접 붙여 넣기'에 붙여 넣어 주세요 (Windows: Ctrl+V, Mac: Cmd+V).";
     case "bad-response":
-      return "공개 프로필 내용이 예상과 달라서 읽지 못했어요. 아래 '공식 프로필로 확인'으로 공식 프로필을 붙여 넣어 보세요.";
+      return "공개 프로필 내용이 예상과 달라서 읽지 못했어요. 공식 프로필 새 탭의 내용을 전체 복사했는지 확인해 주세요.";
     case "mismatch":
       return "입력한 계정 ID와 프로필의 계정 ID가 달라요. 다른 계정의 프로필일 수 있으니 저장하지 말고 ID를 다시 확인해 주세요.";
     case "empty-json":
@@ -260,74 +229,14 @@ export function parseProfileText(text: string, expectedId?: string): ParsedProfi
   return parseProfile(parseLoose(text), expectedId);
 }
 
-export interface FetchOptions {
-  signal?: AbortSignal;
-  timeoutMs?: number;
-  /** 사용자가 '다시 조회'를 눌렀을 때만: 저장된 실패 응답을 건너뛰는 값 (보통 Date.now()) */
-  bypassCache?: number;
-  fetchImpl?: typeof fetch;
-}
-
-/**
- * WFCD API에서 공개 프로필을 한 번 가져온다. 실패해도 다시 시도하지 않는다.
- * 계정 ID는 콘솔이나 주소창에 남기지 않는다.
- */
-export async function fetchProfile(rawId: string, opts: FetchOptions = {}): Promise<ParsedProfile> {
-  const id = cleanId(rawId);
-  if (!id) throw new ProfileError("empty-id");
-  if (!PLAYER_ID_RE.test(id)) throw new ProfileError("bad-id");
-
-  const ctl = new AbortController();
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    ctl.abort();
-  }, opts.timeoutMs ?? FETCH_TIMEOUT_MS);
-  const onAbort = () => ctl.abort();
-  // 이미 취소된 요청은 보내지 않는다
-  if (opts.signal?.aborted) {
-    clearTimeout(timer);
-    throw new ProfileError("aborted");
-  }
-  opts.signal?.addEventListener("abort", onAbort);
-
+/** 클립보드의 글자를 읽는다. 사용자가 버튼을 눌렀을 때만 부른다. 지원하지 않거나 거부되면 "clipboard" 오류. */
+export async function readClipboard(clip: Pick<Clipboard, "readText"> | undefined = globalThis.navigator?.clipboard): Promise<string> {
   try {
-    let res: Response;
-    try {
-      res = await (opts.fetchImpl ?? fetch)(wfcdProfileUrl(id, opts.bypassCache), {
-        method: "GET",
-        credentials: "omit",
-        referrerPolicy: "no-referrer",
-        cache: "no-store",
-        redirect: "error",
-        signal: ctl.signal,
-        headers: { Accept: "application/json" },
-      });
-    } catch {
-      throw new ProfileError(timedOut ? "timeout" : ctl.signal.aborted ? "aborted" : "network");
-    }
-    if (res.status === 404) throw new ProfileError("not-found", 404);
-    if (res.status === 429) throw new ProfileError("rate-limit", 429);
-    if (res.status >= 500) throw new ProfileError("server", res.status);
-    if (!res.ok) throw new ProfileError("http", res.status);
-    let json: unknown;
-    try {
-      json = await res.json();
-    } catch {
-      throw new ProfileError(timedOut ? "timeout" : ctl.signal.aborted ? "aborted" : "bad-response");
-    }
-    // 응답을 읽는 동안 취소·시간 초과됐다면 결과를 쓰지 않는다
-    if (ctl.signal.aborted) throw new ProfileError(timedOut ? "timeout" : "aborted");
-    // WFCD가 200 본문에 오류를 담아 보낼 때: {"error":"No Result","code":404}, {"error":"Too Many Requests","code":429}
-    if (isObj(json) && typeof json.error === "string" && !("accountId" in json)) {
-      const c = num(json.code);
-      throw new ProfileError(c === 404 ? "not-found" : c === 429 ? "rate-limit" : "bad-response", c);
-    }
-    return parseProfile(json, id);
-  } finally {
-    clearTimeout(timer);
-    opts.signal?.removeEventListener("abort", onAbort);
+    if (clip?.readText) return await clip.readText();
+  } catch {
+    /* 권한 거부 등은 아래에서 같은 오류로 */
   }
+  throw new ProfileError("clipboard");
 }
 
 // ---- 미션과 교차점 ----

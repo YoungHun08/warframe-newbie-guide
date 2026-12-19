@@ -1,9 +1,8 @@
-// 내 진행도: 계정 ID 검증, 두 응답 형식 파싱, 조회 오류 처리, 미션 요약, 저장/삭제와 기존 기록 보존.
+// 내 진행도: 계정 ID 검증, 두 응답 형식 파싱, 클립보드 읽기, 미션 요약, 저장/삭제와 기존 기록 보존.
 // 모든 계정 데이터는 가상의 값이에요.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   errorMessage,
-  fetchProfile,
   isValidPlayerId,
   MAX_JSON_CHARS,
   mrForWeapons,
@@ -13,8 +12,8 @@ import {
   parseProfileText,
   ProfileError,
   rankLabel,
+  readClipboard,
   summarizeMissions,
-  wfcdProfileUrl,
   type ProfileErrorCode,
 } from "../src/lib/profile";
 import {
@@ -175,81 +174,26 @@ describe("응답 파싱", () => {
   });
 });
 
-describe("조회 (fetch)", () => {
-  const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-
-  it("잘못된 ID는 요청하지 않는다", async () => {
-    const f = vi.fn();
-    await expect(fetchProfile("", { fetchImpl: f })).rejects.toMatchObject({ code: "empty-id" });
-    await expect(fetchProfile("abc", { fetchImpl: f })).rejects.toMatchObject({ code: "bad-id" });
-    await expect(fetchProfile(`${ID}ff`, { fetchImpl: f })).rejects.toMatchObject({ code: "bad-id" });
-    expect(f).not.toHaveBeenCalled();
+describe("클립보드에서 불러오기", () => {
+  it("복사한 내용을 그대로 읽는다", async () => {
+    const readText = vi.fn(async () => JSON.stringify(official()));
+    expect(parseProfileText(await readClipboard({ readText }), ID).accountId).toBe(ID);
+    expect(readText).toHaveBeenCalledTimes(1);
   });
 
-  it("안전한 요청 옵션으로 한 번만 부른다", async () => {
-    const f = vi.fn(async () => res(200, wfcd()));
-    const p = await fetchProfile(` ${ID.toUpperCase()} `, { fetchImpl: f as unknown as typeof fetch });
-    expect(p.masteryRank).toBe(33);
-    expect(f).toHaveBeenCalledTimes(1);
-    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe(wfcdProfileUrl(ID));
-    expect(url).toBe(`https://api.warframestat.us/profile/${ID}?language=en`);
-    expect(init).toMatchObject({ method: "GET", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error" });
-    expect(init.headers).toMatchObject({ Accept: "application/json" });
-    expect(init.signal).toBeInstanceOf(AbortSignal);
+  it("권한 거부·미지원 브라우저는 직접 붙여 넣기로 안내한다", async () => {
+    const denied = async () => {
+      throw new DOMException("denied", "NotAllowedError");
+    };
+    await expect(readClipboard({ readText: denied })).rejects.toMatchObject({ code: "clipboard" });
+    vi.stubGlobal("navigator", {});
+    await expect(readClipboard()).rejects.toMatchObject({ code: "clipboard" });
+    expect(errorMessage("clipboard")).toContain("직접 붙여 넣기");
   });
 
-  it("사용자가 다시 조회를 누를 때만 저장된 실패 응답을 건너뛰는 주소를 쓴다", async () => {
-    const f = vi.fn(async () => res(200, wfcd()));
-    await fetchProfile(ID, { fetchImpl: f as unknown as typeof fetch, bypassCache: 1234 });
-    expect(f).toHaveBeenCalledTimes(1);
-    expect((f.mock.calls[0] as unknown as [string])[0]).toBe(`https://api.warframestat.us/profile/${ID}?language=en&_=1234`);
-    expect(wfcdProfileUrl(ID)).not.toContain("&_=");
-  });
-
-  it.each<[number, ProfileErrorCode]>([
-    [404, "not-found"],
-    [429, "rate-limit"],
-    [500, "server"],
-    [503, "server"],
-    [403, "http"],
-  ])("HTTP %i → %s, 자동 재시도 없음", async (status, code) => {
-    const f = vi.fn(async () => res(status, { error: "x" }));
-    await expect(fetchProfile(ID, { fetchImpl: f as unknown as typeof fetch })).rejects.toMatchObject({ code, status });
-    expect(f).toHaveBeenCalledTimes(1);
-  });
-
-  it("네트워크/CORS 실패, 다른 계정 응답, 이상한 응답", async () => {
-    const net = vi.fn(async () => {
-      throw new TypeError("Failed to fetch");
-    });
-    await expect(fetchProfile(ID, { fetchImpl: net as unknown as typeof fetch })).rejects.toMatchObject({ code: "network" });
-    expect(net).toHaveBeenCalledTimes(1);
-    const other = vi.fn(async () => res(200, wfcd({ accountId: OTHER })));
-    await expect(fetchProfile(ID, { fetchImpl: other as unknown as typeof fetch })).rejects.toMatchObject({ code: "mismatch" });
-    const weird = vi.fn(async () => new Response("<html>", { status: 200 }));
-    await expect(fetchProfile(ID, { fetchImpl: weird as unknown as typeof fetch })).rejects.toMatchObject({ code: "bad-response" });
-    const noResult = vi.fn(async () => res(200, { error: "No Result", code: 404 }));
-    await expect(fetchProfile(ID, { fetchImpl: noResult as unknown as typeof fetch })).rejects.toMatchObject({ code: "not-found" });
-  });
-
-  const hang = (_url: string, init: RequestInit) =>
-    new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
-
-  it("시간 초과와 취소를 구분한다", async () => {
-    await expect(fetchProfile(ID, { fetchImpl: hang as unknown as typeof fetch, timeoutMs: 10 })).rejects.toMatchObject({ code: "timeout" });
-    const ctl = new AbortController();
-    const p = fetchProfile(ID, { fetchImpl: hang as unknown as typeof fetch, signal: ctl.signal });
-    ctl.abort();
-    await expect(p).rejects.toMatchObject({ code: "aborted" });
-  });
-
-  it("모든 오류에 한국어 안내가 있고, 404는 계정이 없다고 단정하지 않는다", () => {
-    const codes: ProfileErrorCode[] = ["empty-id", "bad-id", "no-consent", "not-found", "rate-limit", "server", "http", "network", "timeout", "aborted", "bad-response", "mismatch", "empty-json", "bad-json", "too-big", "storage"];
+  it("모든 오류에 한국어 안내가 있다", () => {
+    const codes: ProfileErrorCode[] = ["empty-id", "bad-id", "clipboard", "bad-response", "mismatch", "empty-json", "bad-json", "too-big", "no-results", "official-error", "json-viewer", "no-name", "storage"];
     for (const c of codes) expect(errorMessage(c), c).toMatch(/[가-힣]/);
-    expect(errorMessage("not-found")).toContain("ID가 맞아도");
-    expect(errorMessage("not-found")).toContain("붙여 넣으면");
-    expect(errorMessage("network")).toContain("CORS");
   });
 });
 
@@ -387,10 +331,10 @@ describe("저장과 기존 진행도 보호", () => {
     expect(isDone("q:a")).toBe(true);
   });
 
-  it("8. 조회 실패는 저장된 기록을 바꾸지 않는다", async () => {
+  it("8. 불러오기 실패는 저장된 기록을 바꾸지 않는다", () => {
     saveProfile({ rank: { value: 7, apply: true } }, 1);
     const before = store.getItem(PROFILE_KEY);
-    await expect(fetchProfile(ID, { fetchImpl: (async () => new Response("", { status: 500 })) as unknown as typeof fetch })).rejects.toBeInstanceOf(ProfileError);
+    expect(() => parseProfileText("{", ID)).toThrow(ProfileError);
     expect(store.getItem(PROFILE_KEY)).toBe(before);
   });
 
@@ -409,74 +353,11 @@ describe("저장과 기존 진행도 보호", () => {
   });
 });
 
-// ---- 공식 프로필 붙여 넣기와 WFCD 404 대응 (2026-12-18 추가) ----
+// ---- 공식 프로필 붙여 넣기 ----
 
 describe("공식 프로필 주소", () => {
   it("ID를 소문자로 바꿔 공식 주소를 만든다", () => {
     expect(officialProfileUrl(ID.toUpperCase())).toBe(`https://api.warframe.com/cdn/getProfileViewingData.php?playerId=${ID}`);
-    expect(wfcdProfileUrl(ID.toUpperCase())).toBe(`https://api.warframestat.us/profile/${ID}?language=en`);
-  });
-});
-
-describe("WFCD 조회 보강", () => {
-  const res = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-  const asFetch = (f: unknown) => f as typeof fetch;
-
-  it("유효한 ID의 404는 not-found이고, 첫 요청에는 캐시 회피 값을 붙이지 않는다", async () => {
-    const f = vi.fn(async () => res(404, { error: "No Result", code: 404 }));
-    await expect(fetchProfile(ID, { fetchImpl: asFetch(f) })).rejects.toMatchObject({ code: "not-found" });
-    expect((f.mock.calls[0] as unknown as [string])[0]).not.toContain("&_=");
-    expect(f).toHaveBeenCalledTimes(1);
-  });
-
-  it("200 본문 안의 404·429 오류", async () => {
-    const nf = vi.fn(async () => res(200, { error: "No Result", code: 404 }));
-    await expect(fetchProfile(ID, { fetchImpl: asFetch(nf) })).rejects.toMatchObject({ code: "not-found" });
-    const tm = vi.fn(async () => res(200, { error: "Too Many Requests", code: 429 }));
-    await expect(fetchProfile(ID, { fetchImpl: asFetch(tm) })).rejects.toMatchObject({ code: "rate-limit", status: 429 });
-    expect(tm).toHaveBeenCalledTimes(1);
-  });
-
-  it("429는 다시 묻지 않는다", async () => {
-    const f = vi.fn(async () => res(429, {}));
-    await expect(fetchProfile(ID, { fetchImpl: asFetch(f) })).rejects.toMatchObject({ code: "rate-limit" });
-    expect(f).toHaveBeenCalledTimes(1);
-    expect((f.mock.calls[0] as unknown as [string])[0]).not.toContain("&_=");
-  });
-
-  it("이미 취소된 요청은 보내지 않는다", async () => {
-    const f = vi.fn(async () => res(200, wfcd()));
-    const ctl = new AbortController();
-    ctl.abort();
-    await expect(fetchProfile(ID, { fetchImpl: asFetch(f), signal: ctl.signal })).rejects.toMatchObject({ code: "aborted" });
-    expect(f).not.toHaveBeenCalled();
-  });
-
-  it("응답을 읽는 중에 취소되면 늦게 온 결과를 쓰지 않는다", async () => {
-    const ctl = new AbortController();
-    let release!: () => void;
-    const gate = new Promise<void>((r) => (release = r));
-    const slow = vi.fn(async () => ({
-      ok: true,
-      status: 200,
-      json: async () => {
-        await gate;
-        return wfcd();
-      },
-    }));
-    const p = fetchProfile(ID, { fetchImpl: asFetch(slow), signal: ctl.signal });
-    await Promise.resolve();
-    ctl.abort();
-    release();
-    await expect(p).rejects.toMatchObject({ code: "aborted" });
-  });
-
-  it("리디렉션은 따라가지 않는다 (redirect: error → 네트워크 오류로 안내)", async () => {
-    const f = vi.fn(async (_u: string, init: RequestInit) => {
-      if (init.redirect === "error") throw new TypeError("redirect");
-      return res(200, wfcd());
-    });
-    await expect(fetchProfile(ID, { fetchImpl: asFetch(f) })).rejects.toMatchObject({ code: "network" });
   });
 });
 
@@ -541,11 +422,7 @@ describe("붙여 넣은 JSON 읽기 (브라우저별)", () => {
     expect(parseLoose('{"a":"<img src=x onerror=alert(1)>"}')).toEqual({ a: "<img src=x onerror=alert(1)>" });
   });
 
-  it("오류 안내는 404를 없는 계정이라 하지 않고, 차단이라고 단정하지 않으며, 두 단축키를 모두 알려 준다", () => {
-    expect(errorMessage("not-found")).toBe(
-      "WFCD에서 프로필을 가져오지 못했어요(404). ID가 맞아도 생길 수 있어요. 아래에서 공식 프로필을 열고 내용을 붙여 넣으면 ID와 진행도를 확인할 수 있어요.",
-    );
-    expect(errorMessage("not-found")).not.toMatch(/막고|차단|없는 계정/);
+  it("다시 복사하라는 안내에 두 단축키를 모두 알려 준다", () => {
     expect(errorMessage("bad-json")).toContain("Ctrl+A");
     expect(errorMessage("bad-json")).toContain("Cmd+A");
   });
@@ -563,5 +440,46 @@ describe("붙여 넣기 후 저장도 개인정보 없이", () => {
     expect(isDone("q:manual")).toBe(true);
     expect(getManualMr()).toBe(5);
     expect(getMr()).toBe(30);
+  });
+});
+
+describe("계정 ID 기억하기 (선택)", () => {
+  it("형식이 맞는 ID만 소문자로 기억하고, 지우면 사라진다", async () => {
+    const { getRememberedId, rememberId, forgetId, ID_KEY } = await import("../src/lib/progress");
+    expect(getRememberedId()).toBe("");
+    expect(rememberId("not-an-id")).toBe(false);
+    expect(getRememberedId()).toBe("");
+    expect(rememberId(` ${ID.toUpperCase()} `)).toBe(true);
+    expect(getRememberedId()).toBe(ID.toLowerCase());
+    expect(forgetId()).toBe(true);
+    expect(getRememberedId()).toBe("");
+    store.setItem(ID_KEY, "<script>");
+    expect(getRememberedId()).toBe(""); // 망가진 값은 무시
+  });
+
+  it("기억한 ID는 진행도 기록(wfng-profile-v1)에 섞이지 않고, 불러온 기록을 삭제하면 함께 지워진다", async () => {
+    const { getRememberedId, rememberId, ID_KEY } = await import("../src/lib/progress");
+    saveProfile({ rank: { value: 10, apply: true } }, 1);
+    rememberId(ID);
+    expect(store.getItem(PROFILE_KEY)).not.toContain(ID.toLowerCase());
+    expect(clearProfile()).toBe(true);
+    expect(getProfile()).toBeNull();
+    expect(getRememberedId()).toBe("");
+    expect(store.getItem(ID_KEY)).toBeNull();
+  });
+
+  it("기억한 ID로 다른 계정의 JSON을 붙여 넣으면 거부한다", () => {
+    const other = "aaaaaaaaaaaaaaaaaaaaaaaa";
+    expect(() => parseProfileText(JSON.stringify(official()), other)).toThrow(expect.objectContaining({ code: "mismatch" }));
+  });
+
+  it("저장소가 막혀 있으면 기억하지 못했다고 알려 준다", async () => {
+    const { getRememberedId, rememberId } = await import("../src/lib/progress");
+    const boom = () => {
+      throw new DOMException("blocked", "SecurityError");
+    };
+    vi.stubGlobal("localStorage", { getItem: boom, setItem: boom, removeItem: boom });
+    expect(rememberId(ID)).toBe(false);
+    expect(getRememberedId()).toBe("");
   });
 });

@@ -8,7 +8,7 @@ import { renderQuests } from "./pages/quests";
 import { renderWeapons } from "./pages/weapons";
 
 const app = document.querySelector<HTMLElement>("#app")!;
-// 화면을 떠날 때 할 정리 (예: 내 진행도의 진행 중인 조회 취소)
+// 화면을 떠날 때 할 정리 (예: 실시간 현황의 진행 중인 요청 취소)
 let leave: (() => void) | undefined;
 
 // 주소는 #guides, #frames, #frame-12 처럼 단순한 이름만 쓴다 (어디에 올려도 링크가 깨지지 않게).
