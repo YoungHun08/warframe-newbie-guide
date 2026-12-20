@@ -98,13 +98,18 @@ export function renderQuests(root: HTMLElement) {
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
       cb.addEventListener("change", () => {
         const arc = cb.closest<HTMLDetailsElement>(".arc");
-        const keep = arc && !cb.closest(".q-main.next > .q-card") ? arc.id : "";
+        const keep = arc && !arc.querySelector(".q-main.next") ? arc.id : "";
         const saved = setDone(cb.dataset.id!, cb.checked);
         const y = window.scrollY;
         draw();
-        if (keep && !arc?.querySelector(".q-main.next")) root.querySelector<HTMLDetailsElement>("#" + keep)!.open = true;
+        if (keep) root.querySelector<HTMLDetailsElement>("#" + keep)!.open = true;
         if (!saved) showSaveFailed(root);
-        window.scrollTo(0, y);
+        const upcoming = root.querySelector<HTMLElement>(".q-main.next");
+        if (arc && !keep && upcoming && upcoming.closest(".arc")?.id !== arc.id) {
+          upcoming.scrollIntoView({ block: "center" });
+        } else {
+          window.scrollTo(0, y);
+        }
       }),
     );
   };

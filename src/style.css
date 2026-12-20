@@ -207,7 +207,7 @@ ol.quests ul.guides { margin-left: 26px; }
 @media (max-width: 600px) { .cap-row { grid-template-columns: 1fr; gap: 4px; } .flow-arrow { display: none; } }
 .pic { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 12px; background: radial-gradient(circle at 50% 30%, #2c3546, #161b24); color: var(--accent); font-weight: 800; }
 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.pic img.broken { display: none; }
+.pic img:not(.loaded) { visibility: hidden; }
 .frame-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .frame { padding: 0; overflow: hidden; text-align: center; }
 .frame .pic { aspect-ratio: 1 / 1.15; border-radius: 0; }
@@ -256,7 +256,6 @@ h1 .ic { vertical-align: -3px; color: var(--accent); }
 .q-next { border-left: 1px solid var(--line); padding-left: 18px; }
 .q-next b { color: var(--accent); }
 .arc { margin: 26px 0 10px; scroll-margin-top: 70px; }
-.arc > h2 { font-size: 20px; }
 ol.q-line { list-style: none; margin: 12px 0 0; padding: 0; position: relative; }
 ol.q-line::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 2px; background: var(--line); }
 .q-main { display: grid; grid-template-columns: 36px 1fr; gap: 14px; margin-bottom: 10px; position: relative; }
@@ -407,14 +406,12 @@ a.chip:hover { border-color: var(--accent); text-decoration: none; }
 }
 @media (max-width: 700px) {
   .top { padding: 8px 10px; gap: 6px; }
-  nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; width: 100%; }
   nav a { padding: 5px 2px; font-size: 12.5px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ---- 내 진행도 ---- */
 @media (max-width: 900px) {
   .top { gap: 8px 12px; }
-  .brand { order: 1; }
 }
 .page-head { display: flex; gap: 10px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .pf-link { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); font-weight: 600; font-size: 14px; }
@@ -548,6 +545,9 @@ label.pf-sum-card:has(input:checked) { border-color: rgba(217, 178, 95, 0.6); }
 #nav > a:hover { color: var(--accent); background: var(--panel2); }
 .submenu { position: absolute; top: 100%; left: 0; width: 200px; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 14px 32px #0006; }
 .submenu a { display: block; padding: 12px; color: var(--text); }
+@media (min-width: 761px) and (max-width: 900px) {
+  #nav > a, #nav button { padding-inline: 8px; }
+}
 @media (max-width: 760px) {
   html { scroll-padding-bottom: 84px; }
   body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
@@ -585,12 +585,13 @@ details.arc { margin: 10px 0; }
   .hero .next-card { width: 100%; }
   .timeline .tl-card { padding: 8px 10px; }
   .timeline .done-toggle { padding: 4px; gap: 2px; }
+  .timeline .step-toggle { min-height: 40px; }
   .step-toggle { font-size: 14px; }
   .arc > summary { padding: 12px; font-size: 14px; }
 }
 
 .pic > .ic { width: 44%; height: 44%; opacity: .4; }
-.pic:has(img:not(.broken)) > .ic { visibility: hidden; }
+.pic:has(img.loaded) > .ic { visibility: hidden; }
 .frame-grid { margin-top: 12px; }
 @media (max-width: 760px) {
   .frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

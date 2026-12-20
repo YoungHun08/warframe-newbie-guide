@@ -27,7 +27,7 @@ export function navigation(nav: HTMLElement) {
   buttons.forEach((button) => {
     const group = button.parentElement!;
     group.onmouseenter = () => { if (desktop.matches) open(button); };
-    group.onmouseleave = () => { if (desktop.matches && !group.matches(":focus-within")) open(); };
+    group.onmouseleave = () => { if (desktop.matches && !group.querySelector("a:focus-visible")) open(); };
     button.onclick = (event) => {
       const hoverClick = event.detail && desktop.matches;
       open(hoverClick || button.getAttribute("aria-expanded") === "false" ? button : undefined);
@@ -37,7 +37,8 @@ export function navigation(nav: HTMLElement) {
     if (!(e.target as Element).closest(".nav-group button")) open();
   });
   document.addEventListener("focusin", (e) => {
-    if (!(e.target as Element).closest(".nav-group")) open();
+    const group = (e.target as Element).closest(".nav-group");
+    if (!group?.querySelector('[aria-expanded="true"]')) open();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

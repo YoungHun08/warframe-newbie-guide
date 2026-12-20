@@ -3,7 +3,6 @@ import tables from "../data/tables.json";
 import { norm } from "../lib/guides";
 import { ITEMS, marketUrl } from "../lib/items";
 import { $, esc } from "../ui";
-
 import { materials, searchWeapons } from "../lib/materials";
 import { icon } from "../icons";
 

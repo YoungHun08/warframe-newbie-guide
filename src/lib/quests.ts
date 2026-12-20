@@ -1,7 +1,7 @@
 import quests from "../data/quests-official.json" with { type: "json" };
 import { ARCS, FREE_SIDES, type QuestEntry } from "../content/quest-order.ts";
-import { GUIDES, type Guide } from "../lib/guides.ts";
-import { countDone, isDone } from "../lib/progress.ts";
+import { GUIDES, type Guide } from "./guides.ts";
+import { countDone, isDone } from "./progress.ts";
 
 const INFO = quests as { en: string; ko: string; desc: string }[];
 export const info = (en: string) => INFO.find((q) => q.en.toLowerCase() === en.toLowerCase());

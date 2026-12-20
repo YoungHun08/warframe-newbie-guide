@@ -72,15 +72,10 @@ async function route() {
   }
 }
 
-// 이미지가 안 뜨면(오프라인, 미리보기 등) 숨기고 종류 아이콘를 보여준다.
-document.addEventListener(
-  "error",
-  (e) => {
-    const t = e.target as HTMLElement;
-    if (t instanceof HTMLImageElement) t.classList.add("broken");
-  },
-  true,
-);
+// 로딩 중이거나 이미지가 막힌 경우에도 종류 아이콘은 그대로 둔다.
+document.addEventListener("load", (event) => {
+  if (event.target instanceof HTMLImageElement) event.target.classList.add("loaded");
+}, true);
 
 window.addEventListener("hashchange", () => {
   route();
