@@ -8,6 +8,7 @@ import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
 import { enable as enableAutostart, disable as disableAutostart, isEnabled as autostartEnabled } from "@tauri-apps/plugin-autostart";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
+import { createPoller } from "./lib/poll";
 import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
 import { fetchWorldState, rewardNames, type WorldState } from "../../src/lib/worldstate";
@@ -57,28 +58,30 @@ async function notify(n: Pick<AlertNotice, "title" | "body">, allowed?: boolean)
 
 // ---------- 조회 ----------
 
-async function poll() {
+const poll = createPoller(() => settings, async (snapshot) => {
   const err = $("#error");
   try {
-    const ws = await fetchWorldState(settings.platform, fetch);
+    const ws = await fetchWorldState(snapshot.platform, fetch);
+    if (snapshot !== settings) return;
     lastState = ws;
     err.hidden = true;
     const now = Date.now();
     // 권한은 보낼 알림이 있을 때 한 번만 확인한다. 실제로 보낸 알림만 '보냄'으로 기록된다.
     let allowed: boolean | undefined;
-    sent = await deliverNew(evaluate(ws, settings, now), sent, now, async (n) => {
+    sent = await deliverNew(evaluate(ws, snapshot, now), sent, now, async (n) => {
       allowed ??= await ensurePermission();
       return notify(n, allowed);
     });
     await store.set("sent", sent);
     await store.save();
+    if (snapshot !== settings) return;
     $("#last-check").textContent = `마지막 조회: ${timeFmt.format(new Date())} · ${settings.pollMinutes}분마다 자동 조회`;
     render(ws);
   } catch (e) {
     err.textContent = `조회에 실패했어요. 인터넷 연결을 확인해 주세요. (${e instanceof Error ? e.message : e})`;
     err.hidden = false;
   }
-}
+});
 
 function schedule() {
   if (timer) clearInterval(timer);
@@ -260,15 +263,16 @@ async function init() {
   $("#test-notify").addEventListener("click", () => void notify({ title: "테스트 알림", body: "알림이 잘 보이면 설정 완료예요." }));
   $("#settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    settings = readForm();
-    await store.set("settings", settings);
+    const next = readForm();
+    await store.set("settings", next);
     await store.save();
+    settings = next;
+    void poll();
     $("#saved").textContent = "저장했어요.";
     fillForm(settings);
     await applySystemSettings();
     schedule();
     if (lastState) render(lastState);
-    void poll();
   });
 
   fillForm(settings);
