@@ -4,7 +4,8 @@ export { esc };
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
   root.querySelector<T>(sel)!;
 
-import { isOld, type Guide } from "./lib/guides";
+import { isOld } from "./lib/guide-date";
+import type { Guide } from "./lib/guides";
 import { imgUrl } from "./icons";
 
 /** 체크 기록을 저장하지 못했을 때 화면 맨 위에 알린다 (다시 그려도 사라지지 않게 그린 뒤에 부른다). */

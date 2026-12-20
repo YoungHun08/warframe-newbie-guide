@@ -1,7 +1,7 @@
 // 무기 성장 화면의 공통 계산. 무기 정보(MR 등)는 공식 데이터(weapons-official.json)에서만 읽는다.
-import data from "../data/weapons-official.json";
-import { STAGES, STRONG, type Slot } from "../content/weapon-guide";
-import { ITEMS, marketUrl } from "./items";
+import data from "../data/weapons-official.json" with { type: "json" };
+import { STAGES, STRONG, type Slot } from "../content/weapon-guide.ts";
+import { ITEMS, marketUrl } from "./items.ts";
 
 export interface Weapon {
   en: string;

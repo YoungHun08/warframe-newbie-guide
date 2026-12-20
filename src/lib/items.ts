@@ -1,6 +1,6 @@
 // 영어 아이템 이름 -> 한국어 이름. warframe.market 목록(빌드 때 받아 둔 것) + 직접 만든 표.
-import raw from "../data/items-ko.json";
-import { itemKo as manualKo } from "./names";
+import raw from "../data/items-ko.json" with { type: "json" };
+import { itemKo as manualKo } from "./names.ts";
 
 export interface MarketItem {
   s: string; // slug
