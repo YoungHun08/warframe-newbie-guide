@@ -3,7 +3,7 @@ import { xpRows } from "../../lib/profile-items";
 import { getManualMr, getMr, getProfile, getRememberedId, isDone } from "../../lib/progress";
 import { stageForMr, weaponCounts } from "../../lib/weapons";
 import { STAGES } from "../../content/weapon-guide";
-import { mainProgress } from "../quests";
+import { mainProgress } from "../../lib/quests";
 import { icon } from "../../icons";
 import { esc } from "../../ui";
 import { fmt, junctionBadges, equipList } from "./shared";

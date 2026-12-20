@@ -25,13 +25,13 @@ function stepHtml(s: typeof STEPS[number], i: number, current: number): string {
         <label class="done-toggle"><input type="checkbox" data-id="${s.id}" ${done ? "checked" : ""}/> 완료</label>
       </div>
       <div id="${s.id}-body" ${i === current ? "" : "hidden"}>
-      <p>${esc(s.why)}</p>
-      <div class="todo-chips">${s.todo.map((t) => `<span class="todo-chip">${icon("check")}${esc(t)}</span>`).join("")}</div>
-      <div class="row">
-        <a class="btn" href="#read-${s.read}">${icon("book")} ${esc(s.article)} 읽기</a>
-        ${s.link ? `<a class="btn ghost" href="${s.link.href}">${esc(s.link.label)} →</a>` : ""}
-      </div>
-      ${guides.length ? `<details><summary>커뮤니티 공략 ${guides.length}개</summary><ul class="guides">${guides.map((g) => guideLi(g)).join("")}</ul></details>` : ""}
+        <p>${esc(s.why)}</p>
+        <div class="todo-chips">${s.todo.map((t) => `<span class="todo-chip">${icon("check")}${esc(t)}</span>`).join("")}</div>
+        <div class="row">
+          <a class="btn" href="#read-${s.read}">${icon("book")} ${esc(s.article)} 읽기</a>
+          ${s.link ? `<a class="btn ghost" href="${s.link.href}">${esc(s.link.label)} →</a>` : ""}
+        </div>
+        ${guides.length ? `<details><summary>커뮤니티 공략 ${guides.length}개</summary><ul class="guides">${guides.map((g) => guideLi(g)).join("")}</ul></details>` : ""}
       </div>
     </div>
   </section>`;

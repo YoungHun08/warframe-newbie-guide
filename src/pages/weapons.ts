@@ -1,3 +1,4 @@
+import { weaponMarketUrl } from "../lib/items";
 // 무기 성장: 언제 바꿀까 / 랭크별 추천 / 지금 강한 무기.
 // MR 슬라이더를 움직여도 화면 전체를 다시 그리지 않고, 숫자·잠금·강조만 바꾼다 (열어 둔 상세와 필터 유지).
 import {
@@ -17,7 +18,7 @@ import { findGuide, type Guide } from "../lib/guides";
 import { getManualMr, getMr, getProfile, setMr } from "../lib/progress";
 import { rankLabel } from "../lib/profile";
 import { fmtXp, weaponPaths } from "../lib/profile-items";
-import { STAT_MAX, stageForMr, weaponByName, weaponCounts, weaponMarketUrl, type Weapon } from "../lib/weapons";
+import { STAT_MAX, stageForMr, weaponByName, weaponCounts, type Weapon } from "../lib/weapons";
 import { icon } from "../icons";
 import { esc, guideLi, pic } from "../ui";
 

@@ -1,3 +1,5 @@
+import { FRAMES } from "../lib/frame-names";
+export { FRAMES };
 // 워프레임: 공식 한국어 설명·어빌리티·능력치·부품 드랍(공개 데이터)과 커뮤니티 획득처·모딩글을 한 화면에.
 import official from "../data/frames-official.json";
 import tables from "../data/tables.json";
@@ -29,16 +31,6 @@ interface Official {
 const SOURCES = tables.frames as FrameSource[];
 const OFFICIAL = official.frames as Official[];
 const MOD_TAB = "워프레임 모딩";
-const NOT_FRAME = new Set(["기타 모딩", "작성일자"]);
-
-function allFrames(): string[] {
-  const names = new Set<string>(OFFICIAL.map((f) => f.ko));
-  for (const f of SOURCES) names.add(f.name);
-  for (const g of GUIDES) if (g.tab === MOD_TAB && g.cat && !NOT_FRAME.has(g.cat)) names.add(g.cat);
-  return [...names].sort((a, b) => a.localeCompare(b, "ko"));
-}
-export const FRAMES = allFrames();
-
 let showPrimes = false;
 
 const offByName = new Map(OFFICIAL.map((f) => [f.ko, f]));

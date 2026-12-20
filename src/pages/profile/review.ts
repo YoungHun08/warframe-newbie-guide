@@ -4,7 +4,7 @@ import { xpRows, type XpRow } from "../../lib/profile-items";
 import { suggestQuests } from "../../lib/quest-signals";
 import { getRememberedId, isDone } from "../../lib/progress";
 import { weaponCounts } from "../../lib/weapons";
-import { nameOf, questKey } from "../quests";
+import { nameOf, questKey } from "../../lib/quests";
 import { icon } from "../../icons";
 import { esc } from "../../ui";
 import { fmt, junctionBadges, equipList } from "./shared";

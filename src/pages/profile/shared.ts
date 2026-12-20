@@ -1,5 +1,5 @@
 import { CAT_LABEL, fmtXp, matchItem, VARIANT_LABEL, type XpRow } from "../../lib/profile-items";
-import { FRAMES } from "../frames";
+import { FRAMES } from "../../lib/frame-names";
 import { icon } from "../../icons";
 import { esc } from "../../ui";
 
