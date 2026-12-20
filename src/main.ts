@@ -1,6 +1,8 @@
+import { navigation } from "./navigation";
 import "./style.css";
 import { renderHome } from "./pages/home";
 
+const markPage = navigation(document.querySelector("#nav")!);
 const app = document.querySelector<HTMLElement>("#app")!;
 // 화면을 떠날 때 할 정리 (예: 실시간 현황의 진행 중인 요청 취소)
 let leave: (() => void) | undefined;
@@ -13,7 +15,7 @@ async function route() {
   const section = frame ? "frames" : read ? "learn" : hash || "home";
   leave?.();
   leave = undefined;
-  document.querySelectorAll<HTMLAnchorElement>("#nav a, a.me-btn").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${section}`));
+  markPage(section);
   // 페이지마다 새 컨테이너를 만들어서 이전 페이지의 타이머가 스스로 멈추게 한다.
   const page = document.createElement("div");
   app.replaceChildren(page);
