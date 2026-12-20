@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { deliverNew, evaluate, type AlertNotice } from "../src/lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings } from "../src/lib/settings";
-import { itemKo } from "../../src/lib/names";
-import type { WorldState } from "../../src/lib/worldstate";
+import { itemKo } from "@web/lib/names";
+import type { WorldState } from "@web/lib/worldstate";
 
 const NOW = Date.parse("2026-12-16T06:00:00Z");
 const iso = (minFromNow: number) => new Date(NOW + minFromNow * 60_000).toISOString();

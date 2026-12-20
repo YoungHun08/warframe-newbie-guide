@@ -1,3 +1,4 @@
+import { left } from "../lib/format";
 // 지금 게임 현황: warframestat.us 월드 상태 API (브라우저에서 바로 호출 가능).
 import { itemKo } from "../lib/items";
 import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
@@ -12,14 +13,6 @@ const VALUABLE = ["Orokin Reactor", "Orokin Catalyst", "Forma", "Exilus", "Nitai
 const isValuable = (n: string) => VALUABLE.some((v) => n.toLowerCase().includes(v.toLowerCase()));
 
 const timeFmt = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
-
-function left(iso: string): string {
-  const ms = Date.parse(iso) - Date.now();
-  if (ms <= 0) return "곧";
-  const m = Math.round(ms / 60000);
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-  return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
-}
 
 const TIER_COLOR: Record<string, string> = { Lith: "#b48a5a", Meso: "#9aa6b5", Neo: "#d6b24a", Axi: "#7fd6e0", Requiem: "#d0643d", Omnia: "#a786e8" };
 const NIGHT = new Set(["night", "cold", "vome"]);

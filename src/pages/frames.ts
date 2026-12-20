@@ -1,3 +1,5 @@
+import { FRAMES } from "../lib/frame-names";
+export { FRAMES };
 // 워프레임: 공식 한국어 설명·어빌리티·능력치·부품 드랍(공개 데이터)과 커뮤니티 획득처·모딩글을 한 화면에.
 import official from "../data/frames-official.json";
 import tables from "../data/tables.json";
@@ -29,20 +31,9 @@ interface Official {
 const SOURCES = tables.frames as FrameSource[];
 const OFFICIAL = official.frames as Official[];
 const MOD_TAB = "워프레임 모딩";
-const NOT_FRAME = new Set(["기타 모딩", "작성일자"]);
-
-function allFrames(): string[] {
-  const names = new Set<string>(OFFICIAL.map((f) => f.ko));
-  for (const f of SOURCES) names.add(f.name);
-  for (const g of GUIDES) if (g.tab === MOD_TAB && g.cat && !NOT_FRAME.has(g.cat)) names.add(g.cat);
-  return [...names].sort((a, b) => a.localeCompare(b, "ko"));
-}
-export const FRAMES = allFrames();
-
 let showPrimes = false;
 
 const offByName = new Map(OFFICIAL.map((f) => [f.ko, f]));
-/** 이미지 + 이미지가 안 뜰 때 보이는 첫 글자 */
 const MAX = { health: 0, shield: 0, armor: 0, energy: 0 };
 for (const f of OFFICIAL) for (const k of Object.keys(MAX) as (keyof typeof MAX)[]) MAX[k] = Math.max(MAX[k], f.stats[k] ?? 0);
 
@@ -69,7 +60,7 @@ export function renderFrames(root: HTMLElement, index?: number) {
   root.innerHTML = `
     <a href="#frames" class="muted">← 워프레임 목록</a>
     <section class="frame-hero">
-      ${pic(name, off?.img, "pic portrait")}
+      ${pic(off?.img, "pic portrait")}
       <div class="fh-body">
         <div class="row between">
           <div><h1>${esc(name)}</h1>${off ? `<span class="muted">${esc(off.en)}${off.mr ? ` · 마스터리 ${off.mr} 필요` : ""}${off.released ? ` · ${esc(off.released.slice(0, 4))}년 출시` : ""}</span>` : ""}</div>
@@ -82,7 +73,7 @@ export function renderFrames(root: HTMLElement, index?: number) {
     ${off ? `
       ${off.passive ? `<p class="note tip">${icon("bulb")}<span><b>패시브</b> ${esc(off.passive)}</span></p>` : ""}
       <div class="abil-grid">${off.abilities
-        .map((a, i) => `<div class="card abil">${pic(a.name, a.img, "pic abil-pic")}<div><span class="step-no">${i + 1}번 어빌리티</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></div>`)
+        .map((a, i) => `<div class="card abil">${pic(a.img, "pic abil-pic")}<div><span class="step-no">${i + 1}번 어빌리티</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></div>`)
         .join("")}</div>
       <p class="muted small">설명과 능력치는 게임 데이터(WFCD warframe-items) 기준이고, 막대는 전체 워프레임 중 최고값 대비 비율이에요.</p>` : ""}
     <div class="cols">
@@ -108,7 +99,7 @@ export function renderFrames(root: HTMLElement, index?: number) {
 function renderList(root: HTMLElement) {
   root.innerHTML = `
     <h1>워프레임</h1>
-    <p class="muted">워프레임을 누르면 어빌리티, 능력치, 부품 얻는 곳, 커뮤니티 모딩글을 한 화면에서 볼 수 있어요.</p>
+    <p class="muted">카드를 눌러 능력과 부품 획득처, 모딩 공략을 확인하세요.</p>
     <div class="row">
       <input id="ff" type="search" placeholder="워프레임 이름 검색" />
       <label class="inline"><input type="checkbox" id="primes" ${showPrimes ? "checked" : ""}/> 프라임도 보기</label>
@@ -119,7 +110,7 @@ function renderList(root: HTMLElement) {
     const f = norm(input.value);
     $("#grid", root).innerHTML = FRAMES.map((n, i) => [n, i] as const)
       .filter(([n]) => (showPrimes || !n.endsWith(" 프라임")) && norm(n).includes(f))
-      .map(([n, i]) => `<a class="frame" href="#frame-${i}">${pic(n, offByName.get(n)?.img)}<span>${esc(n)}</span></a>`)
+      .map(([n, i]) => `<a class="frame" href="#frame-${i}">${pic(offByName.get(n)?.img)}<span>${esc(n)}</span></a>`)
       .join("");
   };
   input.addEventListener("input", draw);

@@ -1,7 +1,6 @@
 // 무기 성장 화면의 공통 계산. 무기 정보(MR 등)는 공식 데이터(weapons-official.json)에서만 읽는다.
-import data from "../data/weapons-official.json";
-import { STAGES, STRONG, type Slot } from "../content/weapon-guide";
-import { ITEMS, marketUrl } from "./items";
+import data from "../data/weapons-official.json" with { type: "json" };
+import { STAGES, STRONG, type Slot } from "../content/weapon-guide.ts";
 
 export interface Weapon {
   en: string;
@@ -50,14 +49,6 @@ export function weaponCounts(mr: number): { available: number; next: number } {
     if (w.mr === mr + 1) next++;
   }
   return { available, next };
-}
-
-/** warframe.market 에 실제로 있는 항목(무기 이름 또는 세트)만 링크한다. */
-export function weaponMarketUrl(w: Weapon): string | undefined {
-  if (!w.tradable) return undefined;
-  const want = [w.en.toLowerCase(), `${w.en} set`.toLowerCase()];
-  const hit = ITEMS.find((i) => want.includes(i.e.toLowerCase()));
-  return hit ? marketUrl(hit.s) : undefined;
 }
 
 /** 이 화면에 나오는 무기들 중 능력치 최댓값 (막대 그래프 기준). */

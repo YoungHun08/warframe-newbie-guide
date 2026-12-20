@@ -1,8 +1,8 @@
 // 월드 상태 + 설정 -> 보낼 알림 목록. 부작용이 없는 순수 함수라 테스트하기 쉽다.
 
-import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "../../../src/lib/names";
+import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "@web/lib/names";
 import type { CycleWorld, Settings } from "./settings";
-import { rewardNames, type Cycle, type WorldState } from "../../../src/lib/worldstate";
+import { rewardNames, type Cycle, type WorldState } from "@web/lib/worldstate";
 
 export interface AlertNotice {
   /** 같은 알림을 두 번 보내지 않기 위한 고유 키. */
