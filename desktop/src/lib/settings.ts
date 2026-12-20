@@ -1,4 +1,4 @@
-import type { Platform } from "../../../src/lib/worldstate";
+import type { Platform } from "@web/lib/worldstate";
 
 export type CycleWorld = "cetus" | "vallis" | "cambion";
 
