@@ -72,7 +72,7 @@ async function route() {
   }
 }
 
-// 이미지가 안 뜨면(오프라인, 미리보기 등) 숨기고 첫 글자 자리표시자를 보여준다.
+// 이미지가 안 뜨면(오프라인, 미리보기 등) 숨기고 종류 아이콘를 보여준다.
 document.addEventListener(
   "error",
   (e) => {

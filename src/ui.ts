@@ -6,7 +6,7 @@ export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: Parent
 
 import { isOld } from "./lib/guide-date";
 import type { Guide } from "./lib/guides";
-import { imgUrl } from "./icons";
+import { icon, imgUrl } from "./icons";
 
 /** 체크 기록을 저장하지 못했을 때 화면 맨 위에 알린다 (다시 그려도 사라지지 않게 그린 뒤에 부른다). */
 export function showSaveFailed(root: HTMLElement) {
@@ -27,7 +27,7 @@ export function guideLi(g: Guide, opts: { showWhere?: boolean } = {}): string {
     <span class="meta">${g.date ? esc(g.date) : ""} ${old} ${where}</span></li>`;
 }
 
-/** 공식 이미지 + 첫 글자 자리표시자. 이미지가 막히면(main.ts가 .broken을 붙임) 글자만 보인다. */
-export function pic(name: string, img: string | undefined, cls = "pic"): string {
-  return `<div class="${cls}"><span>${esc(name.slice(0, 1))}</span>${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
+/** 이미지가 없거나 로드에 실패하면 종류 아이콘을 표시한다. */
+export function pic(img: string | undefined, cls = "pic", symbol = "helmet"): string {
+  return `<div class="${cls}">${icon(symbol)}${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
 }

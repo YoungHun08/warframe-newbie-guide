@@ -53,7 +53,7 @@ function weaponCard(p: Pick & { ease?: Ease }, w: Weapon, showSlot: boolean): st
       : "";
   return `<details class="w-card" data-mr="${w.mr}" data-slot="${w.slot}">
     <summary>
-      ${pic(w.ko, w.img, "pic w-pic")}
+      ${pic(w.img, "pic w-pic", SLOTS.find((s) => s.id === w.slot)?.icon)}
       <div class="w-main">
         <b class="w-name">${esc(w.ko)}</b>
         <div class="w-badges">
