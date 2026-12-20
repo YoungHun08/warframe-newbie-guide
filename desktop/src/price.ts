@@ -1,3 +1,4 @@
+import { esc } from "@web/lib/format";
 // 시세 검색 창: warframe.market 아이템 목록을 한 번 받아 두고, 선택한 아이템의 시세를 보여준다.
 
 import { fetch } from "@tauri-apps/plugin-http";
@@ -9,7 +10,6 @@ const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySe
 let items: MarketItem[] = [];
 let current: MarketItem | undefined;
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plat = (n?: number) => (n === undefined ? "-" : `${n} 플래티넘`);
 const STATUS_KO: Record<string, string> = { ingame: "게임 중", online: "온라인" };
 
