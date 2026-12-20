@@ -258,9 +258,6 @@ h1 .ic { vertical-align: -3px; color: var(--accent); }
 .q-summary .bar.side i { background: #5fb3e0; }
 .q-next { border-left: 1px solid var(--line); padding-left: 18px; }
 .q-next b { color: var(--accent); }
-.arc-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 18px; }
-.arc-nav a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--text); font-size: 13.5px; background: var(--panel); }
-.arc-nav a:hover { border-color: var(--accent); text-decoration: none; }
 .arc { margin: 26px 0 10px; scroll-margin-top: 70px; }
 .arc > h2 { font-size: 20px; }
 ol.q-line { list-style: none; margin: 12px 0 0; padding: 0; position: relative; }
@@ -567,4 +564,31 @@ label.pf-sum-card:has(input:checked) { border-color: rgba(217, 178, 95, 0.6); }
     .submenu { animation: slide-up .18s ease-out; }
     @keyframes slide-up { from { transform: translateY(20%); opacity: 0; } }
   }
+}
+
+.timeline .tl-card { padding: 8px 16px; }
+.timeline .tl-head { align-items: center; }
+.timeline .tl-head h2 { flex: 1; margin: 0; }
+.step-toggle, .arc > summary { display: flex; width: 100%; align-items: center; gap: 10px; cursor: pointer; text-align: left; }
+.step-toggle { border: 0; background: transparent; font-size: 16px; font-weight: 700; padding: 6px 0; word-break: keep-all; }
+.timeline .done-toggle { flex: none; }
+details.arc { margin: 10px 0; }
+.arc > summary { padding: 14px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-weight: 700; color: var(--text); }
+.arc > summary::-webkit-details-marker { display: none; }
+.arc[open] > summary, .step-toggle:hover { color: var(--accent); }
+.step-toggle::before, .arc > summary::before { content: ""; width: 6px; height: 6px; flex: none; transform: rotate(-45deg); border: solid var(--accent); border-width: 0 2px 2px 0; }
+.step-toggle[aria-expanded=true]::before, .arc[open] > summary::before { transform: rotate(45deg); }
+.arc > summary .bar { max-width: 180px; margin-left: auto; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr 96px; gap: 12px; padding: 16px; }
+  .hero-text, .hero-side { display: contents; }
+  .hero h1 { font-size: 23px; grid-area: 1 / 1; margin: 0; }
+  .hero-text p, .track { display: none; }
+  .hero .ring { width: 96px; height: 96px; grid-area: 1 / 2; }
+  .hero .next-card, .hero .mini-bar, .hero .pf-link { grid-column: 1 / -1; justify-self: center; }
+  .hero .next-card { width: 100%; }
+  .timeline .tl-card { padding: 8px 10px; }
+  .timeline .done-toggle { padding: 4px; gap: 2px; }
+  .step-toggle { font-size: 14px; }
+  .arc > summary { padding: 12px; font-size: 14px; }
 }

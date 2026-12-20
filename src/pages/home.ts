@@ -19,9 +19,12 @@ function stepHtml(s: typeof STEPS[number], i: number, current: number): string {
     <div class="tl-node">${done ? icon("check") : icon(s.icon)}</div>
     <div class="card tl-card">
       <div class="tl-head">
-        <div><span class="step-no">STEP ${i + 1}</span><h2>${esc(s.title.replace(/^\d+\.\s*/, ""))}</h2></div>
+        <h2><button class="step-toggle" aria-expanded="${i === current}" aria-controls="${s.id}-body">
+          ${esc(s.title.replace(/^\d+\.\s*/, ""))}
+        </button></h2>
         <label class="done-toggle"><input type="checkbox" data-id="${s.id}" ${done ? "checked" : ""}/> 완료</label>
       </div>
+      <div id="${s.id}-body" ${i === current ? "" : "hidden"}>
       <p>${esc(s.why)}</p>
       <div class="todo-chips">${s.todo.map((t) => `<span class="todo-chip">${icon("check")}${esc(t)}</span>`).join("")}</div>
       <div class="row">
@@ -29,6 +32,7 @@ function stepHtml(s: typeof STEPS[number], i: number, current: number): string {
         ${s.link ? `<a class="btn ghost" href="${s.link.href}">${esc(s.link.label)} →</a>` : ""}
       </div>
       ${guides.length ? `<details><summary>커뮤니티 공략 ${guides.length}개</summary><ul class="guides">${guides.map((g) => guideLi(g)).join("")}</ul></details>` : ""}
+      </div>
     </div>
   </section>`;
 }
@@ -53,8 +57,8 @@ export function renderHome(root: HTMLElement) {
     root.innerHTML = `
       <section class="hero">
         <div class="hero-text">
-          <h1>처음 시작했다면<br/>여기부터 따라오세요</h1>
-          <p>워프레임은 할 게 많아서 처음엔 막막해요. 6단계만 차례로 끝내면 혼자서도 길을 찾을 수 있어요.</p>
+          <h1>처음 시작하는<br/>워프레임</h1>
+          <p>6단계로 배우는 첫 모험</p>
           ${next ? `<a class="next-card" href="#${next.id}">${icon(next.icon, "big")}<span><small>다음 할 일 · STEP ${current + 1}</small><b>${esc(next.title.replace(/^\d+\.\s*/, ""))}</b></span></a>`
             : `<div class="next-card">${icon("check", "big")}<span><small>로드맵 완료!</small><b>이제 스틸 패스와 원하는 콘텐츠를 즐겨보세요</b></span></div>`}
         </div>
@@ -80,11 +84,20 @@ export function renderHome(root: HTMLElement) {
         <em>언제 바꾸고 뭘 쓰면 좋은지 한눈에 볼 수 있어요.</em></span>
         <i>→</i>
       </a>`;
+    root.querySelectorAll<HTMLButtonElement>(".step-toggle").forEach((button) => {
+      const body = root.querySelector<HTMLElement>("#" + button.getAttribute("aria-controls"))!;
+      button.onclick = () => {
+        body.hidden = !body.hidden;
+        button.setAttribute("aria-expanded", String(!body.hidden));
+      };
+    });
     // 단계 바로가기: 주소(#)를 바꾸지 않고 스크롤만 한다.
     root.querySelectorAll<HTMLAnchorElement>('a[href^="#step-"]').forEach((a) =>
       a.addEventListener("click", (e) => {
         e.preventDefault();
-        root.querySelector(a.getAttribute("href")!)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        const step = root.querySelector(a.getAttribute("href")!);
+        step?.querySelector<HTMLButtonElement>('.step-toggle[aria-expanded="false"]')?.click();
+        step?.scrollIntoView({ behavior: "smooth", block: "start" });
       }),
     );
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
