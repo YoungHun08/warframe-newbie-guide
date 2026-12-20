@@ -597,3 +597,17 @@ details.arc { margin: 10px 0; }
   .frame .pic { height: 100px; aspect-ratio: auto; }
   .frame > span { font-size: 13px; overflow-wrap: anywhere; }
 }
+
+#mq { padding: 16px; font-size: 18px; }
+#mq:focus { outline: 2px solid var(--accent); }
+#results:not(:empty) { margin-bottom: 16px; }
+.sale-card { background: var(--panel2); padding: 12px 16px; border-radius: 12px; margin-bottom: 8px; }
+.sale-card .tag { background: var(--panel); color: var(--text); padding: 4px 8px; margin: 8px 6px 0 0; }
+.sale-card small { display: block; color: var(--muted); margin-top: 6px; }
+.state { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: 13px; margin: 2px 0; background: color-mix(in srgb, currentColor 12%, transparent); }
+.keep { color: #f09a93; }
+.sell { color: var(--hit); }
+.check { color: var(--warn); }
+.returning { color: #8fc1ff; }
+.trader { color: color-mix(in srgb, #a786e8 75%, white); }
+.prime-group + .prime-group { border-top: 1px solid var(--line); }

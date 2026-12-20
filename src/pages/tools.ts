@@ -4,17 +4,20 @@ import { norm } from "../lib/guides";
 import { ITEMS, marketUrl } from "../lib/items";
 import { $, esc } from "../ui";
 
-interface Material {
-  material: string;
-  usedFor: string[];
-}
+import { materials, searchWeapons } from "../lib/materials";
+import { icon } from "../icons";
+
 interface PrimeGroup {
   status: string;
   category: string;
   items: string[];
 }
-const MATERIALS = tables.materials as Material[];
 const PRIMES = tables.primes as { nextResurgence: string | null; groups: PrimeGroup[] };
+
+const primeStyle: Record<string, string> = {
+  "영구 미단종": "sell", "단종 예정순": "check", "리서전스 (복각)": "returning",
+  "바로 키티어 전용 성유물": "trader", "바로 키티어가 완제품 판매 (성유물 X)": "trader",
+};
 
 const STATUS_HELP: Record<string, string> = {
   "영구 미단종": "언제든 성유물로 파밍할 수 있어요.",
@@ -25,17 +28,21 @@ const STATUS_HELP: Record<string, string> = {
 
 export function renderTools(root: HTMLElement) {
   root.innerHTML = `
-    <h1>팔기 전에 확인</h1>
+    <h1>${icon("tag")} 팔기 전에 확인</h1>
     <section class="card">
-      <h2>이 무기, 팔아도 될까?</h2>
-      <p class="muted">다른 무기를 만들 때 재료로 들어가는 무기들이에요. 팔거나 녹이면 다시 구해야 하니, 결과 무기를 만들 때까지 보관하세요.</p>
-      <input id="mq" type="search" placeholder="무기 이름 검색 (예: 라토, 바이퍼)" />
-      <table class="mat"><thead><tr><th>재료 무기 (팔지 말기)</th><th>이걸로 만드는 것</th></tr></thead><tbody id="mats"></tbody></table>
+      <input id="mq" type="search" aria-label="무기 이름 검색" placeholder="무기 이름 검색 · 라토, 브래튼, Lex" />
+      <p class="muted small">제작 재료 기준이에요. 팔기 전 숙련도와 재획득 난이도도 확인하세요.</p>
+      <div id="results" aria-live="polite"></div>
+      <details><summary>전체 목록 보기 · 재료 무기 ${materials.length}개</summary>
+        <table class="mat"><thead><tr><th>보관할 무기</th><th>제작 경로와 메모</th></tr></thead><tbody>
+          ${materials.map((m) => `<tr><td>${esc(m.material)}</td><td>${[...m.targets, ...m.memo].map(esc).join(", ")}</td></tr>`).join("")}
+        </tbody></table>
+      </details>
     </section>
 
     <section class="card">
-      <h2>지금 파밍할 수 있는 프라임</h2>
-      ${PRIMES.nextResurgence ? `<p>다음 프라임 리서전스(복각) 교체: <b>${esc(PRIMES.nextResurgence)}</b> <span class="muted small">(시트 기준, 지난 날짜면 시트가 아직 갱신되지 않은 거예요)</span></p>` : ""}
+      <h2>프라임 획득 현황</h2>
+      ${PRIMES.nextResurgence ? `<p>시트에 기록된 리서전스 교체일 · <b>${esc(PRIMES.nextResurgence)}</b> <span class="muted small">(지난 날짜라면 게임에서 최신 정보를 확인하세요)</span></p>` : ""}
       <div id="primes"></div>
       <p class="muted small">"파밍 가능"은 해당 프라임이 나오는 성유물을 지금 얻을 수 있다는 뜻이에요. 단종된 성유물도 이미 갖고 있거나 거래로 사서 열면 얻을 수 있어요.</p>
     </section>
@@ -47,22 +54,30 @@ export function renderTools(root: HTMLElement) {
       <ul id="pres" class="plain"></ul>
     </section>`;
 
-  const drawMats = (f: string) => {
-    const n = norm(f);
-    $("#mats", root).innerHTML = MATERIALS.filter((m) => !n || norm(m.material + m.usedFor.join(" ")).includes(n))
-      .map((m) => `<tr><td><b>${esc(m.material)}</b></td><td>${m.usedFor.map(esc).join(", ")}</td></tr>`)
-      .join("") || `<tr><td colspan="2" class="muted">목록에 없어요. 재료로 쓰이지 않는 무기일 가능성이 높아요.</td></tr>`;
-  };
-  $<HTMLInputElement>("#mq", root).addEventListener("input", (e) => drawMats((e.target as HTMLInputElement).value));
-  drawMats("");
+  const input = $<HTMLInputElement>("#mq", root);
+  const results = $("#results", root);
+  input.addEventListener("input", () => {
+    const found = searchWeapons(input.value);
+    results.innerHTML = found.slice(0, 12).map(({ name, material, status }) => `
+      <article class="sale-card">
+        <div class="row between"><b>${esc(name)}</b><span class="state ${status}">${
+          status === "keep" ? "팔지 마세요" : status === "check" ? "제작 경로 확인" : "팔아도 돼요"
+        }</span></div>
+        ${material ? material.targets.map((t) => `<span class="tag">→ ${esc(t)}</span>`).join("") +
+          material.memo.map((m) => `<small>${esc(m)}</small>`).join("") :
+          `<small>${status === "check" ? "제작 경로에 등장해요. 전체 목록에서 확인하세요." : "시트에 재료로 등록되지 않은 무기예요."}</small>`}
+      </article>`).join("");
+    if (found.length > 12) results.insertAdjacentHTML("beforeend", "12개까지만 표시해요. 이름을 더 입력하세요.");
+    if (input.value.trim() && !found.length) results.textContent = "목록에서 찾지 못했어요. 판매 전 게임에서 확인하세요.";
+  });
 
   const statuses = [...new Set(PRIMES.groups.map((g) => g.status))];
   $("#primes", root).innerHTML = statuses
     .map((s) => {
       const groups = PRIMES.groups.filter((g) => g.status === s && g.items.length);
       if (!groups.length) return "";
-      return `<div class="prime-group"><h3>${esc(s)}</h3><p class="muted small">${esc(STATUS_HELP[s] ?? "")}</p>
-        ${groups.map((g) => `<p><span class="tag">${esc(g.category)}</span> ${g.items.map(esc).join(", ")}</p>`).join("")}</div>`;
+      return `<div class="prime-group"><h3><span class="state ${primeStyle[s]}">${esc(s)}</span></h3><p class="muted small">${esc(STATUS_HELP[s] ?? "")}</p>
+        ${groups.map((g) => `<p><span class="tag">${esc(g.category)}</span> ${g.items.map((name) => `<span class="state ${primeStyle[s]}">${esc(name)}</span>`).join(" ")}</p>`).join("")}</div>`;
     })
     .join("");
 
