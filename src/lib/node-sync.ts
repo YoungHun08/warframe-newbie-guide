@@ -23,7 +23,7 @@ export function syncNodes(text: string): SyncResult {
 
   const nodes = completedNodeIds(p.missions);
   const old = getProfile()?.missions;
-  if (old && (sum.completed < old.completed || old.nodes?.some((n) => !nodes.includes(n)))) return { ok: false, reason: "older" };
+  if (old && (sum.completed < old.completed || sum.steelPath < old.steelPath || old.nodes?.some((n) => !nodes.includes(n)))) return { ok: false, reason: "older" };
 
   const before = doneNodes();
   if (!saveProfile({ missions: { ...sum, nodes } })) return { ok: false, reason: "storage" };

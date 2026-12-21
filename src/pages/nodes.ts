@@ -20,7 +20,7 @@ function nodeHtml(n: StarNode, done: boolean): string {
 const SYNC_FAIL: Record<Extract<SyncResult, { ok: false }>["reason"], string> = {
   setup: "기억해 둔 계정이나 저장된 기록이 없어요. 내 진행도에서 한 번 불러와 저장해 주세요.",
   "no-missions": "복사한 내용에 깬 미션 기록이 없어서 아무것도 바꾸지 않았어요. 공식 프로필을 다시 열어 전체를 복사해 주세요.",
-  older: "저장된 기록보다 깬 노드가 적어서 아무것도 바꾸지 않았어요. 예전에 복사한 내용일 수 있으니 공식 프로필을 다시 열어 복사해 주세요. 그래도 같으면 내 진행도에서 확인하고 저장해 주세요.",
+  older: "저장된 것보다 기록이 적어서 아무것도 바꾸지 않았어요. 예전에 복사한 내용일 수 있으니 공식 프로필을 다시 열어 복사해 주세요. 그래도 같으면 내 진행도에서 확인하고 저장해 주세요.",
   storage: errorMessage("storage"),
 };
 
@@ -35,15 +35,16 @@ function syncHtml(): string {
   return `<section class="card node-sync"><h2>${icon("user")} 깬 노드 한꺼번에 체크하기</h2>
     <ol>
       <li><button type="button" class="btn ghost" id="n-open">공식 프로필 열기 ↗</button></li>
-      <li>새 탭에서 전체 선택하고 복사 <span class="muted"><span class="node-key">Windows <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>C</kbd></span> <span class="node-key">Mac <kbd>Cmd</kbd>+<kbd>A</kbd> → <kbd>Cmd</kbd>+<kbd>C</kbd></span></span></li>
+      <li>새 탭에서 전체 선택하고 복사 <span class="muted"><span class="node-key">Windows <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>C</kbd></span> <span class="node-key">Mac <kbd>Cmd</kbd>+<kbd>A</kbd> → <kbd>Cmd</kbd>+<kbd>C</kbd></span> <span class="node-key">휴대폰은 길게 눌러 전체 선택 → 복사</span></span></li>
       <li><button type="button" class="btn" id="n-sync">복사한 기록으로 체크</button></li>
     </ol>
-    <p class="pf-msg" id="n-sync-msg" role="status" aria-live="polite" hidden></p>
+    <p class="pf-msg" id="n-sync-msg" role="status" aria-live="polite"></p>
     <p class="muted small">직접 체크한 노드는 지워지지 않아요. 방금 깬 노드는 공식 프로필에 늦게 나올 수 있어요. 체크를 해제한 노드도 기록에 있으면 다시 체크돼요. 잘 안 되면 <a href="#profile">내 진행도</a>에서 직접 붙여 넣을 수 있어요.</p>
   </section>`;
 }
 
-export function renderNodes(root: HTMLElement) {
+/** 화면을 그리고, 다른 화면으로 갈 때 부를 정리 함수를 돌려준다. */
+export function renderNodes(root: HTMLElement): () => void {
   let done = doneNodes();
   const left = (nodes: StarNode[]) => nodes.filter((n) => !done.has(n.id)).length;
   const first = PLANETS.find((p) => left(p.nodes));
@@ -119,7 +120,9 @@ export function renderNodes(root: HTMLElement) {
       const on = left(p.nodes) > 0;
       if (!on && !confirm(`${p.name}의 체크를 모두 해제할까요?`)) return;
       // 이미 깬 노드는 빼고 저장한다. 불러온 기록까지 직접 체크한 것으로 바뀌면 다른 계정으로 바꿔도 남는다.
-      save(p.nodes.filter((n) => !on || !done.has(n.id)).map((n) => n.id), on);
+      // 다른 탭에서 방금 바뀌었을 수 있어서 저장된 기록을 다시 읽는다.
+      const now = doneNodes();
+      save(p.nodes.filter((n) => !on || !now.has(n.id)).map((n) => n.id), on);
       filter();
       if (b.closest("details")!.hidden) only.focus({ preventScroll: true });
     }),
@@ -141,7 +144,6 @@ export function renderNodes(root: HTMLElement) {
     const el = root.querySelector<HTMLElement>("#n-sync-msg")!;
     el.textContent = text;
     el.className = `pf-msg ${kind}`;
-    el.hidden = !text;
   };
   root.querySelector("#n-open")?.addEventListener("click", () => {
     const id = getRememberedId();
@@ -175,4 +177,12 @@ export function renderNodes(root: HTMLElement) {
       sync.disabled = false;
     }
   });
+
+  // 다른 탭에서 체크하거나 불러오면 이 화면도 맞춘다.
+  const onStorage = () => {
+    refresh();
+    filter();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
 }

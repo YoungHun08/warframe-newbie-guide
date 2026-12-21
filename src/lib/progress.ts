@@ -87,6 +87,9 @@ export function getProfile(): SavedProfile | null {
   }
 }
 
+/** 저장된 기록과 기억한 ID의 지금 상태. 확인 화면을 연 뒤 다른 탭에서 바뀌었는지 비교할 때만 쓴다. */
+export const savedState = () => JSON.stringify([getItem(PROFILE_KEY), getItem(ID_KEY)]);
+
 /** 새로 고른 항목 (고르지 않은 항목은 undefined) */
 export interface ProfileUpdate {
   rank?: { value: number; apply: boolean };

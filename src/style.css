@@ -638,3 +638,5 @@ details.arc { margin: 10px 0; }
 .node-sync ol { margin: 10px 0; padding-left: 22px; }
 .node-sync li { margin: 10px 0; }
 .node-key { display: inline-block; margin-right: 10px; white-space: nowrap; }
+/* 낭독기가 결과를 놓치지 않게 숨기지 않고, 비어 있으면 자리만 없앤다 */
+#n-sync-msg:empty { margin: 0; padding: 0; border: 0; }

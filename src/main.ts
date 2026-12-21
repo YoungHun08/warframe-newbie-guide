@@ -39,7 +39,7 @@ async function route() {
       }
       case "nodes": {
         const m = await import("./pages/nodes");
-        if (page.isConnected) m.renderNodes(page);
+        if (page.isConnected) leave = m.renderNodes(page);
         return;
       }
       case "profile": {

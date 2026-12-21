@@ -40,6 +40,9 @@ it("다른 계정, 빈 기록, 더 적은 기록은 저장하지 않는다", () 
   expect(syncNodes(copy([]))).toEqual({ ok: false, reason: "no-missions" });
   expect(syncNodes(copy(["SolNode27", "SolNode26", "SolNode59"]))).toEqual({ ok: false, reason: "older" });
   expect(JSON.stringify(getProfile())).toBe(before);
+  // 노드는 같아도 강철의 길 완료 수가 줄었으면 예전에 복사한 기록이다
+  saveProfile({ missions: { completed: 2, steelPath: 1, junctions: [], nodes: ["SolNode27", "SolNode15"] } });
+  expect(syncNodes(copy(["SolNode27", "SolNode15"]))).toEqual({ ok: false, reason: "older" });
 });
 
 it("노드 이름이 없던 예전 기록도 채우고, 저장에 실패하면 알린다", () => {

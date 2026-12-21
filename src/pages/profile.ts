@@ -4,7 +4,7 @@ export { questPicks, type QuestPick } from "./profile/review";
 import { EXAMPLE_PROFILE } from "../content/profile-example";
 import { cleanId, errorMessage, isValidPlayerId, officialProfileUrl, parseProfile, parseProfileText, ProfileError, readClipboard, type ParsedProfile, type ProfileErrorCode } from "../lib/profile";
 import { xpRows } from "../lib/profile-items";
-import { clearProfile, forgetId, getProfile, getRememberedId, rememberId, saveProfile, type ProfileUpdate } from "../lib/progress";
+import { clearProfile, forgetId, getProfile, getRememberedId, rememberId, savedState, saveProfile, type ProfileUpdate } from "../lib/progress";
 import { bindSearch } from "./profile/shared";
 import { toReview, type Review, reviewHtml } from "./profile/review";
 import { formHtml } from "./profile/input";
@@ -23,6 +23,7 @@ function showMsg(el: HTMLElement | null, text: string, kind: "error" | "info" | 
 export function renderProfile(root: HTMLElement): () => void {
   let mode: "form" | "review" | "saved" = getProfile() ? "saved" : "form";
   let review: Review | null = null;
+  let reviewState = ""; // 확인 화면을 열 때 저장돼 있던 기록
   let seq = 0; // 화면을 옮길 때마다 바뀌는 번호. 그 전에 시작한 클립보드 읽기 결과는 버린다.
 
   const go = (next: typeof mode) => {
@@ -39,6 +40,7 @@ export function renderProfile(root: HTMLElement): () => void {
   };
 
   const startReview = (p: ParsedProfile, example: boolean, idMatched: boolean) => {
+    reviewState = savedState();
     review = toReview(p, example, idMatched);
     go("review");
   };
@@ -149,7 +151,11 @@ export function renderProfile(root: HTMLElement): () => void {
         root.querySelector<HTMLInputElement>('input[name="pf-relation"]')!.focus();
         return;
       }
+      // 확인하는 동안 다른 탭에서 계정이나 기록을 바꿨으면 두 계정이 섞일 수 있어서 저장하지 않는다.
+      if (savedState() !== reviewState)
+        return showMsg(msg, "확인하는 동안 다른 탭에서 저장된 기록이 바뀌었어요. 기록이 섞이지 않게 저장하지 않았어요. 이 화면을 새로 고친 뒤 다시 불러와 주세요.");
       if (!saveProfile(u, Date.now(), relation === "different")) return showMsg(msg, errorMessage("storage"));
+      reviewState = savedState(); // 아래에서 ID 저장만 실패해도 다시 누를 수 있게
       // 기억하기를 켰으면 이 계정 ID만 저장하고, 껐으면 기억해 둔 ID를 지운다.
       const remember = root.querySelector<HTMLInputElement>("#pf-remember");
       if (remember) {
