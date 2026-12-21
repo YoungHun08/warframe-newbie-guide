@@ -51,6 +51,25 @@ async function pick(it: MarketItem) {
   }
 }
 
+let loading = false;
+/** 아이템 목록을 불러온다. 켤 때 인터넷이 안 됐어도 창을 다시 열거나 '다시 시도'를 누르면 불러온다. */
+async function loadList() {
+  if (loading || items.length) return;
+  loading = true;
+  $("#retry").hidden = true;
+  $("#status").textContent = "아이템 목록을 불러오는 중...";
+  try {
+    items = await loadItems(fetch);
+    $("#status").textContent = `${items.length.toLocaleString()}개 아이템 검색 가능`;
+    if ($<HTMLInputElement>("#q").value.trim()) showResults();
+  } catch (e) {
+    $("#status").textContent = `아이템 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요. (${e instanceof Error ? e.message : e})`;
+    $("#retry").hidden = false;
+  } finally {
+    loading = false;
+  }
+}
+
 async function init() {
   const q = $<HTMLInputElement>("#q");
   q.addEventListener("input", showResults);
@@ -66,15 +85,11 @@ async function init() {
     if (payload) {
       q.focus();
       q.select();
+      void loadList();
     }
   });
-
-  try {
-    items = await loadItems(fetch);
-    $("#status").textContent = `${items.length.toLocaleString()}개 아이템 검색 가능`;
-  } catch (e) {
-    $("#status").textContent = `아이템 목록을 불러오지 못했어요. (${e instanceof Error ? e.message : e})`;
-  }
+  $("#retry").addEventListener("click", () => void loadList());
+  await loadList();
 }
 
 void init();

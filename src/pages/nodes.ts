@@ -122,11 +122,13 @@ export function renderNodes(root: HTMLElement): () => void {
       const on = left(p.nodes) > 0;
       // 데스크톱 앱에서는 confirm() 창이 뜨지 않아서, 한 번 더 누르는 것으로 확인한다.
       if (!on && b.dataset.sure === undefined) {
-        b.dataset.sure = "";
+        b.dataset.sure = String(Date.now());
         b.textContent = `한 번 더 누르면 ${p.name} 체크를 모두 해제해요`;
         window.setTimeout(refresh, 5000);
         return;
       }
+      // 실수로 빠르게 두 번 누른 것은 확인으로 보지 않는다.
+      if (!on && Date.now() - Number(b.dataset.sure) < 600) return;
       // 이미 깬 노드는 빼고 저장한다. 불러온 기록까지 직접 체크한 것으로 바뀌면 다른 계정으로 바꿔도 남는다.
       // 다른 탭에서 방금 바뀌었을 수 있어서 저장된 기록을 다시 읽는다.
       const now = doneNodes();
@@ -175,7 +177,7 @@ export function renderNodes(root: HTMLElement): () => void {
       const code = e instanceof ProfileError ? e.code : "bad-response";
       say(
         code === "clipboard"
-          ? "브라우저가 복사한 내용을 읽지 못하게 막았어요. 아래 '내 진행도'에서 직접 붙여 넣어 주세요."
+          ? "복사한 내용을 읽지 못했어요. 아래 '내 진행도'에서 직접 붙여 넣어 주세요."
           : code === "mismatch"
             ? "기억해 둔 계정과 다른 계정의 기록이라 아무것도 바꾸지 않았어요. 계정을 바꾸려면 내 진행도에서 불러와 주세요."
             : errorMessage(code),

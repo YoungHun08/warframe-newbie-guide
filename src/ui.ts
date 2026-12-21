@@ -4,6 +4,7 @@ export { esc };
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
   root.querySelector<T>(sel)!;
 
+import { HERE } from "./lib/in-app";
 import { isOld } from "./lib/guide-date";
 import type { Guide } from "./lib/guides";
 import { icon, imgUrl } from "./icons";
@@ -22,7 +23,7 @@ export function showSaveFailed(root: HTMLElement) {
   p.className = "pf-msg error save-failed";
   p.setAttribute("role", "alert");
   p.textContent =
-    "이 브라우저에서 저장이 막혀 있어서 방금 바꾼 내용을 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.";
+    `${HERE}에서 저장이 막혀 있어서 방금 바꾼 내용을 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.`;
   root.prepend(p);
 }
 

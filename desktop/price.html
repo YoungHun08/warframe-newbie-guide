@@ -9,7 +9,8 @@
   </head>
   <body class="price">
     <input id="q" type="search" placeholder="아이템 이름 (한글 또는 영어), 예: 애쉬 프라임" autofocus />
-    <p id="status" class="muted small">아이템 목록을 불러오는 중...</p>
+    <p id="status" class="muted small" role="status">아이템 목록을 불러오는 중...</p>
+    <button id="retry" class="ghost" hidden>다시 시도</button>
     <ul id="results" class="results"></ul>
     <section id="detail" hidden>
       <h2 id="d-name"></h2>

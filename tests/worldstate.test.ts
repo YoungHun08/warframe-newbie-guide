@@ -8,7 +8,7 @@ const ok = { timestamp: "2026-12-21T03:09:35.000Z", alerts: [], invasions: [], f
 it("오류 응답이나 모양이 다른 응답은 '진행 중인 것 없음'으로 보지 않는다", () => {
   for (const bad of [null, "x", [], {}, { error: "unavailable" }, { ...ok, timestamp: "?" }, { ...ok, invasions: { a: 1 } }]) expect(() => checkWorldState(bad)).toThrow();
   expect(checkWorldState({ ...ok })).toEqual(ok);
-  expect(checkWorldState({ timestamp: ok.timestamp }).alerts).toEqual([]);
+  for (const key of ["alerts", "invasions", "fissures"]) expect(() => checkWorldState({ ...ok, [key]: undefined })).toThrow();
 });
 
 it("랭크 저장이 어느 쪽에서 실패해도 쓰던 랭크가 그대로다", () => {

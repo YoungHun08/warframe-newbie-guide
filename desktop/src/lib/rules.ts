@@ -3,7 +3,7 @@
 import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "@web/lib/names";
 import { duration } from "@web/lib/format";
 import type { CycleWorld, Settings } from "./settings";
-import { isOver, rewardNames, type Cycle, type WorldState } from "@web/lib/worldstate";
+import { dataAge, isOver, rewardNames, type Cycle, type WorldState } from "@web/lib/worldstate";
 
 export interface AlertNotice {
   /** 같은 알림을 두 번 보내지 않기 위한 고유 키. */
@@ -16,10 +16,15 @@ export interface AlertNotice {
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
+/** 기다리던 상태가 이만큼 안에 시작됐으면, 미리 알리지 못했어도 늦게라도 알린다 (잠자기에서 깼을 때 등). */
+const CATCH_UP = 15 * MIN;
 
-function matches(name: string, watch: string[]): boolean {
+/** 관심 보상인지 (부분 일치, 영어나 한글). */
+export function matches(name: string, watch: string[]): boolean {
   const n = name.toLowerCase();
-  return watch.some((w) => w.trim() && n.includes(w.trim().toLowerCase()));
+  // 한글로 적은 단어도 찾는다.
+  const ko = itemKo(name).toLowerCase();
+  return watch.some((w) => w.trim() && [n, ko].some((x) => x.includes(w.trim().toLowerCase())));
 }
 
 function fmtMinutes(ms: number): string {
@@ -29,7 +34,8 @@ function fmtMinutes(ms: number): string {
 export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[] {
   const out: AlertNotice[] = [];
 
-  if (s.invasions) {
+  // 침공에는 끝나는 시각이 없어서, 오래된 정보면 이미 끝난 침공일 수 있다. 새 정보를 받을 때까지 알리지 않는다.
+  if (s.invasions && !dataAge(ws, now)?.stale) {
     for (const inv of ws.invasions) {
       if (inv.completed) continue;
       const sides = [inv.attacker, inv.defender];
@@ -40,7 +46,7 @@ export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[
             id: `inv:${inv.id}:${name}`,
             title: `침공 보상: ${itemKo(name)}`,
             body: `${inv.node} - ${side.faction} 편을 들면 받을 수 있어요.`,
-            expiresAt: now + 3 * DAY,
+            expiresAt: now + 14 * DAY,
           });
         }
       }
@@ -95,10 +101,21 @@ export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[
     if (!want || !c) continue;
     const exp = Date.parse(c.expiry);
     const left = exp - now;
+    // 미리 알림과 시작 알림은 같은 '바뀌는 시각'을 키로 써서 둘 중 하나만 간다.
+    const key = (at: number) => `cycle:${world}:${new Date(at).toISOString()}`;
+    const began = Date.parse(c.activation ?? "");
+    if (c.state === want && left > 0 && now >= began && now - began <= CATCH_UP) {
+      out.push({
+        id: key(began),
+        title: `${WORLD_KO[world]}: 지금 ${stateKo(want)}`,
+        body: `${josa(stateKo(want), "이", "가")} 시작됐어요. ${fmtMinutes(left)} 남았어요.`,
+        expiresAt: exp + DAY,
+      });
+    }
     // 지금 상태가 원하는 상태가 아니고, 곧 바뀔 때 알린다. (두 상태가 번갈아 오는 구조)
     if (c.state !== want && left > 0 && left <= s.cycleLeadMinutes * MIN) {
       out.push({
-        id: `cycle:${world}:${c.expiry}`,
+        id: key(exp),
         title: `${WORLD_KO[world]}: 곧 ${stateKo(want)}`,
         body: `${fmtMinutes(left)} 뒤 ${josa(stateKo(want), "이", "가")} 시작돼요.`,
         expiresAt: exp + DAY,

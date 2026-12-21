@@ -2,6 +2,7 @@ import { left, duration } from "../lib/format";
 // 지금 게임 현황: tenno.tools에서 받고, 안 되면 warframestat.us에서 받는다 (둘 다 브라우저에서 바로 호출 가능).
 import { itemKo } from "../lib/items";
 import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
+import { appState, IN_APP } from "../lib/in-app";
 import { fetchLatest, tennoTools, warframeStat } from "../lib/sources";
 import { dataAge, isOver, rewardNames, type WorldState } from "../lib/worldstate";
 import { icon } from "../icons";
@@ -58,7 +59,7 @@ export function renderLive(root: HTMLElement): () => void {
     <p id="status" class="muted">불러오는 중...</p>
     <p id="stale" class="note warn" hidden></p>
     <div id="live-error" class="row pf-msg error" hidden><span role="alert"></span><button type="button" class="btn ghost" id="retry">다시 시도</button></div>
-    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 남은 시간은 1분마다 다시 계산하고, 정보는 2분마다 새로 불러와요. PC 서버 정보예요. 출처: <a href="https://tenno.tools" target="_blank" rel="noreferrer">tenno.tools</a>, warframestat.us</p>
+    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 남은 시간은 1분마다 다시 계산하고, 정보는 2분마다 새로 불러와요. PC 서버 정보예요. 출처: ${IN_APP ? "게임사 공개 정보, " : ""}<a href="https://tenno.tools" target="_blank" rel="noreferrer">tenno.tools</a>, warframestat.us</p>
     <div class="grid" id="live"></div>`;
   const errorBox = $("#live-error", root);
   const retry = $<HTMLButtonElement>("#retry", root);
@@ -71,7 +72,8 @@ export function renderLive(root: HTMLElement): () => void {
     const req = requests.start();
     retry.disabled = true;
     try {
-      const next = await fetchLatest((u, i) => fetch(u, { ...i, signal: req.signal }), [tennoTools, warframeStat]);
+      // 앱 안에서는 앱이 이미 받은 정보를 쓴다. 두 화면이 다른 말을 하거나 따로 또 조회하지 않게.
+      const next = appState() ?? await fetchLatest((u, i) => fetch(u, { ...i, signal: req.signal }), [tennoTools, warframeStat]);
       if (!req.isCurrent()) return;
       const prev = ws;
       ws = next;
@@ -137,7 +139,7 @@ export function renderLive(root: HTMLElement): () => void {
         <ul class="plain">${invs.map((i) => `<li class="${[...rewardNames(i.attacker.reward), ...rewardNames(i.defender.reward)].some(isValuable) ? "watched" : ""}"><b>${esc(i.node)}</b> <span class="muted">${esc(i.desc)}</span>${invasionBar(i)}${invasionSides(i)}</li>`).join("") || '<li class="muted">진행 중인 침공이 없어요.</li>'}</ul></section>
       <section class="card"><h2>${icon("warn")} 알럿 (${alerts.length})</h2><ul class="plain">${alerts.map((a) => `<li><b>${esc(a.mission.node)}</b> ${esc(missionKo(a.mission.type))}<br/>${rewards(rewardNames(a.mission.reward))} <span class="muted">(${left(a.expiry)})</span></li>`).join("") || '<li class="muted">지금 알럿이 없어요.</li>'}</ul></section>
       <section class="card"><h2>${icon("star")} 강철의 길 보상</h2>${sp ? `<p>이번 주: <b>${esc(itemKo(sp.name))}</b> (스틸 에센스 ${esc(String(sp.cost))}개)</p>` : '<p class="muted">정보 없음</p>'}<p class="muted small">강철의 길(스틸 패스)은 필요한 노드를 모두 깬 뒤 열리는 어려운 모드예요. <a href="#nodes">필요한 노드 보기 →</a></p></section>
-      <section class="card wide"><h2>${icon("relic")} 보이드 균열 (${fis.length})</h2><p class="muted small">성유물을 열 수 있는 미션. 같은 등급(리스, 메소 등)의 성유물을 장착하고 가세요.</p>
+      <section class="card wide"><h2>${icon("relic")} 보이드 균열 (${fis.length})</h2><p class="muted small">성유물을 열 수 있는 미션. 같은 등급(리스, 메소 등)의 성유물을 장착하고 가세요. 레일잭 보이드 폭풍은 빼고 보여 줘요.</p>
         <table class="fis"><tbody>${fis.map((f) => `<tr><td><span class="tier-dot" style="--c:${TIER_COLOR[f.tier] ?? "#888"}">${icon("relic")}${esc(tierKo(f.tier))}</span>${f.isHard ? ' <span class="tag warn">강철의 길</span>' : ""}</td><td>${esc(missionKo(f.missionType))}</td><td>${esc(f.node)}</td><td class="muted">${left(f.expiry)}</td></tr>`).join("")}</tbody></table></section>`;
   };
 

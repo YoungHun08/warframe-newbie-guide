@@ -1,39 +1,87 @@
-//! macOS 알림: 허용 상태 확인과 보내기.
+//! macOS·윈도우 알림: 켜져 있는지 확인하고, 운영체제가 받아 줬는지 확인하며 보내기.
 //!
-//! tauri-plugin-notification은 데스크톱에서 항상 "허용됨"이라고 답한다. 그대로 믿으면
-//! 알림이 꺼져 있어도 보낸 것으로 기록하게 되므로 macOS에는 직접 물어본다.
-//! 플러그인은 옛 API(NSUserNotification)로 보내는데, 한 앱이 새 API와 섞어 쓰면 macOS가
-//! 알림을 거절한다. 그래서 macOS에서는 보내기도 여기서 한다.
+//! tauri-plugin-notification은 데스크톱에서 항상 "허용됨"이라고 답하고, 보내다 난 오류도 버린다.
+//! 그대로 믿으면 알림이 꺼져 있거나 실패해도 보낸 것으로 기록하게 되므로 운영체제에 직접 물어보고 보낸다.
+//! macOS에서는 플러그인(옛 API)과 새 API를 섞어 쓰면 알림이 거절되므로 보내기도 꼭 여기서 해야 한다.
 
-/// "granted" | "denied" | "default"(아직 허용받지 못함) | "unknown"(다른 OS, 개발 실행)
+/// "granted" | "denied" | "default"(아직 허용받지 못함) | "unknown"(다른 OS, 개발 실행: 플러그인으로 보낸다)
 #[tauri::command(async)]
-pub fn notification_permission() -> &'static str {
+pub fn notification_permission(app: tauri::AppHandle) -> &'static str {
     #[cfg(target_os = "macos")]
-    return macos::status();
-    #[cfg(not(target_os = "macos"))]
-    "unknown"
+    {
+        let _ = app;
+        macos::status()
+    }
+    #[cfg(windows)]
+    {
+        win::status(&app.config().identifier)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = app;
+        "unknown"
+    }
 }
 
-/// 아직 정하지 않았으면 허용 창을 띄운다. 사용자의 답을 기다리지는 않는다.
+/// 아직 정하지 않았으면 허용 창을 띄우고 답을 기다린다. 허용했으면 true.
 #[tauri::command(async)]
-pub fn request_notification_permission() {
+pub fn request_notification_permission() -> bool {
     #[cfg(target_os = "macos")]
-    macos::request();
+    return macos::request();
+    #[cfg(not(target_os = "macos"))]
+    false
 }
 
-/// macOS가 알림을 받아 줬을 때만 Ok.
+/// 운영체제가 알림을 받아 줬을 때만 Ok.
 #[tauri::command(async)]
-pub fn send_mac_notification(title: String, body: String) -> Result<(), String> {
+pub fn send_native_notification(app: tauri::AppHandle, title: String, body: String) -> Result<(), String> {
     #[cfg(target_os = "macos")]
-    return macos::send(&title, &body);
-    #[cfg(not(target_os = "macos"))]
-    Err(format!("macOS 전용: {title} {body}"))
+    {
+        let _ = app;
+        macos::send(&title, &body)
+    }
+    #[cfg(windows)]
+    {
+        win::send(&app.config().identifier, &title, &body)
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = app;
+        Err(format!("지원하지 않는 운영체제: {title} {body}"))
+    }
 }
 
 /// 앱을 켤 때 한 번 부른다.
 pub fn init() {
     #[cfg(target_os = "macos")]
     macos::init();
+}
+
+#[cfg(windows)]
+mod win {
+    use tauri_winrt_notification::Toast;
+    use windows::{
+        core::HSTRING,
+        UI::Notifications::{NotificationSetting, ToastNotificationManager},
+    };
+
+    pub fn status(app_id: &str) -> &'static str {
+        // 설치하지 않은 개발 실행은 앱 ID가 등록돼 있지 않아서 플러그인에 맡긴다.
+        if cfg!(debug_assertions) {
+            return "unknown";
+        }
+        let setting = ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(app_id)).and_then(|n| n.Setting());
+        match setting {
+            Ok(NotificationSetting::Enabled) => "granted",
+            Ok(_) => "denied",
+            // 알림을 한 번도 보내지 않은 앱은 설정이 없어서 오류가 난다. 보내 보고 실패하면 그때 안다.
+            Err(_) => "granted",
+        }
+    }
+
+    pub fn send(app_id: &str, title: &str, body: &str) -> Result<(), String> {
+        Toast::new(app_id).title(title).text1(body).show().map_err(|e| e.to_string())
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -137,17 +185,20 @@ mod macos {
         }
     }
 
-    pub fn request() {
-        let Some(center) = center() else { return };
-        let block = RcBlock::new(|_granted: Bool, error: *mut NSError| {
+    pub fn request() -> bool {
+        let Some(center) = center() else { return false };
+        let (tx, rx) = mpsc::channel();
+        let block = RcBlock::new(move |granted: Bool, error: *mut NSError| {
             // SAFETY: macOS가 콜백이 끝날 때까지 유효한 객체이거나 null을 넘겨준다.
             if let Some(e) = unsafe { error.as_ref() } {
                 eprintln!("알림 허용 요청 실패: {}", e.localizedDescription());
             }
+            let _ = tx.send(granted.as_bool());
         });
         center.requestAuthorizationWithOptions_completionHandler(
             UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound,
             &block,
         );
+        rx.recv_timeout(Duration::from_secs(120)).unwrap_or(false)
     }
 }

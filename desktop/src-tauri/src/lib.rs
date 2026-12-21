@@ -5,7 +5,7 @@
 //! Rust 쪽은 트레이 아이콘, 창 숨기기/보이기, 플러그인 등록만 담당하고
 //! 실제 조회/알림 로직은 TypeScript(src/)에 있다.
 
-mod mac_notify;
+mod native_notify;
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -41,12 +41,12 @@ pub fn run() {
             Some(vec![MINIMIZED_ARG]),
         ))
         .invoke_handler(tauri::generate_handler![
-            mac_notify::notification_permission,
-            mac_notify::request_notification_permission,
-            mac_notify::send_mac_notification
+            native_notify::notification_permission,
+            native_notify::request_notification_permission,
+            native_notify::send_native_notification
         ])
         .setup(|app| {
-            mac_notify::init();
+            native_notify::init();
             let open = MenuItem::with_id(app, "open", "열기", true, None::<&str>)?;
             let price = MenuItem::with_id(app, "price", "시세 검색", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "종료", true, None::<&str>)?;

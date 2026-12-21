@@ -61,6 +61,7 @@ const MISSION_KO: Record<string, string> = {
   Skirmish: "교전",
   "Volatile": "볼러타일",
   Orphix: "오픽스",
+  Hive: "하이브",
 };
 
 const STATE_KO: Record<string, string> = {

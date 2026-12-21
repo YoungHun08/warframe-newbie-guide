@@ -9,6 +9,7 @@ import { bindSearch } from "./profile/shared";
 import { toReview, type Review, reviewHtml } from "./profile/review";
 import { formHtml } from "./profile/input";
 import { savedHtml } from "./profile/saved";
+import { bindTransfer } from "./profile/transfer";
 
 function showMsg(el: HTMLElement | null, text: string, kind: "error" | "info" | "ok" = "error") {
   if (!el) return;
@@ -51,9 +52,18 @@ export function renderProfile(root: HTMLElement): () => void {
     return code;
   };
 
+  const restored = () => {
+    go(getProfile() ? "saved" : "form");
+    const note = document.createElement("p");
+    note.setAttribute("role", "status");
+    root.querySelector("h1")?.after(note);
+    showMsg(note, "기록을 가져왔어요. 퀘스트 순서, 강철의 길, 무기 성장에서 바로 볼 수 있어요.", "ok");
+  };
+
   const drawForm = () => {
     const savedId = getRememberedId();
     root.innerHTML = formHtml(!!getProfile(), savedId);
+    bindTransfer(root, restored);
     const idEl = root.querySelector<HTMLInputElement>("#pf-id")!;
     const msg = root.querySelector<HTMLElement>("#pf-msg");
     const jsonMsg = root.querySelector<HTMLElement>("#pf-json-msg");
@@ -169,6 +179,7 @@ export function renderProfile(root: HTMLElement): () => void {
 
   const drawSaved = () => {
     root.innerHTML = savedHtml();
+    bindTransfer(root, restored);
     const p = getProfile()!;
     const shown = savedState();
     // 다른 탭에서 바뀐 기록을 모르고 지우지 않게, 바뀌었으면 새 기록을 보여 주고 다시 묻는다.

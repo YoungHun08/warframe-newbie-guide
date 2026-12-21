@@ -1,3 +1,5 @@
+import { HERE } from "../../lib/in-app";
+import { transferHtml } from "./transfer";
 import { rankLabel } from "../../lib/profile";
 import { xpRows } from "../../lib/profile-items";
 import { getManualMr, getMr, getProfile, getRememberedId, isDone } from "../../lib/progress";
@@ -21,7 +23,7 @@ export function savedHtml(): string {
   const m = p.missions;
   return `
     <h1 class="pf-title">${icon("user")} 내 진행도</h1>
-    <p class="muted">마지막 저장: ${esc(when)} · 이 브라우저에만 저장돼 있어요.</p>
+    <p class="muted">마지막 저장: ${esc(when)} · ${HERE}에만 저장돼 있어요.</p>
     <div class="pf-sum">
       <div class="card pf-sum-card"><small>마스터리 랭크</small><b class="pf-big">${p.rank !== undefined ? rankLabel(p.rank) : "—"}</b>
         <span class="muted small">${
@@ -71,5 +73,6 @@ export function savedHtml(): string {
       savedId
         ? "진행도는 자동으로 바뀌지 않아요. '다시 불러오기'를 누르면 기억해 둔 ID가 미리 채워져 있어서 바로 공식 프로필을 열 수 있어요."
         : "계정 ID를 기억하지 않아서 다시 불러올 때 ID를 입력해야 해요. 불러올 때 '이 기기에서 계정 ID 기억하기'를 켜면 다음부터 입력하지 않아도 돼요."
-    }</p>`;
+    }</p>
+    ${transferHtml()}`;
 }

@@ -640,3 +640,15 @@ details.arc { margin: 10px 0; }
 .node-key { display: inline-block; margin-right: 10px; white-space: nowrap; }
 /* 낭독기가 결과를 놓치지 않게 숨기지 않고, 비어 있으면 자리만 없앤다 */
 #n-sync-msg:empty { margin: 0; padding: 0; border: 0; }
+
+/* 내 진행도: 기록 옮기기 */
+.pf-move { margin-top: 16px; }
+.pf-move h3 { margin: 16px 0 6px; font-size: 15px; }
+.pf-move .row { flex-wrap: wrap; }
+.pf-move textarea { display: block; width: 100%; margin: 8px 0; resize: vertical; font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.pf-move textarea[hidden] { display: none; }
+.pf-move textarea:focus { outline: 2px solid rgba(217, 178, 95, 0.55); outline-offset: 1px; }
+.mv-confirm { margin-top: 12px; }
+.mv-pick { position: relative; overflow: hidden; cursor: pointer; }
+.mv-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.mv-pick:focus-within { outline: 2px solid rgba(217, 178, 95, 0.55); outline-offset: 1px; }

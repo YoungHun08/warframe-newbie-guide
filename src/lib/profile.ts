@@ -3,6 +3,7 @@
 //   (공식 서버는 CORS를 허용하지 않고, WFCD·Cloudflare 같은 중계 서버의 요청도 거절해서 ID만으로는 조회할 수 없다.)
 // - 예시 화면은 WFCD 형식이라 두 형식을 같은 모양으로 바꾼다.
 // - 계정 ID, 닉네임, 원본 응답은 여기서 저장하지 않는다 (화면에 잠깐 보여 줄 뿐).
+import { HERE } from "./in-app.ts";
 
 export const PLAYER_ID_RE = /^[0-9a-fA-F]{24}$/;
 export const OFFICIAL_LOGIN = "https://www.warframe.com/ko/login";
@@ -48,7 +49,7 @@ export function errorMessage(code: ProfileErrorCode): string {
     case "bad-id":
       return "계정 ID는 숫자와 영문 a~f로 된 24자리예요. 빠진 글자나 공백이 없는지 확인해 주세요.";
     case "clipboard":
-      return "브라우저가 복사한 내용을 읽지 못하게 막았어요. 아래 '직접 붙여 넣기'에 붙여 넣어 주세요 (Windows: Ctrl+V, Mac: Cmd+V).";
+      return "복사한 내용을 읽지 못했어요. 아래 '직접 붙여 넣기'에 붙여 넣어 주세요 (Windows: Ctrl+V, Mac: Cmd+V).";
     case "bad-response":
       return "공개 프로필 내용이 예상과 달라서 읽지 못했어요. 공식 프로필 새 탭의 내용을 전체 복사했는지 확인해 주세요.";
     case "mismatch":
@@ -68,7 +69,7 @@ export function errorMessage(code: ProfileErrorCode): string {
     case "no-name":
       return "프로필에 닉네임이 없어서 본인 계정인지 확인할 수 없어요. 공식 프로필을 다시 열어 전체 내용을 복사해 주세요.";
     case "storage":
-      return "이 브라우저에서 저장이 막혀 있어서 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.";
+      return `${HERE}에서 저장이 막혀 있어서 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.`;
   }
 }
 

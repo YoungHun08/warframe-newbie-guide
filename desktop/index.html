@@ -11,9 +11,9 @@
     <header class="top">
       <h1>워프레임 뉴비 알리미</h1>
       <nav>
-        <button class="tab active" data-tab="status">지금 현황</button>
-        <button class="tab" data-tab="guide">길잡이</button>
-        <button class="tab" data-tab="settings">알림 설정</button>
+        <button class="tab active" data-tab="status" aria-pressed="true">지금 현황</button>
+        <button class="tab" data-tab="guide" aria-pressed="false">길잡이</button>
+        <button class="tab" data-tab="settings" aria-pressed="false">알림 설정</button>
         <button id="open-price" class="ghost">시세 검색</button>
       </nav>
     </header>
@@ -36,7 +36,7 @@
           <article class="card"><h2>오픈 월드 시간</h2><ul id="cycles"></ul></article>
           <article class="card wide"><h2>침공</h2><ul id="invasions"></ul></article>
           <article class="card"><h2>알럿</h2><ul id="alerts"></ul></article>
-          <article class="card"><h2>설정에 맞는 보이드 균열</h2><ul id="fissures"></ul></article>
+          <article class="card"><h2>설정에 맞는 보이드 균열</h2><p class="muted small">모든 균열은 길잡이 → 지금 게임에서 볼 수 있어요.</p><ul id="fissures"></ul></article>
           <article class="card wide"><h2>최근 보낸 알림</h2><ul id="log"></ul></article>
         </div>
       </section>
@@ -54,9 +54,14 @@
             <legend>보상 알림 (침공, 알럿)</legend>
             <label class="check"><input name="invasions" type="checkbox" /> 침공</label>
             <label class="check"><input name="alerts" type="checkbox" /> 알럿</label>
-            <label>찾을 보상 (영어 이름 일부, 한 줄에 하나)
-              <textarea name="watchItems" rows="7"></textarea>
-            </label>
+            <p class="muted">어떤 보상이 나오면 알려 드릴까요?</p>
+            <div id="watch-checks" class="checks" role="group" aria-label="찾을 보상"></div>
+            <details>
+              <summary>목록에 없는 보상 직접 적기</summary>
+              <label>아이템 이름의 일부를 한 줄에 하나씩 적어 주세요. 잘 안 찾아지면 영어 이름으로 적어 주세요.
+                <textarea id="watch-extra" rows="4"></textarea>
+              </label>
+            </details>
             <button type="button" id="preset" class="ghost">뉴비 추천 목록으로 되돌리기</button>
           </fieldset>
 
@@ -83,10 +88,10 @@
           <fieldset>
             <legend>보이드 균열</legend>
             <label class="check"><input name="fis-enabled" type="checkbox" /> 균열 알림 켜기</label>
-            <div id="tier-checks" class="checks"></div>
-            <label>미션 종류 (영어, 쉼표로 구분, 비우면 전부)
-              <input name="fis-missions" placeholder="Capture, Extermination" />
-            </label>
+            <p class="muted">성유물 등급 (모두 비우면 전부)</p>
+            <div id="tier-checks" class="checks" role="group" aria-label="성유물 등급"></div>
+            <p class="muted">미션 종류 (모두 비우면 전부)</p>
+            <div id="mission-checks" class="checks" role="group" aria-label="미션 종류"></div>
             <label class="check"><input name="fis-steel" type="checkbox" /> 강철의 길 균열 포함</label>
             <label class="check"><input name="fis-storms" type="checkbox" /> 보이드 폭풍(레일잭) 포함</label>
           </fieldset>
@@ -94,7 +99,7 @@
           <div class="row">
             <button type="submit">저장</button>
             <button type="button" id="test-notify" class="ghost">테스트 알림 보내기</button>
-            <span id="saved" class="muted"></span>
+            <span id="saved" class="muted" role="status"></span>
           </div>
         </form>
         <p class="muted small">

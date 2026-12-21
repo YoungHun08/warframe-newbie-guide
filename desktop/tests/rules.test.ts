@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deliverNew, evaluate, type AlertNotice } from "../src/lib/rules";
-import { DEFAULT_SETTINGS, mergeSettings } from "../src/lib/settings";
-import { itemKo } from "@web/lib/names";
+import { DEFAULT_SETTINGS, joinWatch, mergeSettings, MISSION_CHOICES, splitWatch } from "../src/lib/settings";
+import { itemKo, missionKo } from "@web/lib/names";
 import type { WorldState } from "@web/lib/worldstate";
 
 const NOW = Date.parse("2026-12-16T06:00:00Z");
@@ -117,4 +117,34 @@ it("하루가 넘게 남으면 일 단위로 보여 준다", () => {
     evaluate(ws({ alerts: [{ id: "a", expiry: iso(min), mission: { node: "N", type: "Capture", faction: "G", reward: reward("Orokin Reactor Blueprint") } }] }), DEFAULT_SETTINGS, NOW)[0].body;
   expect(at(129.5 * 60)).toContain("5일 9시간 30분 남음");
   expect(at(120)).toContain("2시간 남음");
+});
+
+it("미리 알리지 못했으면 시작된 직후에 알리고, 둘 중 하나만 간다", () => {
+  const s = mergeSettings({});
+  const before = evaluate(ws({ cetusCycle: { id: "c", state: "day", activation: iso(-98), expiry: iso(2) } }), s, NOW);
+  const night = { id: "c", state: "night", activation: iso(2), expiry: iso(52) };
+  const after = evaluate(ws({ cetusCycle: night }), s, NOW + 6 * 60_000);
+  expect(after[0].title).toContain("지금 밤");
+  expect(after[0].body).toBe("밤이 시작됐어요. 46분 남았어요.");
+  expect(after[0].id).toBe(before[0].id);
+  expect(evaluate(ws({ cetusCycle: night }), s, NOW + 20 * 60_000)).toHaveLength(0);
+});
+
+it("오래된 정보로는 침공을 알리지 않는다", () => {
+  const inv = [{ id: "a", node: "N", desc: "", completed: false, attacker: { faction: "Corpus", reward: reward("Forma") }, defender: { faction: "Grineer" } }];
+  expect(evaluate(ws({ invasions: inv }), DEFAULT_SETTINGS, NOW)).toHaveLength(1);
+  expect(evaluate(ws({ timestamp: iso(-120), invasions: inv }), DEFAULT_SETTINGS, NOW)).toHaveLength(0);
+});
+
+it("보상 단어는 한글로 적어도 찾고, 체크 목록과 직접 적은 것을 나눴다 합쳐도 같다", () => {
+  const inv = [{ id: "a", node: "N", desc: "", completed: false, attacker: { faction: "Corpus", reward: reward("Orokin Cell") }, defender: { faction: "Grineer" } }];
+  expect(evaluate(ws({ invasions: inv }), mergeSettings({ watchItems: ["오로킨 셀"] }), NOW)).toHaveLength(1);
+  const words = [...DEFAULT_SETTINGS.watchItems, "Kavat"];
+  const { picked, extra } = splitWatch(words);
+  expect(extra).toEqual(["Kavat"]);
+  expect(joinWatch(picked, extra.join("\n"))).toEqual(words);
+});
+
+it("고를 수 있는 미션은 모두 한글 이름이 있다", () => {
+  expect(MISSION_CHOICES.filter((m) => missionKo(m) === m)).toEqual([]);
 });

@@ -116,6 +116,7 @@ export function savedAccountRelation(accountId: string): "none" | "same" | "diff
  * replace면 다른 계정의 기록이 섞이지 않게 기존에 불러온 기록과 기억한 ID를 버리고 새로 쓴다 (직접 체크한 기록은 남는다).
  */
 export function saveProfile(u: ProfileUpdate, now = Date.now(), replace = false): boolean {
+  const oldId = getRememberedId();
   if (replace && !forgetId()) return false;
   const old = replace ? null : getProfile();
   const p: SavedProfile = old ? { ...old } : { v: 1, savedAt: now, quests: [] };
@@ -127,7 +128,9 @@ export function saveProfile(u: ProfileUpdate, now = Date.now(), replace = false)
   if (u.xp) p.xp = u.xp.map((x) => ({ u: x.u, xp: x.xp }));
   if (u.missions) p.missions = { ...u.missions, junctions: [...u.missions.junctions] };
   if (u.quests) p.quests = [...new Set([...p.quests, ...u.quests])];
-  return setItem(PROFILE_KEY, JSON.stringify(p));
+  if (setItem(PROFILE_KEY, JSON.stringify(p))) return true;
+  if (replace && oldId) rememberId(oldId); // 이전 기록이 그대로 남았으니 그 계정 ID도 되돌린다
+  return false;
 }
 
 /** 불러온 기록과 여기서 확인한 퀘스트, 기억해 둔 계정 ID를 지운다. 직접 체크한 기록과 직접 고른 랭크는 남는다. */
@@ -219,4 +222,68 @@ export function setMr(mr: number): boolean {
     }
   }
   return true;
+}
+
+// ---- 기록 옮기기 (내보내기·가져오기) ----
+
+const BACKUP_KIND = "wfng-backup";
+/** 이보다 큰 글은 기록이 아니다. */
+const MAX_BACKUP = 2_000_000;
+
+export interface Backup {
+  kind: typeof BACKUP_KIND;
+  v: 1;
+  /** 내보낸 시각 (ms) */
+  at: number;
+  progress: Record<string, true>;
+  mr: number;
+  profile: SavedProfile | null;
+}
+
+/** 체크, 랭크, 불러온 진행도를 글자로 만든다. 계정 ID는 넣지 않는다. */
+export function exportBackup(now = Date.now()): string {
+  const progress = Object.fromEntries(Object.entries(read()).filter(([, v]) => v).map(([k]) => [k, true as const]));
+  return JSON.stringify({ kind: BACKUP_KIND, v: 1, at: now, progress, mr: getManualMr(), profile: getProfile() } satisfies Backup);
+}
+
+/** 내보낸 글을 검사해서 읽는다. 길잡이 기록이 아니거나 일부만 복사됐으면 null. */
+export function parseBackup(text: string): Backup | null {
+  if (text.length > MAX_BACKUP) return null;
+  let o: Record<string, unknown>;
+  try {
+    o = JSON.parse(text.replace(/^\uFEFF/, "").trim());
+  } catch {
+    return null;
+  }
+  if (!o || typeof o !== "object" || o.kind !== BACKUP_KIND || o.v !== 1 || !isNum(o.at)) return null;
+  if (!o.progress || typeof o.progress !== "object" || Array.isArray(o.progress)) return null;
+  const profile = o.profile === null ? null : cleanProfile(o.profile);
+  if (o.profile !== null && !profile) return null;
+  const mr = isNum(o.mr) && Number.isInteger(o.mr) && (o.mr as number) <= 30 ? (o.mr as number) : 0;
+  const progress = Object.fromEntries(Object.entries(o.progress).filter(([, v]) => v === true).map(([k]) => [k, true as const]));
+  return { kind: BACKUP_KIND, v: 1, at: o.at as number, progress, mr, profile };
+}
+
+/** 지금 저장된 기록이 있는지 (가져오면 사라질 것이 있는지) */
+export const hasRecords = () => Object.values(read()).some(Boolean) || getManualMr() > 0 || !!getProfile();
+
+/**
+ * 지금 기록을 가져온 기록으로 바꾼다. 하나라도 저장에 실패하면 모두 원래대로 돌리고 false.
+ * 가져온 기록이 어느 계정 것인지 알 수 없어서, 기억해 둔 계정 ID는 지운다.
+ */
+export function restoreBackup(b: Backup): boolean {
+  const keys = [KEY, MR_KEY, PROFILE_KEY, ID_KEY];
+  const before = keys.map((k) => [k, getItem(k)] as const);
+  const put = (k: string, v: string | null) => (v === null ? removeItem(k) : setItem(k, v));
+  const ok =
+    // 저장 공간이 모자라지 않게 먼저 비운다.
+    keys.every(removeItem) &&
+    put(KEY, JSON.stringify(b.progress)) &&
+    put(MR_KEY, String(b.mr)) &&
+    put(PROFILE_KEY, b.profile && JSON.stringify(b.profile));
+  if (!ok) {
+    keys.forEach(removeItem);
+    before.forEach(([k, v]) => put(k, v));
+  }
+  return ok;
 }

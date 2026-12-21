@@ -1,6 +1,7 @@
 // "길잡이" 탭: 웹사이트를 같은 출처의 iframe으로 보여 준다.
 // 앱 창 안에서는 새 창이 열리지 않으므로, 바깥 링크는 기본 브라우저로 넘긴다.
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { APP_QUERY } from "@web/lib/in-app";
 
 /** 바깥 웹 주소인지. 윈도우에서는 앱 자신의 주소도 http://라서 출처를 함께 본다. */
 const isWeb = (url: string) => /^https?:\/\//.test(url) && new URL(url).origin !== location.origin;
@@ -31,5 +32,5 @@ function connect(frame: HTMLIFrameElement) {
 export function showGuide(frame: HTMLIFrameElement) {
   if (frame.src) return;
   frame.addEventListener("load", () => connect(frame));
-  frame.src = "/guide/index.html";
+  frame.src = `/guide/index.html?${APP_QUERY}`;
 }

@@ -1,3 +1,5 @@
+import { HERE } from "../../lib/in-app";
+import { transferHtml } from "./transfer";
 import { OFFICIAL_LOGIN } from "../../lib/profile";
 import { icon } from "../../icons";
 import { esc } from "../../ui";
@@ -43,7 +45,7 @@ function infoCard(): string {
 export function formHtml(hasSaved: boolean, savedId: string): string {
   return `
     <h1 class="pf-title">${icon("user")} 내 진행도 불러오기</h1>
-    <p class="muted">공식 프로필을 복사해 오면 원하는 기록만 골라 이 브라우저에 저장할 수 있어요.</p>
+    <p class="muted">공식 프로필을 복사해 오면 원하는 기록만 골라 ${HERE}에 저장할 수 있어요.</p>
     ${hasSaved ? `<p class="note warn">${icon("warn")}<span>이미 불러온 기록이 있어요. 같은 계정이면 원하는 항목만 바꿀 수 있고, <b>다른 계정</b>이면 저장하기 전에 이전 기록을 바꿀지 확인해요. <a href="#profile" data-act="show-saved">저장된 진행도 보기</a></span></p>` : ""}
     <div class="pf-grid">
       <section class="card pf-form">
@@ -89,7 +91,7 @@ export function formHtml(hasSaved: boolean, savedId: string): string {
         <section class="pf-step">
           <h2><span>3</span>여기로 돌아와서 불러오기</h2>
           <button type="button" class="btn pf-open" id="pf-clip">${icon("check")} 복사한 내용 불러오기</button>
-          <p class="muted small">브라우저가 붙여 넣기를 허용할지 물으면 허용해 주세요. 버튼을 눌렀을 때만 읽어요.</p>
+          <p class="muted small">붙여 넣기를 허용할지 묻거나 작은 '붙여넣기' 메뉴가 뜨면 눌러 주세요. 버튼을 눌렀을 때만 읽어요.</p>
           <p class="pf-msg" id="pf-json-msg" role="status" aria-live="polite" hidden></p>
           <details class="pf-json" id="pf-json">
             <summary>버튼이 안 되면 직접 붙여 넣기</summary>
@@ -99,12 +101,13 @@ export function formHtml(hasSaved: boolean, savedId: string): string {
         </section>
         <div class="pf-actions"><button type="button" class="btn ghost" id="pf-example">예시 보기</button></div>
         <div class="pf-privacy">
-          <p><b>${icon("shield")} 길잡이는 닉네임과 원본 내용을 저장하지 않아요. 계정 ID는 '이 기기에서 계정 ID 기억하기'를 켰을 때만 이 브라우저에 저장해요.</b></p>
-          <p class="muted small">복사한 내용은 이 브라우저 안에서만 읽고 다른 곳으로 보내지 않아요. 저장 버튼을 눌렀을 때 고른 기록(랭크, 장비 경험치, 미션 수와 깬 노드, 확인한 퀘스트)만 이 브라우저에 남아요.
+          <p><b>${icon("shield")} 길잡이는 닉네임과 원본 내용을 저장하지 않아요. 계정 ID는 '이 기기에서 계정 ID 기억하기'를 켰을 때만 ${HERE}에 저장해요.</b></p>
+          <p class="muted small">복사한 내용은 ${HERE} 안에서만 읽고 다른 곳으로 보내지 않아요. 저장 버튼을 눌렀을 때 고른 기록(랭크, 장비 경험치, 미션 수와 깬 노드, 확인한 퀘스트)만 ${HERE}에 남아요.
           공식 프로필을 열면 계정 ID가 워프레임 공식 서버로 전송되고, 새 탭의 방문 기록에 ID가 남을 수 있어요.
           비밀번호나 로그인 정보는 절대 묻지 않아요.</p>
         </div>
       </section>
       ${infoCard()}
-    </div>`;
+    </div>
+    ${transferHtml()}`;
 }

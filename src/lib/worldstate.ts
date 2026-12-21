@@ -73,12 +73,11 @@ export interface WorldState {
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** 오류 응답이나 모양이 다른 응답을 '진행 중인 것이 없다'로 보여 주지 않게 거른다. */
+/** 오류 응답이나 목록이 빠진 응답을 '진행 중인 것이 없다'로 보여 주지 않게 거른다. */
 export function checkWorldState(v: unknown): WorldState {
   const data = v as WorldState;
   if (!data || typeof data !== "object" || !Number.isFinite(Date.parse(data.timestamp))) throw new Error("월드 상태 응답이 예상과 달라요");
   for (const key of ["alerts", "invasions", "fissures"] as const) {
-    data[key] ??= [];
     if (!Array.isArray(data[key])) throw new Error(`월드 상태의 ${key} 항목이 예상과 달라요`);
   }
   return data;

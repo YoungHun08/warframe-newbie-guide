@@ -49,7 +49,10 @@ fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 12px;
 legend { color: var(--accent); padding: 0 6px; }
 fieldset label { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
 fieldset label.check { flex-direction: row; align-items: center; gap: 8px; }
-.checks { display: flex; gap: 14px; flex-wrap: wrap; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 14px; }
+fieldset p { margin: 10px 0 0; }
+fieldset details { margin: 8px 0 12px; }
+fieldset summary { cursor: pointer; }
 textarea { resize: vertical; }
 
 body.price { padding: 12px; display: flex; flex-direction: column; gap: 8px; height: 100vh; }
