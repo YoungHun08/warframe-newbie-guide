@@ -635,3 +635,6 @@ details.arc { margin: 10px 0; }
 .node.done label { background: #12161e; border-color: var(--hit); }
 /* 긴 화면 아래쪽에서 체크해도 저장 실패 안내가 보이게 */
 .pf-msg.save-failed { position: sticky; top: 72px; z-index: 5; background: #3a2226; }
+.node-sync ol { margin: 10px 0; padding-left: 22px; }
+.node-sync li { margin: 10px 0; }
+.node-key { display: inline-block; margin-right: 10px; white-space: nowrap; }

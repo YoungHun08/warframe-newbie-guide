@@ -1,8 +1,10 @@
 // 강철의 길 준비: 해금 조건과 깨야 하는 노드를 행성별로 체크한다.
 import { NODE_NEEDS, PLANET_NEEDS, UNLOCK_NEEDS } from "../content/steel-path";
 import { findGuide } from "../lib/guides";
+import { canSync, syncNodes, type SyncResult } from "../lib/node-sync";
 import { ALL_NODES, NODES_CHECKED, PLANETS, type StarNode } from "../lib/nodes";
-import { doneNodes, getProfile, setNodesDone } from "../lib/progress";
+import { errorMessage, officialProfileUrl, ProfileError, readClipboard } from "../lib/profile";
+import { doneNodes, getProfile, getRememberedId, setNodesDone } from "../lib/progress";
 import { icon } from "../icons";
 import { esc, guideLi, showSaveFailed } from "../ui";
 
@@ -15,11 +17,36 @@ function nodeHtml(n: StarNode, done: boolean): string {
   </label></li>`;
 }
 
+const SYNC_FAIL: Record<Extract<SyncResult, { ok: false }>["reason"], string> = {
+  setup: "기억해 둔 계정이나 저장된 기록이 없어요. 내 진행도에서 한 번 불러와 저장해 주세요.",
+  "no-missions": "복사한 내용에 깬 미션 기록이 없어서 아무것도 바꾸지 않았어요. 공식 프로필을 다시 열어 전체를 복사해 주세요.",
+  older: "저장된 기록보다 깬 노드가 적어서 아무것도 바꾸지 않았어요. 예전에 복사한 내용일 수 있으니 공식 프로필을 다시 열어 복사해 주세요. 그래도 같으면 내 진행도에서 확인하고 저장해 주세요.",
+  storage: errorMessage("storage"),
+};
+
+/** 깬 노드 자동 체크. 계정을 기억하고 있으면 바로 쓰고, 아니면 처음 한 번 할 일을 알려 준다. */
+function syncHtml(): string {
+  if (!canSync())
+    return `<section class="card node-sync"><h2>${icon("user")} 깬 노드 한꺼번에 체크하기</h2>
+      <p>하나씩 체크하지 않아도 돼요. 처음 한 번만 <a href="#profile">내 진행도</a>에서 기록을 불러와 저장하면서 <b>이 기기에서 계정 ID 기억하기</b>를 켜 주세요. ${
+        getProfile()?.missions?.nodes ? "지금은 전에 불러온 기록이 체크돼 있어요. ID를 기억해 두면" : "깬 노드가 자동으로 체크되고,"
+      } 다음부터는 여기서 바로 할 수 있어요. (PC 계정)</p>
+      <a class="btn" href="#profile">내 진행도 불러오기 →</a></section>`;
+  return `<section class="card node-sync"><h2>${icon("user")} 깬 노드 한꺼번에 체크하기</h2>
+    <ol>
+      <li><button type="button" class="btn ghost" id="n-open">공식 프로필 열기 ↗</button></li>
+      <li>새 탭에서 전체 선택하고 복사 <span class="muted"><span class="node-key">Windows <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>C</kbd></span> <span class="node-key">Mac <kbd>Cmd</kbd>+<kbd>A</kbd> → <kbd>Cmd</kbd>+<kbd>C</kbd></span></span></li>
+      <li><button type="button" class="btn" id="n-sync">복사한 기록으로 체크</button></li>
+    </ol>
+    <p class="pf-msg" id="n-sync-msg" role="status" aria-live="polite" hidden></p>
+    <p class="muted small">직접 체크한 노드는 지워지지 않아요. 방금 깬 노드는 공식 프로필에 늦게 나올 수 있어요. 체크를 해제한 노드도 기록에 있으면 다시 체크돼요. 잘 안 되면 <a href="#profile">내 진행도</a>에서 직접 붙여 넣을 수 있어요.</p>
+  </section>`;
+}
+
 export function renderNodes(root: HTMLElement) {
   let done = doneNodes();
   const left = (nodes: StarNode[]) => nodes.filter((n) => !done.has(n.id)).length;
   const first = PLANETS.find((p) => left(p.nodes));
-  const m = getProfile()?.missions;
   const guide = findGuide("강철의 길, 중재 해금");
 
   root.innerHTML = `
@@ -28,14 +55,8 @@ export function renderNodes(root: HTMLElement) {
     <section class="card node-sum">
       <div class="row between"><b id="n-total"></b><span class="muted" id="n-left" aria-live="polite"></span></div>
       <div class="bar"><i id="n-bar"></i></div>
-      <p class="small muted">${
-        m?.nodes
-          ? "내 진행도에서 불러온 미션 기록이 체크돼 있어요. 그 뒤에 깬 노드는 직접 체크하거나 다시 불러오세요. 체크를 해제해도 다시 불러오면 깬 노드는 또 체크돼요."
-          : m
-            ? "예전에 불러온 기록에는 노드 이름이 없어요. <a href=\"#profile\">내 진행도</a>에서 다시 불러와 저장하면 깬 노드가 자동으로 체크돼요."
-            : "<a href=\"#profile\">내 진행도</a>에서 미션 기록을 불러와 저장하면 깬 노드가 자동으로 체크돼요. (PC 계정)"
-      }</p>
     </section>
+    ${syncHtml()}
     <section class="card"><h2>${icon("check")} 여는 조건</h2>
       <ol class="node-needs">${UNLOCK_NEEDS.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
       <p class="note tip">${icon("bulb")}<span>가장 정확한 건 게임 안이에요. 릴레이의 테신에게 "강철의 길"을 물어보면 아직 못 깬 노드가 있는 행성과 필요한 퀘스트를 알려 줘요. 행성은 한 번에 3곳까지만 나오니, 다 깨고 다시 물어보세요.</span></p>
@@ -115,4 +136,43 @@ export function renderNodes(root: HTMLElement) {
     label();
   });
   refresh();
+
+  const say = (text: string, kind: "error" | "ok") => {
+    const el = root.querySelector<HTMLElement>("#n-sync-msg")!;
+    el.textContent = text;
+    el.className = `pf-msg ${kind}`;
+    el.hidden = !text;
+  };
+  root.querySelector("#n-open")?.addEventListener("click", () => {
+    const id = getRememberedId();
+    if (!id) return say(SYNC_FAIL.setup, "error");
+    say("", "ok");
+    window.open(officialProfileUrl(id), "_blank", "noopener,noreferrer");
+  });
+  const sync = root.querySelector<HTMLButtonElement>("#n-sync");
+  sync?.addEventListener("click", async () => {
+    sync.disabled = true; // 붙여 넣기 허용을 묻는 동안 두 번 누르지 않게
+    say("", "ok");
+    try {
+      const text = await readClipboard();
+      if (!root.isConnected) return; // 그사이 다른 화면으로 갔으면 저장하지 않는다
+      const r = syncNodes(text);
+      if (!r.ok) return say(SYNC_FAIL[r.reason], "error");
+      refresh();
+      filter();
+      say(`${r.added ? `새로 체크된 노드 ${r.added}곳` : "새로 체크할 노드가 없어요"} · ${r.left ? `남은 노드 ${r.left}곳` : "모두 완료!"}`, "ok");
+    } catch (e) {
+      const code = e instanceof ProfileError ? e.code : "bad-response";
+      say(
+        code === "clipboard"
+          ? "브라우저가 복사한 내용을 읽지 못하게 막았어요. 아래 '내 진행도'에서 직접 붙여 넣어 주세요."
+          : code === "mismatch"
+            ? "기억해 둔 계정과 다른 계정의 기록이라 아무것도 바꾸지 않았어요. 계정을 바꾸려면 내 진행도에서 불러와 주세요."
+            : errorMessage(code),
+        "error",
+      );
+    } finally {
+      sync.disabled = false;
+    }
+  });
 }
