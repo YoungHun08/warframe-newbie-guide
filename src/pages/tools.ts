@@ -11,18 +11,22 @@ interface PrimeGroup {
   category: string;
   items: string[];
 }
-const PRIMES = tables.primes as { nextResurgence: string | null; groups: PrimeGroup[] };
+const PRIMES = tables.primes as { checked: string; nextResurgence: string | null; groups: PrimeGroup[] };
 
 const primeStyle: Record<string, string> = {
-  "영구 미단종": "sell", "단종 예정순": "check", "리서전스 (복각)": "returning",
+  "영구 미단종": "sell", "단종 예정순": "check", "프라임 레전드 (상시)": "sell", "리서전스 (복각)": "returning",
   "바로 키티어 전용 성유물": "trader", "바로 키티어가 완제품 판매 (성유물 X)": "trader",
+  "성유물 없이 얻는 프라임": "check",
 };
 
 const STATUS_HELP: Record<string, string> = {
-  "영구 미단종": "언제든 성유물로 파밍할 수 있어요.",
-  "단종 예정순": "곧 성유물 드랍이 끝나요. 앞에 있을수록 먼저 단종돼요. 필요하면 서두르세요.",
+  "영구 미단종": "언제든 성유물로 파밍할 수 있어요. 닉스·발키르·세르노스·히코우·벤카·신도는 레일잭 미션의 보관함에서 나오는 성유물이 필요해요.",
+  "단종 예정순": "지금은 성유물로 얻을 수 있어요. 새 프라임이 나올 때마다 앞에 있는 것부터 단종되니, 앞쪽 것이 필요하면 서두르세요.",
+  "프라임 레전드 (상시)": "단종되지 않게 새로 풀린 예전 프라임이에요. 성유물은 '타우' 퀘스트까지 끝내야 갈 수 있는 페리타에서 나와서, 뉴비는 플레이어와 거래하는 편이 빨라요.",
   "리서전스 (복각)": "프라임 리서전스(복각)로 잠깐 다시 얻을 수 있어요.",
-  "바로 키티어 전용 성유물": "바로 키티어(2주마다 오는 상인)에게서만 구할 수 있어요.",
+  "바로 키티어 전용 성유물": "새 성유물은 바로 키티어(2주마다 오는 상인)가 가져올 때만 살 수 있어요.",
+  "바로 키티어가 완제품 판매 (성유물 X)": "바로 키티어가 가끔 완제품으로 팔아요. 올 때마다 파는 물건이 달라요.",
+  "성유물 없이 얻는 프라임": "성유물이 아니라 후반 콘텐츠에서 얻어요. 워 프라임은 '옥빛의 그림자: 성좌들', 나머지는 '옛 평화' 퀘스트를 끝낸 뒤에 도전할 수 있어요.",
 };
 
 const RESURGENCE = "리서전스 (복각)";
@@ -52,13 +56,13 @@ export function renderTools(root: HTMLElement) {
       <h2>프라임 획득 현황${outdated ? " (갱신 필요)" : ""}</h2>
       ${
         outdated
-          ? `<p class="note warn">${icon("warn")}<span>이 표는 <b>${esc(PRIMES.nextResurgence!)}</b> 전에 만든 거예요. 그 뒤로 프라임 리서전스(복각)와 단종 목록이 바뀌었을 수 있으니 게임에서 꼭 확인해 주세요.</span></p>`
+          ? `<p class="note warn">${icon("warn")}<span>이 표는 <b>${esc(PRIMES.checked)}</b>에 확인한 거예요. 그 뒤로 프라임 리서전스(복각)와 단종 목록이 바뀌었을 수 있으니 게임에서 꼭 확인해 주세요.</span></p>`
           : PRIMES.nextResurgence
-            ? `<p>다음 프라임 리서전스(복각) 교체일 · <b>${esc(PRIMES.nextResurgence)}</b></p>`
+            ? `<p>다음 프라임 리서전스(복각) 교체일 · <b>${esc(PRIMES.nextResurgence)}</b> <span class="muted small">(${esc(PRIMES.checked)} 확인)</span></p>`
             : ""
       }
       <div id="primes"></div>
-      <p class="muted small">"파밍 가능"은 표를 만든 때에 해당 프라임이 나오는 성유물을 얻을 수 있었다는 뜻이에요. 단종된 성유물도 이미 갖고 있거나 거래로 사서 열면 얻을 수 있어요.</p>
+      <p class="muted small">여기에 없는 프라임은 지금 단종된 거예요. 단종된 성유물도 이미 갖고 있거나 거래로 사서 열면 얻을 수 있어요. 출처: 공식 드랍 테이블(warframestat.us)과 공식 위키</p>
     </section>
 
     <section class="card">

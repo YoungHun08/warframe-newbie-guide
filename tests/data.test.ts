@@ -38,6 +38,9 @@ describe("tables", () => {
     expect(tables.materials.length).toBeGreaterThan(20);
     expect(tables.frames.find((f) => f.name === "가라")?.blueprint).toBe("사야의 기도");
     expect(tables.primes.groups.some((g) => g.status === "영구 미단종" && g.items.length)).toBe(true);
+    const all = tables.primes.groups.flatMap((g) => g.items);
+    expect(new Set(all).size).toBe(all.length); // 한 프라임은 한 분류에만
+    expect(Date.parse(tables.primes.checked)).toBeLessThan(Date.parse(tables.primes.nextResurgence));
   });
 });
 

@@ -33,6 +33,8 @@ for r in range(9,max(x['r'] for x in g)+1):
     frames.append({'name':clean(n['t']),'blueprint':parts[0],'neuroptics':parts[1],'chassis':parts[2],'systems':parts[3]})
 
 # 2) prime status
+# 참고: src/data/tables.json 의 primes 는 2026-12-21에 공식 드랍 테이블(drops.warframestat.us)과 공식 위키로 직접 고쳤다.
+# 이 결과로 덮어쓰면 '프라임 레전드' 분류와 checked 날짜가 사라진다.
 g,at=load('1086698078')
 CATS=[(1,8,'워프레임'),(9,16,'주무기'),(17,23,'보조 무기'),(24,29,'근접 무기'),(30,31,'아크건/아크윙'),(32,40,'센티넬/기타')]
 labels=sorted({x['r'] for x in g if x['c']==1 and x['t'] in ('영구 미단종','단종 예정순','리서전스 (복각)','바로 키티어 전용 성유물')})
