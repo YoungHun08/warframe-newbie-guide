@@ -8,6 +8,7 @@ import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
 import { enable as enableAutostart, disable as disableAutostart, isEnabled as autostartEnabled } from "@tauri-apps/plugin-autostart";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
+import { singleFlight } from "./lib/single-flight";
 import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
 import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "../../src/lib/worldstate";
@@ -51,13 +52,18 @@ async function notify(n: Pick<AlertNotice, "title" | "body">, allowed?: boolean)
   sendNotification({ title: n.title, body: n.body });
   log.unshift({ at: Date.now(), title: n.title, body: n.body });
   log = log.slice(0, 30);
-  await store.set("log", log);
+  try {
+    await store.set("log", log);
+  } catch (e) {
+    // 알림은 이미 보냈다. 기록 저장 실패 때문에 같은 알림을 다시 보내지 않게 한다.
+    console.warn("log", e);
+  }
   return true;
 }
 
 // ---------- 조회 ----------
 
-async function poll() {
+const poll = singleFlight(async () => {
   const err = $("#error");
   try {
     const ws = await fetchWorldState(fetch);
@@ -78,7 +84,7 @@ async function poll() {
     err.textContent = `조회에 실패했어요. 인터넷 연결을 확인해 주세요. (${e instanceof Error ? e.message : e})`;
     err.hidden = false;
   }
-}
+});
 
 function schedule() {
   if (timer) clearInterval(timer);

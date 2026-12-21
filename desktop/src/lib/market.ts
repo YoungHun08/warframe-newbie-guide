@@ -67,7 +67,8 @@ export function searchItems(items: MarketItem[], query: string, limit = 12): Mar
 
 export function summarize(sell: Order[]): Omit<PriceSummary, "median48h" | "volume48h"> {
   const active = sell
-    .filter((o) => o.user.status === "ingame" || o.user.status === "online")
+    // 외부 응답이라 가격이 정말 숫자인지 확인한다
+    .filter((o) => Number.isFinite(o.platinum) && (o.user.status === "ingame" || o.user.status === "online"))
     .sort((a, b) => a.platinum - b.platinum);
   const ingame = active.filter((o) => o.user.status === "ingame");
   const top5 = active.slice(0, 5);

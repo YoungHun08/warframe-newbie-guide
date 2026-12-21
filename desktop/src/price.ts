@@ -4,10 +4,13 @@ import { fetch } from "@tauri-apps/plugin-http";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { getPrice, loadItems, marketUrl, searchItems, type MarketItem } from "./lib/market";
+import { latestOnly } from "../../src/lib/latest";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 let items: MarketItem[] = [];
 let current: MarketItem | undefined;
+// 아이템을 빠르게 바꾸면 이전 아이템의 결과나 오류가 늦게 올 수 있다. 마지막 것만 보여 준다.
+const requests = latestOnly();
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plat = (n?: number) => (n === undefined ? "-" : `${n} 플래티넘`);
@@ -25,6 +28,7 @@ function showResults() {
 
 async function pick(it: MarketItem) {
   current = it;
+  const req = requests.start();
   $("#results").innerHTML = "";
   $("#detail").hidden = false;
   $("#d-name").textContent = it.ko;
@@ -33,15 +37,16 @@ async function pick(it: MarketItem) {
   $("#d-volume").textContent = "";
   try {
     const p = await getPrice(it.slug, fetch);
-    if (current !== it) return; // 그 사이 다른 아이템을 골랐다
+    if (!req.isCurrent()) return;
     $("#d-low").textContent = plat(p.lowestIngame);
     $("#d-avg").textContent = plat(p.avgTop5);
     $("#d-median").textContent = plat(p.median48h);
     $("#d-volume").textContent = p.volume48h !== undefined ? `최근 48시간 거래 ${p.volume48h}건` : "최근 거래 통계 없음";
     $("#d-sellers").innerHTML =
-      p.sellers.map((s) => `<li><b>${s.platinum}p</b> ${esc(s.name)} <span class="muted small">${STATUS_KO[s.status] ?? s.status}</span></li>`).join("") ||
+      p.sellers.map((s) => `<li><b>${esc(String(s.platinum))}p</b> ${esc(String(s.name))} <span class="muted small">${esc(STATUS_KO[s.status] ?? String(s.status))}</span></li>`).join("") ||
       `<li class="muted">지금 접속 중인 판매자가 없어요.</li>`;
   } catch (e) {
+    if (!req.isCurrent()) return;
     $("#d-volume").textContent = `시세를 불러오지 못했어요. (${e instanceof Error ? e.message : e})`;
   }
 }

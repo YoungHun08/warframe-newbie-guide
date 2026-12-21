@@ -24,4 +24,8 @@ describe("summarize", () => {
     expect(s.avgTop5).toBe(44);
     expect(s.sellers.map((x) => x.platinum)).toEqual([40, 42, 50]);
   });
+  it("가격이 숫자가 아닌 주문은 버린다", () => {
+    const bad = { ...o(1, "ingame"), platinum: "<img src=x>" as unknown as number };
+    expect(summarize([bad, o(9, "ingame")]).sellers.map((x) => x.platinum)).toEqual([9]);
+  });
 });
