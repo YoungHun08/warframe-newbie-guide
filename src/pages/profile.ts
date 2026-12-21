@@ -170,7 +170,7 @@ function formHtml(hasSaved: boolean, savedId: string): string {
       <section class="card pf-form">
         <div class="pf-pc">${icon("warn")}<span><b>PC 전용</b> · PC 계정만 불러올 수 있어요 (콘솔·모바일 계정은 안 돼요)</span></div>
         <section class="pf-step">
-          <h4><span>1</span>공식 프로필 열기</h4>
+          <h2><span>1</span>공식 프로필 열기</h2>
           <label class="pf-label" for="pf-id">워프레임 계정 ID</label>
           <input id="pf-id" class="pf-id" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="숫자와 영문 a~f로 된 24자리" aria-describedby="pf-id-hint" value="${esc(savedId)}"/>
           <p class="muted small" id="pf-id-hint">숫자와 영문 a~f로 된 24자리 · 닉네임으로는 찾을 수 없어요</p>
@@ -200,7 +200,7 @@ function formHtml(hasSaved: boolean, savedId: string): string {
           </ul>
         </section>
         <section class="pf-step">
-          <h4><span>2</span>새 탭에서 전체 복사하기</h4>
+          <h2><span>2</span>새 탭에서 전체 복사하기</h2>
           <div class="pf-keys">
             <span class="pf-os">Windows</span><span><kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Ctrl</kbd>+<kbd>C</kbd></span>
             <span class="pf-os">Mac</span><span><kbd>Cmd</kbd>+<kbd>A</kbd> → <kbd>Cmd</kbd>+<kbd>C</kbd></span>
@@ -208,7 +208,7 @@ function formHtml(hasSaved: boolean, savedId: string): string {
           <p class="muted small">Firefox에 탭이 보이면 원본 데이터(Raw Data) → 복사(Copy)를 이용하세요.</p>
         </section>
         <section class="pf-step">
-          <h4><span>3</span>여기로 돌아와서 불러오기</h4>
+          <h2><span>3</span>여기로 돌아와서 불러오기</h2>
           <button type="button" class="btn pf-open" id="pf-clip">${icon("check")} 복사한 내용 불러오기</button>
           <p class="muted small">브라우저가 붙여 넣기를 허용할지 물으면 허용해 주세요. 버튼을 눌렀을 때만 읽어요.</p>
           <p class="pf-msg" id="pf-json-msg" role="status" aria-live="polite" hidden></p>
@@ -386,7 +386,7 @@ function savedHtml(): string {
     <div class="pf-savebar">
       <a class="btn" href="#quests">${icon("scroll")} 퀘스트 순서 보기</a>
       <a class="btn" href="#weapons">${icon("swords")} 추천 무기 보기</a>
-      <button type="button" class="btn ghost" id="pf-again">${savedId ? "진행도 새로고침" : "다시 불러오기"}</button>
+      <button type="button" class="btn ghost" id="pf-again">다시 불러오기</button>
       ${savedId ? `<button type="button" class="btn ghost" id="pf-forget">ID 기억 해제</button>` : ""}
       <button type="button" class="btn ghost danger" id="pf-clear">불러온 기록 삭제</button>
     </div>
@@ -398,7 +398,7 @@ function savedHtml(): string {
     </div>
     <p class="muted small">${
       savedId
-        ? "진행도 새로고침을 누르면 기억해 둔 ID로 공식 프로필을 바로 열 수 있어요."
+        ? "진행도는 자동으로 바뀌지 않아요. '다시 불러오기'를 누르면 기억해 둔 ID가 미리 채워져 있어서 바로 공식 프로필을 열 수 있어요."
         : "계정 ID를 기억하지 않아서 다시 불러올 때 ID를 입력해야 해요. 불러올 때 '이 기기에서 계정 ID 기억하기'를 켜면 다음부터 입력하지 않아도 돼요."
     }</p>`;
 }
@@ -423,6 +423,12 @@ export function renderProfile(root: HTMLElement): () => void {
     mode = next;
     draw();
     window.scrollTo(0, 0);
+    // 화면이 통째로 바뀌므로 키보드·화면 낭독기 사용자를 새 제목으로 데려간다.
+    const h1 = root.querySelector<HTMLElement>("h1");
+    if (h1) {
+      h1.tabIndex = -1;
+      h1.focus({ preventScroll: true });
+    }
   };
 
   const startReview = (p: ParsedProfile, example: boolean, idMatched: boolean) => {

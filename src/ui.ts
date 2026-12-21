@@ -15,8 +15,22 @@ export function showSaveFailed(root: HTMLElement) {
   p.className = "pf-msg error save-failed";
   p.setAttribute("role", "alert");
   p.textContent =
-    "이 브라우저에서 저장이 막혀 있어서 방금 체크한 내용을 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.";
+    "이 브라우저에서 저장이 막혀 있어서 방금 바꾼 내용을 기록하지 못했어요. 시크릿 모드이거나 사이트 데이터 저장이 꺼져 있는지 확인해 주세요.";
   root.prepend(p);
+}
+
+/**
+ * 체크박스를 누른 뒤 화면을 다시 그릴 때, 보던 자리를 지킨다:
+ * 스크롤 위치, 펼쳐 둔 <details>, 누르던 체크박스의 키보드 포커스.
+ */
+export function redrawInPlace(root: HTMLElement, draw: () => void) {
+  const y = window.scrollY;
+  const focused = (document.activeElement as HTMLElement | null)?.dataset?.id;
+  const open = [...root.querySelectorAll("details")].map((d) => d.open);
+  draw();
+  root.querySelectorAll("details").forEach((d, i) => (d.open = open[i] ?? false));
+  if (focused) [...root.querySelectorAll<HTMLElement>("[data-id]")].find((e) => e.dataset.id === focused)?.focus({ preventScroll: true });
+  window.scrollTo(0, y);
 }
 
 /** 공략 링크 한 줄 */

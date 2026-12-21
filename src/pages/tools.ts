@@ -50,7 +50,7 @@ export function renderTools(root: HTMLElement) {
     <section class="card">
       <h2>이 무기, 팔아도 될까?</h2>
       <p class="muted">다른 무기를 만들 때 재료로 들어가는 무기들이에요. 팔거나 녹이면 다시 구해야 하니, 결과 무기를 만들 때까지 보관하세요.</p>
-      <input id="mq" type="search" placeholder="무기 이름 검색 (예: 라토, 바이퍼)" />
+      <input id="mq" type="search" aria-label="재료 무기 이름 검색" placeholder="무기 이름 검색 (예: 라토, 바이퍼)" />
       <table class="mat"><thead><tr><th>재료 무기 (팔지 말기)</th><th>이걸로 만드는 것</th></tr></thead><tbody id="mats"></tbody></table>
     </section>
 
@@ -70,7 +70,7 @@ export function renderTools(root: HTMLElement) {
     <section class="card">
       <h2>시세 검색</h2>
       <p class="muted">아이템을 고르면 warframe.market의 시세 페이지가 새 창으로 열려요.</p>
-      <input id="pq" type="search" placeholder="아이템 이름 (한글 또는 영어), 예: 애쉬 프라임 세트" />
+      <input id="pq" type="search" aria-label="시세를 볼 아이템 이름 검색" placeholder="아이템 이름 (한글 또는 영어), 예: 애쉬 프라임 세트" />
       <ul id="pres" class="plain"></ul>
     </section>`;
 
@@ -98,6 +98,6 @@ export function renderTools(root: HTMLElement) {
     const found = n ? ITEMS.filter((i) => norm(i.k).includes(n) || norm(i.e).includes(n)).slice(0, 12) : [];
     $("#pres", root).innerHTML = found
       .map((i) => `<li><a href="${marketUrl(i.s)}" target="_blank" rel="noreferrer">${esc(i.k)}</a> <span class="muted small">${esc(i.e)}</span></li>`)
-      .join("");
+      .join("") || (n ? '<li class="muted">찾는 아이템이 없어요. 이름을 다시 확인해 주세요.</li>' : "");
   });
 }

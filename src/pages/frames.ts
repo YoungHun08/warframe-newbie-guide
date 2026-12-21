@@ -110,7 +110,7 @@ function renderList(root: HTMLElement) {
     <h1>워프레임</h1>
     <p class="muted">워프레임을 누르면 어빌리티, 능력치, 부품 얻는 곳, 커뮤니티 모딩글을 한 화면에서 볼 수 있어요.</p>
     <div class="row">
-      <input id="ff" type="search" placeholder="워프레임 이름 검색" />
+      <input id="ff" type="search" placeholder="워프레임 이름 검색" aria-label="워프레임 이름 검색" />
       <label class="inline"><input type="checkbox" id="primes" ${showPrimes ? "checked" : ""}/> 프라임도 보기</label>
     </div>
     <div class="frame-grid" id="grid"></div>`;
@@ -120,7 +120,7 @@ function renderList(root: HTMLElement) {
     $("#grid", root).innerHTML = FRAMES.map((n, i) => [n, i] as const)
       .filter(([n]) => (showPrimes || !n.endsWith(" 프라임")) && norm(n).includes(f))
       .map(([n, i]) => `<a class="frame" href="#frame-${i}">${pic(n, offByName.get(n)?.img)}<span>${esc(n)}</span></a>`)
-      .join("");
+      .join("") || `<p class="muted frame-none">찾는 워프레임이 없어요. 이름을 다시 확인해 주세요.${!showPrimes && f.includes("프라임") ? " 프라임은 '프라임도 보기'를 켜면 나와요." : ""}</p>`;
   };
   input.addEventListener("input", draw);
   $<HTMLInputElement>("#primes", root).addEventListener("change", (e) => {

@@ -19,7 +19,7 @@ import { rankLabel } from "../lib/profile";
 import { fmtXp, weaponPaths } from "../lib/profile-items";
 import { STAT_MAX, stageForMr, weaponByName, weaponCounts, weaponMarketUrl, type Weapon } from "../lib/weapons";
 import { icon } from "../icons";
-import { esc, guideLi, pic } from "../ui";
+import { esc, guideLi, pic, showSaveFailed } from "../ui";
 
 const SLOTS: { id: Slot; label: string; icon: string }[] = [
   { id: "primary", label: "주무기", icon: "rifle" },
@@ -115,6 +115,7 @@ const strongList = () =>
 
 export function renderWeapons(root: HTMLElement) {
   let mr = getMr();
+  let saved = true;
   const prof = getProfile();
   savedXp = new Map((prof?.xp ?? []).map((x) => [x.u, x.xp]));
   const fromProfile = () => {
@@ -218,8 +219,12 @@ export function renderWeapons(root: HTMLElement) {
 
   root.querySelector<HTMLInputElement>("#w-mr")!.addEventListener("input", (e) => {
     mr = +(e.target as HTMLInputElement).value;
-    setMr(mr);
+    saved = setMr(mr);
     applyMr();
+  });
+  // 끄는 동안 화면이 밀리지 않게, 손을 뗐을 때만 저장 실패를 알린다.
+  root.querySelector("#w-mr")!.addEventListener("change", () => {
+    if (!saved) showSaveFailed(root);
   });
   root.querySelectorAll<HTMLButtonElement>(".w-filters [data-slot]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -235,14 +240,12 @@ export function renderWeapons(root: HTMLElement) {
     onlyMine = (e.target as HTMLInputElement).checked;
     applyFilters();
   });
-  // 같은 화면 안 바로가기: 주소(#weapons)는 그대로 두고 스크롤만 한다. 고정 헤더 높이만큼 띄운다.
+  // 같은 화면 안 바로가기: 주소(#weapons)는 그대로 두고 스크롤만 한다.
   root.querySelectorAll<HTMLAnchorElement>('a[href^="#w-"]').forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
       const target = root.querySelector<HTMLElement>(a.getAttribute("href")!);
       if (!target) return;
-      const header = document.querySelector<HTMLElement>(".top")?.offsetHeight ?? 0;
-      target.style.scrollMarginTop = `${header + 12}px`;
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }),
   );

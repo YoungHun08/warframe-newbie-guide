@@ -5,7 +5,7 @@ import { countDone, getMr, getProfile, isDone, setDone } from "../lib/progress";
 import { mainProgress } from "./quests";
 import { weaponCounts } from "../lib/weapons";
 import { icon } from "../icons";
-import { esc, guideLi, showSaveFailed } from "../ui";
+import { esc, guideLi, redrawInPlace, showSaveFailed } from "../ui";
 
 interface Step {
   id: string;
@@ -97,7 +97,7 @@ function stepHtml(s: Step, i: number, current: number): string {
     <div class="card tl-card">
       <div class="tl-head">
         <div><span class="step-no">STEP ${i + 1}</span><h2>${esc(s.title.replace(/^\d+\.\s*/, ""))}</h2></div>
-        <label class="done-toggle"><input type="checkbox" data-id="${s.id}" ${done ? "checked" : ""}/> 완료</label>
+        <label class="done-toggle"><input type="checkbox" data-id="${s.id}" aria-label="${esc(s.title.replace(/^\d+\.\s*/, ""))} 완료" ${done ? "checked" : ""}/> 완료</label>
       </div>
       <p>${esc(s.why)}</p>
       <div class="todo-chips">${s.todo.map((t) => `<span class="todo-chip">${icon("check")}${esc(t)}</span>`).join("")}</div>
@@ -167,10 +167,10 @@ export function renderHome(root: HTMLElement) {
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
       cb.addEventListener("change", () => {
         const saved = setDone(cb.dataset.id!, cb.checked);
-        const y = window.scrollY;
-        draw();
-        if (!saved) showSaveFailed(root);
-        window.scrollTo(0, y);
+        redrawInPlace(root, () => {
+          draw();
+          if (!saved) showSaveFailed(root);
+        });
       }),
     );
   };

@@ -174,12 +174,14 @@ export function getMr(): number {
 }
 
 /** 슬라이더로 직접 고른 랭크. 이후로는 직접 고른 값이 불러온 랭크보다 우선한다. */
-export function setMr(mr: number) {
+/** 저장에 실패하면 false. */
+export function setMr(mr: number): boolean {
   const n = Math.min(30, Math.max(0, Math.round(Number(mr) || 0)));
-  setItem(MR_KEY, String(n));
+  let ok = setItem(MR_KEY, String(n));
   const p = getProfile();
   if (p?.applyRank) {
     p.applyRank = false;
-    setItem(PROFILE_KEY, JSON.stringify(p));
+    ok = setItem(PROFILE_KEY, JSON.stringify(p)) && ok;
   }
+  return ok;
 }

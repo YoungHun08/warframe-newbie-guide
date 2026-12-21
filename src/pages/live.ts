@@ -24,7 +24,7 @@ function ago(m: number): string {
   return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
 }
 
-const TIER_COLOR: Record<string, string> = { Lith: "#b48a5a", Meso: "#9aa6b5", Neo: "#d6b24a", Axi: "#7fd6e0", Requiem: "#d0643d", Omnia: "#a786e8" };
+const TIER_COLOR: Record<string, string> = { Lith: "#b48a5a", Meso: "#9aa6b5", Neo: "#d6b24a", Axi: "#7fd6e0", Requiem: "#e07a52", Omnia: "#a786e8" };
 const NIGHT = new Set(["night", "cold", "vome"]);
 
 function cycleRow(w: keyof typeof WORLD_KO, c: NonNullable<WorldState["cetusCycle"]>): string {

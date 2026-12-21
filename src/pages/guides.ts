@@ -13,14 +13,14 @@ export function renderGuides(root: HTMLElement) {
   root.innerHTML = `
     <h1>공략 찾기</h1>
     <div class="filters card">
-      <input id="q" type="search" placeholder="예: 크레딧, 니드, 리벤, 평원 낚시" value="${esc(q.text ?? "")}" autofocus />
-      <div class="chips" id="tabs"></div>
+      <input id="q" type="search" aria-label="공략 검색" placeholder="예: 크레딧, 니드, 리벤, 평원 낚시" value="${esc(q.text ?? "")}" autofocus />
+      <div class="chips" id="tabs" role="group" aria-label="공략 종류"></div>
       <div class="row">
-        <select id="cat"><option value="">모든 분류</option></select>
+        <select id="cat" aria-label="분류"><option value="">모든 분류</option></select>
         <label class="inline"><input type="checkbox" id="newest" ${q.sort === "newest" ? "checked" : ""}/> 최신 글 먼저</label>
       </div>
     </div>
-    <p id="count" class="muted"></p>
+    <p id="count" class="muted" role="status"></p>
     <ul id="list" class="guides big"></ul>
     <button id="more" class="btn ghost" hidden>더 보기</button>`;
 
@@ -29,13 +29,14 @@ export function renderGuides(root: HTMLElement) {
 
   const drawTabs = () => {
     tabsEl.innerHTML = ["", ...TABS]
-      .map((t) => `<button class="chip ${t === q.tab ? "on" : ""}" data-tab="${esc(t)}">${t ? esc(t) : "전체"}</button>`)
+      .map((t) => `<button class="chip ${t === q.tab ? "on" : ""}" data-tab="${esc(t)}" aria-pressed="${t === q.tab}">${t ? esc(t) : "전체"}</button>`)
       .join("");
     tabsEl.querySelectorAll<HTMLButtonElement>("button").forEach((b) =>
       b.addEventListener("click", () => {
         q.tab = b.dataset.tab!;
         q.cat = "";
         update();
+        [...tabsEl.querySelectorAll("button")].find((x) => x.dataset.tab === q.tab)?.focus({ preventScroll: true });
       }),
     );
     const cats = [...new Set(GUIDES.filter((g) => !q.tab || g.tab === q.tab).map((g) => g.cat).filter(Boolean))];

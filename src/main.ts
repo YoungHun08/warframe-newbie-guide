@@ -19,7 +19,12 @@ function route() {
   const section = frame ? "frames" : read ? "learn" : hash || "home";
   leave?.();
   leave = undefined;
-  document.querySelectorAll<HTMLAnchorElement>("#nav a, a.me-btn").forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${section}`));
+  document.querySelectorAll<HTMLAnchorElement>("#nav a, a.me-btn").forEach((a) => {
+    const on = a.getAttribute("href") === `#${section}`;
+    a.classList.toggle("on", on);
+    if (on) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
   // 페이지마다 새 컨테이너를 만들어서 이전 페이지의 타이머가 스스로 멈추게 한다.
   const page = document.createElement("div");
   app.replaceChildren(page);
@@ -60,6 +65,20 @@ document.addEventListener(
   },
   true,
 );
+
+// 고정 메뉴에 제목이 가리지 않게, 화면에 남는 메뉴 높이를 CSS에 알려 준다.
+// 메뉴가 두 줄 이상인 좁은 화면에서는 첫 줄(사이트 이름)은 스크롤과 함께 올라가고 메뉴만 남는다.
+const top = document.querySelector<HTMLElement>(".top")!;
+const nav = document.querySelector<HTMLElement>("#nav")!;
+const brand = document.querySelector<HTMLElement>(".brand")!;
+const measureTop = () => {
+  const wrapped = nav.offsetTop >= brand.offsetTop + brand.offsetHeight;
+  const hide = wrapped ? nav.offsetTop - 6 : 0;
+  document.documentElement.style.setProperty("--top-hide", `${hide}px`);
+  document.documentElement.style.setProperty("--top-h", `${top.offsetHeight - hide}px`);
+};
+new ResizeObserver(measureTop).observe(top);
+measureTop();
 
 window.addEventListener("hashchange", () => {
   route();

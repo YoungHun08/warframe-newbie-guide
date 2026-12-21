@@ -3,7 +3,7 @@ import { ARCS, FREE_SIDES, type QuestEntry } from "../content/quest-order";
 import { GUIDES, type Guide } from "../lib/guides";
 import { countDone, isDone, setDone } from "../lib/progress";
 import { icon } from "../icons";
-import { esc, guideLi, showSaveFailed } from "../ui";
+import { esc, guideLi, redrawInPlace, showSaveFailed } from "../ui";
 
 const INFO = quests as { en: string; ko: string; desc: string }[];
 const info = (en: string) => INFO.find((q) => q.en.toLowerCase() === en.toLowerCase());
@@ -45,7 +45,7 @@ export function mainProgress() {
 
 function check(q: QuestEntry): string {
   const k = questKey(q);
-  return `<label class="q-check" title="완료 표시"><input type="checkbox" data-id="${esc(k)}" ${isDone(k) ? "checked" : ""}/><i>${icon("check")}</i></label>`;
+  return `<label class="q-check" title="완료 표시"><input type="checkbox" data-id="${esc(k)}" aria-label="${esc(nameOf(q))} 완료" ${isDone(k) ? "checked" : ""}/><i>${icon("check")}</i></label>`;
 }
 
 function detail(q: QuestEntry): string {
@@ -126,7 +126,7 @@ export function renderQuests(root: HTMLElement) {
         <p class="muted">행성 사이 관문이에요. 메인 퀘스트 일부는 교차점을 지나야 열리니 막히면 여기부터 보세요.</p>
         <div class="card"><p class="muted">${countDone(junctionKeys)}/${junctionKeys.length} 완료</p>
         <ul class="guides checks">${JUNCTION_GUIDES.map(
-          (g) => guideLi(g).replace('<li class="guide">', `<li class="guide"><input type="checkbox" data-id="${esc(`q:${g.url}`)}" ${isDone(`q:${g.url}`) ? "checked" : ""}/> `),
+          (g) => guideLi(g).replace('<li class="guide">', `<li class="guide"><input type="checkbox" data-id="${esc(`q:${g.url}`)}" aria-label="${esc(g.title)} 완료" ${isDone(`q:${g.url}`) ? "checked" : ""}/> `),
         ).join("")}</ul></div>
       </section>
       <p class="muted small">순서 출처: 공식 <a href="https://www.warframe.com/game/questguide" target="_blank" rel="noreferrer">퀘스트 가이드</a>와 공식 위키. 소개글은 게임 데이터(WFCD warframe-items) 기준이에요.</p>`;
@@ -139,10 +139,10 @@ export function renderQuests(root: HTMLElement) {
     root.querySelectorAll<HTMLInputElement>("input[type=checkbox][data-id]").forEach((cb) =>
       cb.addEventListener("change", () => {
         const saved = setDone(cb.dataset.id!, cb.checked);
-        const y = window.scrollY;
-        draw();
-        if (!saved) showSaveFailed(root);
-        window.scrollTo(0, y);
+        redrawInPlace(root, () => {
+          draw();
+          if (!saved) showSaveFailed(root);
+        });
       }),
     );
   };
