@@ -37,7 +37,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' https://warframe.market https://cdn.warframestat.us data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://api.tenno.tools https://api.warframestat.us"
+      "csp": "default-src 'self'; img-src 'self' https://warframe.market https://cdn.warframestat.us https://raw.githubusercontent.com/wfcd/warframe-items/ data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://api.tenno.tools https://api.warframestat.us"
     }
   },
   "bundle": {
