@@ -100,7 +100,7 @@ export function formHtml(hasSaved: boolean, savedId: string): string {
         <div class="pf-actions"><button type="button" class="btn ghost" id="pf-example">예시 보기</button></div>
         <div class="pf-privacy">
           <p><b>${icon("shield")} 길잡이는 닉네임과 원본 내용을 저장하지 않아요. 계정 ID는 '이 기기에서 계정 ID 기억하기'를 켰을 때만 이 브라우저에 저장해요.</b></p>
-          <p class="muted small">복사한 내용은 이 브라우저 안에서만 읽고 다른 곳으로 보내지 않아요. 저장 버튼을 눌렀을 때 고른 기록(랭크, 장비 경험치, 미션 수, 확인한 퀘스트)만 이 브라우저에 남아요.
+          <p class="muted small">복사한 내용은 이 브라우저 안에서만 읽고 다른 곳으로 보내지 않아요. 저장 버튼을 눌렀을 때 고른 기록(랭크, 장비 경험치, 미션 수와 깬 노드, 확인한 퀘스트)만 이 브라우저에 남아요.
           공식 프로필을 열면 계정 ID가 워프레임 공식 서버로 전송되고, 새 탭의 방문 기록에 ID가 남을 수 있어요.
           비밀번호나 로그인 정보는 절대 묻지 않아요.</p>
         </div>

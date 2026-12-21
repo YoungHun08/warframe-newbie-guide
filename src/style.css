@@ -622,3 +622,16 @@ details.arc { margin: 10px 0; }
 .prime-group + .prime-group { border-top: 1px solid var(--line); }
 
 .w-picks > summary { cursor: pointer; padding: 8px 0; font-weight: 700; color: var(--accent); }
+
+.node-sum .bar { margin: 8px 0; }
+.node-needs { padding-left: 20px; }
+.node-needs li { margin: 6px 0; }
+.node-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 16px 0 6px; }
+.nodes { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 8px; align-items: stretch; }
+.node label { display: flex; gap: 10px; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); cursor: pointer; }
+.node input { flex: none; margin-top: 2px; }
+.node small { display: block; color: var(--muted); }
+.node .node-need { color: var(--warn); }
+.node.done label { background: #12161e; border-color: var(--hit); }
+/* 긴 화면 아래쪽에서 체크해도 저장 실패 안내가 보이게 */
+.pf-msg.save-failed { position: sticky; top: 72px; z-index: 5; background: #3a2226; }

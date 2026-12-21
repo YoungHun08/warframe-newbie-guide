@@ -1,7 +1,7 @@
 import { icon } from "./icons";
 
 const groups = [
-  { label: "시작하기", symbol: "ship", links: [["home", "로드맵"], ["learn", "뉴비 가이드"], ["quests", "퀘스트 순서"], ["weapons", "무기 성장"]] },
+  { label: "시작하기", symbol: "ship", links: [["home", "로드맵"], ["learn", "뉴비 가이드"], ["quests", "퀘스트 순서"], ["weapons", "무기 성장"], ["nodes", "강철의 길 준비"]] },
   { label: "찾아보기", symbol: "search", links: [["guides", "공략 찾기"], ["frames", "워프레임"], ["tools", "팔기 전에 확인"]] },
 ];
 

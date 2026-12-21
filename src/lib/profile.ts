@@ -268,6 +268,8 @@ export interface MissionSummary {
   steelPath: number;
   /** 통과한 교차점의 도착 행성 (중복 제외, 지도 순서) */
   junctions: string[];
+  /** 강철의 길에 필요한 노드 중 완료한 것 (저장할 때만 채운다) */
+  nodes?: string[];
 }
 
 export function summarizeMissions(missions: NonNullable<ParsedProfile["missions"]>): MissionSummary {

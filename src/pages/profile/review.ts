@@ -1,5 +1,6 @@
 import { ARCS, FREE_SIDES, type QuestEntry } from "../../content/quest-order";
 import { mrForWeapons, rankLabel, summarizeMissions, type MissionSummary, type ParsedProfile } from "../../lib/profile";
+import { completedNodeIds } from "../../lib/nodes";
 import { xpRows, type XpRow } from "../../lib/profile-items";
 import { suggestQuests } from "../../lib/quest-signals";
 import { getRememberedId, isDone, isManuallyDone, savedAccountRelation } from "../../lib/progress";
@@ -67,7 +68,7 @@ export function toReview(p: ParsedProfile, example: boolean, idMatched: boolean)
     rank: p.masteryRank,
     rows,
     hidden: all.length - rows.length,
-    missions: p.missions ? summarizeMissions(p.missions) : undefined,
+    missions: p.missions ? { ...summarizeMissions(p.missions), nodes: completedNodeIds(p.missions) } : undefined,
     quests: questPicks(p, mayReplace ? isManuallyDone : isDone),
     example,
     idMatched: idMatched && !example,
@@ -79,11 +80,11 @@ export function toReview(p: ParsedProfile, example: boolean, idMatched: boolean)
 /** 저장된 기록이 다른 계정의 것일 수 있을 때, 합칠지 바꿀지 정하게 한다. */
 function relationHtml(r: Review): string {
   if (r.relation === "different")
-    return `<p class="note warn">${icon("warn")}<span>지금 저장된 기록과 <b>다른 계정</b>이에요. 저장하면 이전 계정에서 불러온 기록을 지우고 이 계정으로 바꿔요. 직접 체크한 퀘스트와 직접 고른 랭크는 그대로 남아요.</span></p>`;
+    return `<p class="note warn">${icon("warn")}<span>지금 저장된 기록과 <b>다른 계정</b>이에요. 저장하면 이전 계정에서 불러온 기록을 지우고 이 계정으로 바꿔요. 직접 체크한 퀘스트·노드와 직접 고른 랭크는 그대로 남아요.</span></p>`;
   if (r.relation === "unknown")
     return `<fieldset class="card pf-relation" id="pf-relation"><legend>이미 저장된 기록과 같은 계정인가요?</legend>
       <label><input type="radio" name="pf-relation" value="same"/><span><b>같은 계정이에요</b><small>고른 항목만 바꾸고 나머지 기록은 그대로 둬요.</small></span></label>
-      <label><input type="radio" name="pf-relation" value="different"/><span><b>다른 계정이에요</b><small>이전에 불러온 기록을 지우고 이 계정으로 바꿔요. 직접 체크한 퀘스트와 직접 고른 랭크는 남아요.</small></span></label>
+      <label><input type="radio" name="pf-relation" value="different"/><span><b>다른 계정이에요</b><small>이전에 불러온 기록을 지우고 이 계정으로 바꿔요. 직접 체크한 퀘스트·노드와 직접 고른 랭크는 남아요.</small></span></label>
     </fieldset>`;
   return "";
 }

@@ -40,6 +40,7 @@ export function savedHtml(): string {
     <section class="card pf-next"><h2>${icon("bulb")} 다음에 할 일</h2>
       <a class="pf-next-row" href="#quests">${icon("scroll")}<span><b>${qp.next ? `다음 메인 퀘스트: ${esc(qp.next)}` : "메인 퀘스트를 모두 끝냈어요!"}</b><small>메인 퀘스트 ${qp.done}/${qp.total} 완료</small></span><i>→</i></a>
       <a class="pf-next-row" href="#weapons">${icon("swords")}<span><b>무기 단계: ${esc(stage?.title ?? "")}</b><small>MR ${mr} 기준 · 지금 쓸 수 있는 추천 무기 ${weaponCounts(mr).available}개</small></span><i>→</i></a>
+      <a class="pf-next-row" href="#nodes">${icon("star")}<span><b>강철의 길 준비</b><small>${m?.nodes ? "불러온 기록으로 남은 노드를 확인해요" : "깨야 할 노드를 행성별로 확인해요"}</small></span><i>→</i></a>
     </section>
 
     ${m ? `<section class="card"><h2>${icon("planet")} 통과한 교차점 ${m.junctions.length}개</h2>${junctionBadges(m.junctions)}</section>` : ""}

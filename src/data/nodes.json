@@ -1,0 +1,2372 @@
+{
+ "checked": "2026-12-21",
+ "planets": [
+  {
+   "id": "earth",
+   "name": "지구",
+   "nodes": [
+    {
+     "id": "SolNode27",
+     "name": "E Prime",
+     "type": "섬멸",
+     "lv": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "SolNode89",
+     "name": "Mariana",
+     "type": "섬멸",
+     "lv": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "SolNode903",
+     "name": "Erpo",
+     "type": "기동 방어 · 아크윙",
+     "lv": [
+      1,
+      6
+     ]
+    },
+    {
+     "id": "SolNode39",
+     "name": "Everest",
+     "type": "발굴",
+     "lv": [
+      1,
+      6
+     ]
+    },
+    {
+     "id": "SolNode85",
+     "name": "Gaia",
+     "type": "요격",
+     "lv": [
+      1,
+      6
+     ]
+    },
+    {
+     "id": "SolNode26",
+     "name": "Lith",
+     "type": "방어",
+     "lv": [
+      1,
+      6
+     ]
+    },
+    {
+     "id": "SolNode79",
+     "name": "Cambria",
+     "type": "첩보",
+     "lv": [
+      2,
+      4
+     ]
+    },
+    {
+     "id": "SolNode63",
+     "name": "Mantle",
+     "type": "생포",
+     "lv": [
+      2,
+      4
+     ]
+    },
+    {
+     "id": "SolNode59",
+     "name": "Eurasia",
+     "type": "기동 방어",
+     "lv": [
+      3,
+      5
+     ]
+    },
+    {
+     "id": "SolNode15",
+     "name": "Pacific",
+     "type": "구출",
+     "lv": [
+      3,
+      6
+     ]
+    },
+    {
+     "id": "SolNode75",
+     "name": "Cervantes",
+     "type": "사보타주",
+     "lv": [
+      4,
+      6
+     ]
+    },
+    {
+     "id": "SolNode451",
+     "name": "Saya's Visions",
+     "type": "신사 방어",
+     "lv": [
+      5,
+      15
+     ]
+    },
+    {
+     "id": "ClanNode2",
+     "name": "Coba",
+     "type": "방어",
+     "lv": [
+      6,
+      16
+     ]
+    },
+    {
+     "id": "ClanNode3",
+     "name": "Tikal",
+     "type": "발굴",
+     "lv": [
+      6,
+      16
+     ]
+    },
+    {
+     "id": "SolNode228",
+     "name": "Plains of Eidolon",
+     "type": "오픈 월드",
+     "lv": [
+      10,
+      30
+     ]
+    },
+    {
+     "id": "SolNode24",
+     "name": "Oro",
+     "type": "암살 (보스)",
+     "lv": [
+      20,
+      25
+     ]
+    },
+    {
+     "id": "EarthToMarsJunction",
+     "name": "화성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      1
+     ]
+    },
+    {
+     "id": "EarthToVenusJunction",
+     "name": "금성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "venus",
+   "name": "금성",
+   "nodes": [
+    {
+     "id": "SolNode128",
+     "name": "E Gate",
+     "type": "섬멸",
+     "lv": [
+      3,
+      5
+     ]
+    },
+    {
+     "id": "SolNode23",
+     "name": "Cytherean",
+     "type": "요격",
+     "lv": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "SolNode101",
+     "name": "Kiliken",
+     "type": "발굴",
+     "lv": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "SolNode902",
+     "name": "Montes",
+     "type": "섬멸 · 아크윙",
+     "lv": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "SolNode22",
+     "name": "Tessera",
+     "type": "방어",
+     "lv": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "SolNode123",
+     "name": "V Prime",
+     "type": "생존",
+     "lv": [
+      3,
+      8
+     ]
+    },
+    {
+     "id": "SolNode66",
+     "name": "Unda",
+     "type": "첩보",
+     "lv": [
+      4,
+      6
+     ]
+    },
+    {
+     "id": "SolNode109",
+     "name": "Linea",
+     "type": "구출",
+     "lv": [
+      5,
+      7
+     ]
+    },
+    {
+     "id": "SolNode107",
+     "name": "Venera",
+     "type": "생포",
+     "lv": [
+      5,
+      7
+     ]
+    },
+    {
+     "id": "SolNode2",
+     "name": "Aphrodite",
+     "type": "기동 방어",
+     "lv": [
+      6,
+      8
+     ]
+    },
+    {
+     "id": "SolNode104",
+     "name": "Fossa",
+     "type": "암살 (보스)",
+     "lv": [
+      6,
+      8
+     ]
+    },
+    {
+     "id": "SolNode61",
+     "name": "Ishtar",
+     "type": "사보타주",
+     "lv": [
+      6,
+      8
+     ]
+    },
+    {
+     "id": "ClanNode1",
+     "name": "Malva",
+     "type": "생존",
+     "lv": [
+      8,
+      18
+     ]
+    },
+    {
+     "id": "ClanNode0",
+     "name": "Romula",
+     "type": "방어",
+     "lv": [
+      8,
+      18
+     ]
+    },
+    {
+     "id": "SolNode129",
+     "name": "Orb Vallis",
+     "type": "오픈 월드",
+     "lv": [
+      10,
+      30
+     ]
+    },
+    {
+     "id": "SolNode239",
+     "name": "Follie's Hunt",
+     "type": "폴리의 사냥",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "VenusToMercuryJunction",
+     "name": "수성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mercury",
+   "name": "수성",
+   "nodes": [
+    {
+     "id": "SolNode119",
+     "name": "Caloris",
+     "type": "구출",
+     "lv": [
+      6,
+      8
+     ]
+    },
+    {
+     "id": "SolNode226",
+     "name": "Pantheon",
+     "type": "섬멸",
+     "lv": [
+      6,
+      8
+     ]
+    },
+    {
+     "id": "SolNode94",
+     "name": "Apollodorus",
+     "type": "생존",
+     "lv": [
+      6,
+      11
+     ]
+    },
+    {
+     "id": "SolNode130",
+     "name": "Lares",
+     "type": "방어",
+     "lv": [
+      6,
+      11
+     ]
+    },
+    {
+     "id": "SolNode224",
+     "name": "Odin",
+     "type": "요격",
+     "lv": [
+      6,
+      11
+     ]
+    },
+    {
+     "id": "SolNode12",
+     "name": "Elion",
+     "type": "생포",
+     "lv": [
+      7,
+      9
+     ]
+    },
+    {
+     "id": "SolNode103",
+     "name": "M Prime",
+     "type": "섬멸",
+     "lv": [
+      7,
+      9
+     ]
+    },
+    {
+     "id": "SolNode223",
+     "name": "Boethius",
+     "type": "기동 방어",
+     "lv": [
+      8,
+      10
+     ]
+    },
+    {
+     "id": "SolNode225",
+     "name": "Suisei",
+     "type": "첩보",
+     "lv": [
+      8,
+      10
+     ]
+    },
+    {
+     "id": "SolNode28",
+     "name": "Terminus",
+     "type": "사보타주",
+     "lv": [
+      8,
+      10
+     ]
+    },
+    {
+     "id": "SolNode108",
+     "name": "Tolstoj",
+     "type": "암살 (보스)",
+     "lv": [
+      8,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mars",
+   "name": "화성",
+   "nodes": [
+    {
+     "id": "SolNode58",
+     "name": "Hellas",
+     "type": "섬멸",
+     "lv": [
+      8,
+      10
+     ]
+    },
+    {
+     "id": "SolNode11",
+     "name": "Tharsis",
+     "type": "기동 방어",
+     "lv": [
+      8,
+      10
+     ]
+    },
+    {
+     "id": "SolNode106",
+     "name": "Alator",
+     "type": "요격",
+     "lv": [
+      8,
+      13
+     ]
+    },
+    {
+     "id": "SolNode46",
+     "name": "Spear",
+     "type": "방어",
+     "lv": [
+      8,
+      13
+     ]
+    },
+    {
+     "id": "SolNode904",
+     "name": "Syrtis",
+     "type": "섬멸 · 아크윙",
+     "lv": [
+      8,
+      13
+     ]
+    },
+    {
+     "id": "SolNode113",
+     "name": "Ares",
+     "type": "사보타주",
+     "lv": [
+      9,
+      11
+     ]
+    },
+    {
+     "id": "SolNode41",
+     "name": "Arval",
+     "type": "첩보",
+     "lv": [
+      9,
+      11
+     ]
+    },
+    {
+     "id": "SolNode65",
+     "name": "Gradivus",
+     "type": "사보타주",
+     "lv": [
+      9,
+      11
+     ]
+    },
+    {
+     "id": "SolNode16",
+     "name": "Augustus",
+     "type": "발굴",
+     "lv": [
+      9,
+      14
+     ]
+    },
+    {
+     "id": "SolNode45",
+     "name": "Ara",
+     "type": "생포",
+     "lv": [
+      10,
+      12
+     ]
+    },
+    {
+     "id": "SolNode36",
+     "name": "Martialis",
+     "type": "구출",
+     "lv": [
+      10,
+      12
+     ]
+    },
+    {
+     "id": "ClanNode8",
+     "name": "Kadesh",
+     "type": "방어",
+     "lv": [
+      10,
+      20
+     ]
+    },
+    {
+     "id": "ClanNode9",
+     "name": "Wahiba",
+     "type": "생존",
+     "lv": [
+      10,
+      20
+     ]
+    },
+    {
+     "id": "SolNode14",
+     "name": "Ultor",
+     "type": "섬멸",
+     "lv": [
+      11,
+      13
+     ]
+    },
+    {
+     "id": "SolNode68",
+     "name": "Vallis",
+     "type": "기동 방어",
+     "lv": [
+      11,
+      13
+     ]
+    },
+    {
+     "id": "SolNode99",
+     "name": "War",
+     "type": "암살 (보스)",
+     "lv": [
+      11,
+      13
+     ]
+    },
+    {
+     "id": "SolNode30",
+     "name": "Olympus",
+     "type": "교란",
+     "lv": [
+      15,
+      20
+     ]
+    },
+    {
+     "id": "SolNode450",
+     "name": "Tyana Pass",
+     "type": "거울 방어",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "MarsToCeresJunction",
+     "name": "세레스 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      1
+     ]
+    },
+    {
+     "id": "MarsToPhobosJunction",
+     "name": "포보스 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phobos",
+   "name": "포보스",
+   "nodes": [
+    {
+     "id": "SettlementNode1",
+     "name": "Roche",
+     "type": "섬멸",
+     "lv": [
+      10,
+      12
+     ]
+    },
+    {
+     "id": "SettlementNode11",
+     "name": "Gulliver",
+     "type": "방어",
+     "lv": [
+      10,
+      15
+     ]
+    },
+    {
+     "id": "SettlementNode3",
+     "name": "Stickney",
+     "type": "생존",
+     "lv": [
+      10,
+      15
+     ]
+    },
+    {
+     "id": "SettlementNode15",
+     "name": "Sharpless",
+     "type": "기동 방어",
+     "lv": [
+      11,
+      13
+     ]
+    },
+    {
+     "id": "SettlementNode14",
+     "name": "Shklovsky",
+     "type": "첩보",
+     "lv": [
+      11,
+      13
+     ]
+    },
+    {
+     "id": "SettlementNode10",
+     "name": "Kepler",
+     "type": "러시 · 아크윙",
+     "lv": [
+      12,
+      14
+     ]
+    },
+    {
+     "id": "SettlementNode2",
+     "name": "Skyresh",
+     "type": "생포",
+     "lv": [
+      12,
+      14
+     ]
+    },
+    {
+     "id": "SettlementNode20",
+     "name": "Iliad",
+     "type": "암살 (보스)",
+     "lv": [
+      13,
+      15
+     ]
+    },
+    {
+     "id": "SettlementNode12",
+     "name": "Monolith",
+     "type": "구출",
+     "lv": [
+      13,
+      15
+     ]
+    },
+    {
+     "id": "ClanNode10",
+     "name": "Memphis",
+     "type": "망명",
+     "lv": [
+      15,
+      25
+     ]
+    },
+    {
+     "id": "ClanNode11",
+     "name": "Zeugma",
+     "type": "생존",
+     "lv": [
+      15,
+      25
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ceres",
+   "name": "세레스",
+   "nodes": [
+    {
+     "id": "SolNode132",
+     "name": "Bode",
+     "type": "첩보",
+     "lv": [
+      12,
+      14
+     ]
+    },
+    {
+     "id": "SolNode131",
+     "name": "Pallas",
+     "type": "섬멸",
+     "lv": [
+      12,
+      14
+     ]
+    },
+    {
+     "id": "SolNode149",
+     "name": "Casta",
+     "type": "방어",
+     "lv": [
+      12,
+      17
+     ]
+    },
+    {
+     "id": "SolNode147",
+     "name": "Cinxia",
+     "type": "요격",
+     "lv": [
+      12,
+      17
+     ]
+    },
+    {
+     "id": "SolNode146",
+     "name": "Draco",
+     "type": "생존",
+     "lv": [
+      12,
+      17
+     ]
+    },
+    {
+     "id": "SolNode140",
+     "name": "Kiste",
+     "type": "기동 방어",
+     "lv": [
+      13,
+      15
+     ]
+    },
+    {
+     "id": "SolNode137",
+     "name": "Nuovo",
+     "type": "구출",
+     "lv": [
+      13,
+      15
+     ]
+    },
+    {
+     "id": "SolNode144",
+     "name": "Exta",
+     "type": "암살 (보스)",
+     "lv": [
+      14,
+      16
+     ]
+    },
+    {
+     "id": "SolNode141",
+     "name": "Ker",
+     "type": "사보타주",
+     "lv": [
+      14,
+      16
+     ]
+    },
+    {
+     "id": "SolNode139",
+     "name": "Lex",
+     "type": "생포",
+     "lv": [
+      14,
+      16
+     ]
+    },
+    {
+     "id": "SolNode138",
+     "name": "Ludi",
+     "type": "하이재킹",
+     "lv": [
+      15,
+      17
+     ]
+    },
+    {
+     "id": "SolNode135",
+     "name": "Thon",
+     "type": "사보타주",
+     "lv": [
+      15,
+      17
+     ]
+    },
+    {
+     "id": "ClanNode23",
+     "name": "Gabii",
+     "type": "생존",
+     "lv": [
+      15,
+      25
+     ]
+    },
+    {
+     "id": "ClanNode22",
+     "name": "Seimeni",
+     "type": "방어",
+     "lv": [
+      15,
+      25
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jupiter",
+   "name": "목성",
+   "nodes": [
+    {
+     "id": "SolNode126",
+     "name": "Metis",
+     "type": "구출",
+     "lv": [
+      15,
+      17
+     ]
+    },
+    {
+     "id": "SolNode25",
+     "name": "Callisto",
+     "type": "요격",
+     "lv": [
+      15,
+      20
+     ]
+    },
+    {
+     "id": "SolNode100",
+     "name": "Elara",
+     "type": "생존",
+     "lv": [
+      15,
+      20
+     ]
+    },
+    {
+     "id": "SolNode905",
+     "name": "Galilea",
+     "type": "사보타주 · 아크윙",
+     "lv": [
+      15,
+      20
+     ]
+    },
+    {
+     "id": "SolNode125",
+     "name": "Io",
+     "type": "방어",
+     "lv": [
+      15,
+      20
+     ]
+    },
+    {
+     "id": "SolNode73",
+     "name": "Ananke",
+     "type": "생포",
+     "lv": [
+      16,
+      18
+     ]
+    },
+    {
+     "id": "SolNode74",
+     "name": "Carme",
+     "type": "기동 방어",
+     "lv": [
+      16,
+      18
+     ]
+    },
+    {
+     "id": "SolNode97",
+     "name": "Amalthea",
+     "type": "첩보",
+     "lv": [
+      17,
+      19
+     ]
+    },
+    {
+     "id": "SolNode121",
+     "name": "Carpo",
+     "type": "섬멸",
+     "lv": [
+      17,
+      19
+     ]
+    },
+    {
+     "id": "SolNode88",
+     "name": "Adrastea",
+     "type": "사보타주",
+     "lv": [
+      18,
+      20
+     ]
+    },
+    {
+     "id": "SolNode10",
+     "name": "Thebe",
+     "type": "사보타주",
+     "lv": [
+      18,
+      20
+     ]
+    },
+    {
+     "id": "SolNode53",
+     "name": "Themisto",
+     "type": "암살 (보스)",
+     "lv": [
+      18,
+      20
+     ]
+    },
+    {
+     "id": "ClanNode5",
+     "name": "Cameria",
+     "type": "생존",
+     "lv": [
+      20,
+      30
+     ]
+    },
+    {
+     "id": "ClanNode4",
+     "name": "Sinai",
+     "type": "방어",
+     "lv": [
+      20,
+      30
+     ]
+    },
+    {
+     "id": "SolNode87",
+     "name": "Ganymede",
+     "type": "교란",
+     "lv": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "SolNode740",
+     "name": "The Ropalolyst",
+     "type": "암살 (보스)",
+     "lv": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "JupiterToEuropaJunction",
+     "name": "유로파 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    },
+    {
+     "id": "JupiterToSaturnJunction",
+     "name": "토성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "europa",
+   "name": "유로파",
+   "nodes": [
+    {
+     "id": "SolNode204",
+     "name": "Armaros",
+     "type": "섬멸",
+     "lv": [
+      18,
+      20
+     ]
+    },
+    {
+     "id": "SolNode209",
+     "name": "Morax",
+     "type": "기동 방어",
+     "lv": [
+      18,
+      20
+     ]
+    },
+    {
+     "id": "SolNode215",
+     "name": "Valac",
+     "type": "첩보",
+     "lv": [
+      18,
+      20
+     ]
+    },
+    {
+     "id": "SolNode211",
+     "name": "Ose",
+     "type": "요격",
+     "lv": [
+      18,
+      23
+     ]
+    },
+    {
+     "id": "SolNode212",
+     "name": "Paimon",
+     "type": "방어",
+     "lv": [
+      18,
+      23
+     ]
+    },
+    {
+     "id": "SolNode216",
+     "name": "Valefor",
+     "type": "발굴",
+     "lv": [
+      18,
+      23
+     ]
+    },
+    {
+     "id": "SolNode214",
+     "name": "Sorath",
+     "type": "하이재킹",
+     "lv": [
+      19,
+      21
+     ]
+    },
+    {
+     "id": "SolNode220",
+     "name": "Kokabiel",
+     "type": "사보타주",
+     "lv": [
+      20,
+      22
+     ]
+    },
+    {
+     "id": "SolNode217",
+     "name": "Orias",
+     "type": "구출",
+     "lv": [
+      20,
+      22
+     ]
+    },
+    {
+     "id": "SolNode203",
+     "name": "Abaddon",
+     "type": "생포",
+     "lv": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "SolNode205",
+     "name": "Baal",
+     "type": "섬멸",
+     "lv": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "SolNode210",
+     "name": "Naamah",
+     "type": "암살 (보스)",
+     "lv": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "ClanNode7",
+     "name": "Cholistan",
+     "type": "발굴",
+     "lv": [
+      23,
+      33
+     ]
+    },
+    {
+     "id": "ClanNode6",
+     "name": "Larzac",
+     "type": "방어",
+     "lv": [
+      23,
+      33
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saturn",
+   "name": "토성",
+   "nodes": [
+    {
+     "id": "SolNode70",
+     "name": "Cassini",
+     "type": "생포",
+     "lv": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "SolNode67",
+     "name": "Dione",
+     "type": "첩보",
+     "lv": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "SolNode906",
+     "name": "Pandora",
+     "type": "추적 · 아크윙",
+     "lv": [
+      21,
+      23
+     ]
+    },
+    {
+     "id": "SolNode42",
+     "name": "Helene",
+     "type": "방어",
+     "lv": [
+      21,
+      26
+     ]
+    },
+    {
+     "id": "SolNode18",
+     "name": "Rhea",
+     "type": "요격",
+     "lv": [
+      21,
+      26
+     ]
+    },
+    {
+     "id": "SolNode96",
+     "name": "Titan",
+     "type": "생존",
+     "lv": [
+      21,
+      26
+     ]
+    },
+    {
+     "id": "SolNode31",
+     "name": "Anthe",
+     "type": "구출",
+     "lv": [
+      22,
+      24
+     ]
+    },
+    {
+     "id": "SolNode50",
+     "name": "Numa",
+     "type": "구출",
+     "lv": [
+      22,
+      24
+     ]
+    },
+    {
+     "id": "SolNode20",
+     "name": "Telesto",
+     "type": "섬멸",
+     "lv": [
+      22,
+      24
+     ]
+    },
+    {
+     "id": "SolNode19",
+     "name": "Enceladus",
+     "type": "사보타주",
+     "lv": [
+      23,
+      25
+     ]
+    },
+    {
+     "id": "SolNode93",
+     "name": "Keeler",
+     "type": "기동 방어",
+     "lv": [
+      23,
+      25
+     ]
+    },
+    {
+     "id": "SolNode82",
+     "name": "Calypso",
+     "type": "사보타주",
+     "lv": [
+      24,
+      26
+     ]
+    },
+    {
+     "id": "SolNode32",
+     "name": "Tethys",
+     "type": "암살 (보스)",
+     "lv": [
+      24,
+      26
+     ]
+    },
+    {
+     "id": "ClanNode12",
+     "name": "Caracol",
+     "type": "망명",
+     "lv": [
+      26,
+      36
+     ]
+    },
+    {
+     "id": "ClanNode13",
+     "name": "Piscinas",
+     "type": "생존",
+     "lv": [
+      26,
+      36
+     ]
+    },
+    {
+     "id": "SaturnToUranusJunction",
+     "name": "천왕성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uranus",
+   "name": "천왕성",
+   "nodes": [
+    {
+     "id": "SolNode34",
+     "name": "Sycorax",
+     "type": "섬멸",
+     "lv": [
+      24,
+      26
+     ]
+    },
+    {
+     "id": "SolNode907",
+     "name": "Caelus",
+     "type": "요격 · 아크윙",
+     "lv": [
+      24,
+      29
+     ]
+    },
+    {
+     "id": "SolNode69",
+     "name": "Ophelia",
+     "type": "생존",
+     "lv": [
+      24,
+      29
+     ]
+    },
+    {
+     "id": "SolNode122",
+     "name": "Stephano",
+     "type": "방어",
+     "lv": [
+      24,
+      29
+     ]
+    },
+    {
+     "id": "SolNode64",
+     "name": "Umbriel",
+     "type": "요격",
+     "lv": [
+      24,
+      29
+     ]
+    },
+    {
+     "id": "SolNode33",
+     "name": "Ariel",
+     "type": "생포",
+     "lv": [
+      25,
+      27
+     ]
+    },
+    {
+     "id": "SolNode60",
+     "name": "Caliban",
+     "type": "구출",
+     "lv": [
+      25,
+      27
+     ]
+    },
+    {
+     "id": "ClanNode17",
+     "name": "Assur",
+     "type": "생존",
+     "lv": [
+      25,
+      35
+     ]
+    },
+    {
+     "id": "SolNode98",
+     "name": "Desdemona",
+     "type": "사보타주 · 아크윙",
+     "lv": [
+      26,
+      28
+     ]
+    },
+    {
+     "id": "SolNode83",
+     "name": "Cressida",
+     "type": "기동 방어",
+     "lv": [
+      27,
+      29
+     ]
+    },
+    {
+     "id": "SolNode114",
+     "name": "Puck",
+     "type": "섬멸",
+     "lv": [
+      27,
+      29
+     ]
+    },
+    {
+     "id": "SolNode9",
+     "name": "Rosalind",
+     "type": "첩보",
+     "lv": [
+      27,
+      29
+     ]
+    },
+    {
+     "id": "SolNode105",
+     "name": "Titania",
+     "type": "암살 (보스)",
+     "lv": [
+      27,
+      29
+     ]
+    },
+    {
+     "id": "ClanNode16",
+     "name": "Ur",
+     "type": "교란",
+     "lv": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "UranusToNeptuneJunction",
+     "name": "해왕성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neptune",
+   "name": "해왕성",
+   "nodes": [
+    {
+     "id": "SolNode118",
+     "name": "Laomedeia",
+     "type": "교란",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode1",
+     "name": "Galatea",
+     "type": "생포",
+     "lv": [
+      27,
+      29
+     ]
+    },
+    {
+     "id": "SolNode6",
+     "name": "Despina",
+     "type": "발굴",
+     "lv": [
+      27,
+      32
+     ]
+    },
+    {
+     "id": "SolNode17",
+     "name": "Proteus",
+     "type": "방어",
+     "lv": [
+      27,
+      32
+     ]
+    },
+    {
+     "id": "SolNode908",
+     "name": "Salacia",
+     "type": "기동 방어 · 아크윙",
+     "lv": [
+      27,
+      32
+     ]
+    },
+    {
+     "id": "SolNode78",
+     "name": "Triton",
+     "type": "구출",
+     "lv": [
+      28,
+      30
+     ]
+    },
+    {
+     "id": "SolNode49",
+     "name": "Larissa",
+     "type": "기동 방어",
+     "lv": [
+      29,
+      31
+     ]
+    },
+    {
+     "id": "SolNode62",
+     "name": "Neso",
+     "type": "섬멸",
+     "lv": [
+      29,
+      31
+     ]
+    },
+    {
+     "id": "SolNode57",
+     "name": "Sao",
+     "type": "사보타주",
+     "lv": [
+      29,
+      31
+     ]
+    },
+    {
+     "id": "SolNode84",
+     "name": "Nereid",
+     "type": "첩보",
+     "lv": [
+      30,
+      32
+     ]
+    },
+    {
+     "id": "SolNode127",
+     "name": "Psamathe",
+     "type": "암살 (보스)",
+     "lv": [
+      30,
+      32
+     ]
+    },
+    {
+     "id": "ClanNode21",
+     "name": "Kelashin",
+     "type": "생존",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "ClanNode20",
+     "name": "Yursa",
+     "type": "망명",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "NeptuneToPlutoJunction",
+     "name": "명왕성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pluto",
+   "name": "명왕성",
+   "nodes": [
+    {
+     "id": "SolNode76",
+     "name": "Hydra",
+     "type": "생포",
+     "lv": [
+      30,
+      34
+     ]
+    },
+    {
+     "id": "SolNode38",
+     "name": "Minthe",
+     "type": "기동 방어",
+     "lv": [
+      30,
+      34
+     ]
+    },
+    {
+     "id": "SolNode43",
+     "name": "Cerberus",
+     "type": "요격",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode72",
+     "name": "Outer Terminus",
+     "type": "방어",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode81",
+     "name": "Palus",
+     "type": "생존",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode21",
+     "name": "Narcissus",
+     "type": "섬멸",
+     "lv": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "SolNode102",
+     "name": "Oceanum",
+     "type": "첩보",
+     "lv": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "SolNode4",
+     "name": "Acheron",
+     "type": "섬멸",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode56",
+     "name": "Cypress",
+     "type": "사보타주",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode48",
+     "name": "Regna",
+     "type": "구출",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode51",
+     "name": "Hades",
+     "type": "암살 (보스)",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "ClanNode25",
+     "name": "Hieracon",
+     "type": "발굴",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "ClanNode24",
+     "name": "Sechura",
+     "type": "방어",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "PlutoToErisJunction",
+     "name": "에리스 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eris",
+   "name": "에리스",
+   "nodes": [
+    {
+     "id": "SolNode175",
+     "name": "Naeglar",
+     "type": "사보타주",
+     "lv": [
+      30,
+      34
+     ]
+    },
+    {
+     "id": "SolNode164",
+     "name": "Kala-azar",
+     "type": "방어",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode166",
+     "name": "Nimus",
+     "type": "생존",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode172",
+     "name": "Xini",
+     "type": "요격",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode153",
+     "name": "Brugia",
+     "type": "구출",
+     "lv": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "SolNode162",
+     "name": "Isos",
+     "type": "생포",
+     "lv": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "SolNode167",
+     "name": "Oestrus",
+     "type": "감염체 회수",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode171",
+     "name": "Saxis",
+     "type": "섬멸",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode173",
+     "name": "Solium",
+     "type": "기동 방어",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "ClanNode18",
+     "name": "Akkad",
+     "type": "방어",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "ClanNode19",
+     "name": "Zabala",
+     "type": "생존",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "ErisToSednaJunction",
+     "name": "세드나 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sedna",
+   "name": "세드나",
+   "nodes": [
+    {
+     "id": "SolNode189",
+     "name": "Naga",
+     "type": "구출",
+     "lv": [
+      30,
+      34
+     ]
+    },
+    {
+     "id": "SolNode185",
+     "name": "Berehynia",
+     "type": "요격",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode195",
+     "name": "Hydron",
+     "type": "방어",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode187",
+     "name": "Selkie",
+     "type": "생존",
+     "lv": [
+      30,
+      40
+     ]
+    },
+    {
+     "id": "SolNode181",
+     "name": "Adaro",
+     "type": "섬멸",
+     "lv": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "SolNode184",
+     "name": "Rusalka",
+     "type": "사보타주",
+     "lv": [
+      32,
+      36
+     ]
+    },
+    {
+     "id": "SolNode196",
+     "name": "Charybdis",
+     "type": "기동 방어",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode177",
+     "name": "Kappa",
+     "type": "교란",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode191",
+     "name": "Marid",
+     "type": "하이재킹",
+     "lv": [
+      34,
+      38
+     ]
+    },
+    {
+     "id": "SolNode188",
+     "name": "Kelpie",
+     "type": "첩보",
+     "lv": [
+      35,
+      40
+     ]
+    },
+    {
+     "id": "SolNode193",
+     "name": "Merrow",
+     "type": "암살 (보스)",
+     "lv": [
+      35,
+      40
+     ]
+    },
+    {
+     "id": "ClanNode14",
+     "name": "Amarna",
+     "type": "생존",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "ClanNode15",
+     "name": "Sangeru",
+     "type": "방어",
+     "lv": [
+      35,
+      45
+     ]
+    },
+    {
+     "id": "SolNode190",
+     "name": "Nakki",
+     "type": "아레나",
+     "lv": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "SolNode199",
+     "name": "Yam",
+     "type": "아레나",
+     "lv": [
+      60,
+      60
+     ]
+    },
+    {
+     "id": "SolNode183",
+     "name": "Vodyanoi",
+     "type": "아레나",
+     "lv": [
+      85,
+      85
+     ]
+    }
+   ]
+  },
+  {
+   "id": "void",
+   "name": "보이드",
+   "nodes": [
+    {
+     "id": "SolNode401",
+     "name": "Hepit",
+     "type": "생포",
+     "lv": [
+      10,
+      15
+     ]
+    },
+    {
+     "id": "SolNode402",
+     "name": "Taranis",
+     "type": "방어",
+     "lv": [
+      10,
+      15
+     ]
+    },
+    {
+     "id": "SolNode400",
+     "name": "Teshub",
+     "type": "섬멸",
+     "lv": [
+      10,
+      15
+     ]
+    },
+    {
+     "id": "SolNode405",
+     "name": "Ani",
+     "type": "생존",
+     "lv": [
+      20,
+      25
+     ]
+    },
+    {
+     "id": "SolNode404",
+     "name": "Stribog",
+     "type": "사보타주",
+     "lv": [
+      20,
+      25
+     ]
+    },
+    {
+     "id": "SolNode403",
+     "name": "Tiwaz",
+     "type": "기동 방어",
+     "lv": [
+      20,
+      25
+     ]
+    },
+    {
+     "id": "SolNode408",
+     "name": "Belenus",
+     "type": "방어",
+     "lv": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "SolNode407",
+     "name": "Oxomoco",
+     "type": "섬멸",
+     "lv": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "SolNode406",
+     "name": "Ukko",
+     "type": "생포",
+     "lv": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "SolNode410",
+     "name": "Aten",
+     "type": "기동 방어",
+     "lv": [
+      40,
+      45
+     ]
+    },
+    {
+     "id": "SolNode411",
+     "name": "Marduk",
+     "type": "사보타주",
+     "lv": [
+      40,
+      45
+     ]
+    },
+    {
+     "id": "SolNode412",
+     "name": "Mithra",
+     "type": "요격",
+     "lv": [
+      40,
+      45
+     ]
+    },
+    {
+     "id": "SolNode409",
+     "name": "Mot",
+     "type": "생존",
+     "lv": [
+      40,
+      45
+     ]
+    }
+   ]
+  },
+  {
+   "id": "deimos",
+   "name": "데이모스",
+   "nodes": [
+    {
+     "id": "SolNode706",
+     "name": "Horend",
+     "type": "생포",
+     "lv": [
+      12,
+      14
+     ]
+    },
+    {
+     "id": "SolNode708",
+     "name": "Phlegyas",
+     "type": "섬멸",
+     "lv": [
+      13,
+      15
+     ]
+    },
+    {
+     "id": "SolNode710",
+     "name": "Formido",
+     "type": "사보타주",
+     "lv": [
+      14,
+      16
+     ]
+    },
+    {
+     "id": "SolNode709",
+     "name": "Dirus",
+     "type": "기동 방어",
+     "lv": [
+      15,
+      17
+     ]
+    },
+    {
+     "id": "SolNode707",
+     "name": "Hyf",
+     "type": "방어",
+     "lv": [
+      15,
+      20
+     ]
+    },
+    {
+     "id": "SolNode712",
+     "name": "Magnacidium",
+     "type": "암살 (보스)",
+     "lv": [
+      20,
+      25
+     ]
+    },
+    {
+     "id": "SolNode229",
+     "name": "Cambion Drift",
+     "type": "오픈 월드",
+     "lv": [
+      20,
+      35
+     ]
+    },
+    {
+     "id": "SolNode711",
+     "name": "Terrorem",
+     "type": "생존",
+     "lv": [
+      25,
+      35
+     ]
+    },
+    {
+     "id": "SolNode713",
+     "name": "Exequias",
+     "type": "암살 (보스)",
+     "lv": [
+      30,
+      35
+     ]
+    },
+    {
+     "id": "CeresToJupiterJunction",
+     "name": "목성 교차점",
+     "type": "교차점",
+     "lv": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lua",
+   "name": "루아",
+   "nodes": [
+    {
+     "id": "SolNode304",
+     "name": "Copernicus",
+     "type": "생포",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode301",
+     "name": "Grimaldi",
+     "type": "기동 방어",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode306",
+     "name": "Pavlov",
+     "type": "첩보",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode300",
+     "name": "Plato",
+     "type": "섬멸",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode305",
+     "name": "Stöfler",
+     "type": "방어",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode302",
+     "name": "Tycho",
+     "type": "생존",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode309",
+     "name": "Yuvarium",
+     "type": "생존",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode307",
+     "name": "Zeipel",
+     "type": "구출",
+     "lv": [
+      25,
+      30
+     ]
+    },
+    {
+     "id": "SolNode308",
+     "name": "Apollo",
+     "type": "교란",
+     "lv": [
+      35,
+      40
+     ]
+    },
+    {
+     "id": "SolNode310",
+     "name": "Circulus",
+     "type": "생존",
+     "lv": [
+      80,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kuva-fortress",
+   "name": "쿠바 요새",
+   "nodes": [
+    {
+     "id": "SolNode746",
+     "name": "Dakata",
+     "type": "섬멸",
+     "lv": [
+      28,
+      30
+     ]
+    },
+    {
+     "id": "SolNode741",
+     "name": "Koro",
+     "type": "강습",
+     "lv": [
+      29,
+      31
+     ]
+    },
+    {
+     "id": "SolNode742",
+     "name": "Nabuk",
+     "type": "방어",
+     "lv": [
+      30,
+      32
+     ]
+    },
+    {
+     "id": "SolNode743",
+     "name": "Rotuma",
+     "type": "기동 방어",
+     "lv": [
+      30,
+      32
+     ]
+    },
+    {
+     "id": "SolNode748",
+     "name": "Garus",
+     "type": "구출",
+     "lv": [
+      31,
+      33
+     ]
+    },
+    {
+     "id": "SolNode747",
+     "name": "Pago",
+     "type": "첩보",
+     "lv": [
+      31,
+      33
+     ]
+    },
+    {
+     "id": "SolNode744",
+     "name": "Taveuni",
+     "type": "생존",
+     "lv": [
+      32,
+      37
+     ]
+    },
+    {
+     "id": "SolNode745",
+     "name": "Tamu",
+     "type": "교란",
+     "lv": [
+      35,
+      40
+     ]
+    }
+   ]
+  }
+ ]
+}

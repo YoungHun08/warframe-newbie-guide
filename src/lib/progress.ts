@@ -49,7 +49,8 @@ export interface SavedProfile {
   applyRank?: boolean;
   /** 장비 경험치 요약: 장비 경로와 경험치만 */
   xp?: { u: string; xp: number }[];
-  missions?: { completed: number; steelPath: number; junctions: string[] };
+  /** nodes: 완료한 노드 id (강철의 길 준비 화면용). 예전에 저장한 기록에는 없다. */
+  missions?: { completed: number; steelPath: number; junctions: string[]; nodes?: string[] };
   /** 여기서 직접 확인한 퀘스트의 저장 키 (퀘스트 화면의 questKey) */
   quests: string[];
 }
@@ -72,6 +73,7 @@ function cleanProfile(raw: unknown): SavedProfile | null {
   const m = o.missions as Record<string, unknown> | undefined;
   if (m && isNum(m.completed) && isNum(m.steelPath) && Array.isArray(m.junctions)) {
     p.missions = { completed: m.completed as number, steelPath: m.steelPath as number, junctions: m.junctions.filter((j) => typeof j === "string") };
+    if (Array.isArray(m.nodes)) p.missions.nodes = [...new Set(m.nodes.filter((n): n is string => typeof n === "string"))];
   }
   if (Array.isArray(o.quests)) p.quests = [...new Set(o.quests.filter((q): q is string => typeof q === "string"))];
   return p;
@@ -154,6 +156,32 @@ export function setDone(id: string, done: boolean): boolean {
     }
   }
   return ok;
+}
+
+/** 강철의 길 준비: 완료한 노드 id. 직접 체크한 것과 '내 진행도'에서 불러온 것을 합친다. */
+export function doneNodes(): Set<string> {
+  const manual = Object.entries(read()).flatMap(([k, v]) => (v && k.startsWith("node:") ? [k.slice(5)] : []));
+  return new Set([...manual, ...(getProfile()?.missions?.nodes ?? [])]);
+}
+
+/** 노드 여러 개를 한 번에 체크·해제한다. 해제하면 불러온 기록에서도 지운다. 저장에 실패하면 원래대로 두고 false. */
+export function setNodesDone(ids: string[], done: boolean): boolean {
+  const before = JSON.stringify(read());
+  const p = read();
+  for (const id of ids) {
+    if (done) p[`node:${id}`] = true;
+    else delete p[`node:${id}`];
+  }
+  if (!setItem(KEY, JSON.stringify(p))) return false;
+  const prof = getProfile();
+  if (!done && prof?.missions?.nodes?.some((n) => ids.includes(n))) {
+    prof.missions.nodes = prof.missions.nodes.filter((n) => !ids.includes(n));
+    if (!setItem(PROFILE_KEY, JSON.stringify(prof))) {
+      setItem(KEY, before);
+      return false;
+    }
+  }
+  return true;
 }
 
 export const countDone = (ids: string[]) => ids.filter(isDone).length;

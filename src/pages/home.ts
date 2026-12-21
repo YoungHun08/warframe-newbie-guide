@@ -83,6 +83,12 @@ export function renderHome(root: HTMLElement) {
         <span><b>무기 성장 가이드</b><small>내 랭크 MR ${mr} · 지금 쓸 수 있는 추천 무기 ${ranks.filter(rank => rank <= mr).length}개</small>
         <em>언제 바꾸고 뭘 쓰면 좋은지 한눈에 볼 수 있어요.</em></span>
         <i>→</i>
+      </a>
+      <a class="card quest-link" href="#nodes">
+        ${icon("star", "big")}
+        <span><b>강철의 길 준비</b><small>별자리 지도를 거의 다 깨면 열리는 어려운 모드</small>
+        <em>깨야 할 노드를 행성별로 체크할 수 있어요.</em></span>
+        <i>→</i>
       </a>`;
     root.querySelectorAll<HTMLButtonElement>(".step-toggle").forEach((button) => {
       const body = root.querySelector<HTMLElement>("#" + button.getAttribute("aria-controls"))!;

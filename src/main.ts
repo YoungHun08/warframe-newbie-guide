@@ -37,6 +37,11 @@ async function route() {
         if (page.isConnected) m.renderWeapons(page);
         return;
       }
+      case "nodes": {
+        const m = await import("./pages/nodes");
+        if (page.isConnected) m.renderNodes(page);
+        return;
+      }
       case "profile": {
         const m = await import("./pages/profile");
         if (page.isConnected) leave = m.renderProfile(page);
