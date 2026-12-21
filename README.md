@@ -6,7 +6,7 @@
 - **공략 찾기:** 커뮤니티 공략 1,100여 개를 검색/분류별로 보기, 2년 넘은 글 표시
 - **워프레임:** 워프레임별 부품 획득처와 모딩글
 - **팔기 전에 확인:** 재료로 쓰이는 무기, 지금 파밍 가능한/단종 예정 프라임, 시세(warframe.market) 바로가기
-- **지금 게임 현황:** 바로 키티어, 오픈 월드 시간, 침공, 알럿, 보이드 균열, 강철의 길 보상 (warframestat.us)
+- **지금 게임 현황:** 바로 키티어, 오픈 월드 시간, 침공, 알럿, 보이드 균열, 강철의 길 보상 (tenno.tools, 안 되면 warframestat.us)
 - **강철의 길 준비 (`#nodes`):** 강철의 길을 여는 조건과 깨야 하는 노드 251곳을 행성별로 체크. 내 진행도에서 미션 기록을 저장하면 깬 노드가 자동으로 체크됨. 계정 ID를 기억해 두면 이 화면에서 공식 프로필을 복사해 와 버튼 한 번으로 다시 체크
 - **내 진행도 (`#profile`, PC 전용):** 내 워프레임 계정 ID로 공개 프로필을 불러와서 마스터리 랭크, 장비 경험치, 미션·교차점 기록을 보고, 완료로 추정되는 퀘스트를 직접 확인해 퀘스트 순서·무기 성장 화면에 반영 (아래 설명)
 - 워프레임 상세: 게임 내 한국어 설명, 어빌리티, 능력치, 부품 드랍 확률 ([WFCD warframe-items](https://github.com/WFCD/warframe-items), MIT) — `node scripts/build-frames.mjs` 로 갱신
@@ -61,7 +61,9 @@ npm run build:single # dist-single/index.html 하나로 빌드 (더블클릭으�
 | `src/data/nodes.json` 강철의 길에 필요한 노드 | [공식 위키](https://wiki.warframe.com/w/The_Steel_Path) 미션 데이터 | `scripts/build-nodes.py` 위쪽 설명 참고 |
 | `src/data/weapons-official.json` 무기 성장 화면의 무기 정보 (MR, 능력치, 설명) | [@wfcd/items](https://github.com/WFCD/warframe-items) 1.1276.59 | 아래 무기 데이터 |
 | `src/data/profile-items.json` 내 진행도의 장비 이름 | [@wfcd/items](https://github.com/WFCD/warframe-items) 1.1276.59 | 위 '장비 이름표 갱신' |
-| 실시간 현황 | warframestat.us API | 브라우저에서 바로 조회 |
+| 실시간 현황 (웹) | tenno.tools API, 예비로 warframestat.us API | 브라우저에서 바로 조회 |
+| 실시간 현황 (데스크톱) | 게임사 공개 정보(`api.warframe.com/cdn/worldState.php`), 예비로 위의 두 곳 | 앱에서 바로 조회. 게임사 주소는 CORS를 허용하지 않아 웹에서는 못 씀 |
+| `src/data/worldstate-names.json` 게임사 정보의 지역·보상 이름표 | [WFCD warframe-worldstate-data](https://github.com/WFCD/warframe-worldstate-data) (MIT) | `node scripts/build-worldstate-names.mjs` |
 
 무기 데이터 (`src/content/weapon-guide.ts`에 나오는 무기만 뽑음, Node 22.18+):
 

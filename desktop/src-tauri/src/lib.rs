@@ -1,7 +1,7 @@
 //! Warframe 뉴비 알림 앱 - 네이티브 쪽 코드.
 //!
 //! 이 앱은 게임 메모리, 게임 파일, 게임 로그를 읽지 않고 키 입력도 자동화하지 않는다.
-//! 모든 데이터는 공개 웹 API(warframestat.us, warframe.market)에서 가져온다.
+//! 모든 데이터는 게임사 공개 정보와 공개 웹 API(tenno.tools, warframestat.us, warframe.market)에서 가져온다.
 //! Rust 쪽은 트레이 아이콘, 창 숨기기/보이기, 플러그인 등록만 담당하고
 //! 실제 조회/알림 로직은 TypeScript(src/)에 있다.
 

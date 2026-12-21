@@ -1,5 +1,5 @@
 // 데스크톱 앱(desktop/)도 이 파일을 그대로 가져다 쓴다. 바꿀 때는 desktop 테스트도 함께 돌려 주세요.
-// warframestat.us 월드 상태 API의 필요한 부분만 정의한 타입과 조회 함수.
+// 월드 상태에서 필요한 부분만 정의한 타입과, 예비로 쓰는 warframestat.us 조회 함수. 받는 순서는 sources.ts에서 정한다.
 // 문서: https://docs.warframestat.us
 
 export interface CountedItem {
@@ -71,7 +71,7 @@ export interface WorldState {
   steelPath?: { currentReward?: { name: string; cost: number }; expiry: string };
 }
 
-type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
+export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 /** 오류 응답이나 모양이 다른 응답을 '진행 중인 것이 없다'로 보여 주지 않게 거른다. */
 export function checkWorldState(v: unknown): WorldState {

@@ -1,7 +1,7 @@
 export type CycleWorld = "cetus" | "vallis" | "cambion";
 
 export interface Settings {
-  /** 월드 상태 조회 간격(분). API 캐시가 2분이라 2분보다 짧게 해도 의미가 없다. */
+  /** 월드 상태 조회 간격(분). 게임사 정보가 1분쯤마다 바뀌어서 1분보다 짧게 해도 의미가 없다. */
   pollMinutes: number;
   /** 침공/알럿 보상에서 찾을 단어 (영어, 대소문자 무시, 부분 일치). */
   watchItems: string[];
@@ -37,7 +37,7 @@ export const NEWBIE_WATCH_PRESET = [
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
-  pollMinutes: 3,
+  pollMinutes: 2,
   watchItems: [...NEWBIE_WATCH_PRESET],
   invasions: true,
   alerts: true,
@@ -59,6 +59,6 @@ export function mergeSettings(saved: Partial<Settings> | null | undefined): Sett
     ...saved,
     cycles: { ...d.cycles, ...(saved.cycles ?? {}) },
     fissures: { ...d.fissures, ...(saved.fissures ?? {}) },
-    pollMinutes: Math.max(2, Number(saved.pollMinutes ?? d.pollMinutes) || d.pollMinutes),
+    pollMinutes: Math.max(1, Number(saved.pollMinutes ?? d.pollMinutes) || d.pollMinutes),
   };
 }

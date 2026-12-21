@@ -1,8 +1,9 @@
 import { left, duration } from "../lib/format";
-// 지금 게임 현황: warframestat.us 월드 상태 API (브라우저에서 바로 호출 가능).
+// 지금 게임 현황: tenno.tools에서 받고, 안 되면 warframestat.us에서 받는다 (둘 다 브라우저에서 바로 호출 가능).
 import { itemKo } from "../lib/items";
 import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
-import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "../lib/worldstate";
+import { fetchLatest, tennoTools, warframeStat } from "../lib/sources";
+import { dataAge, isOver, rewardNames, type WorldState } from "../lib/worldstate";
 import { icon } from "../icons";
 import { latestOnly } from "../lib/latest";
 import { $, esc } from "../ui";
@@ -57,7 +58,7 @@ export function renderLive(root: HTMLElement): () => void {
     <p id="status" class="muted">불러오는 중...</p>
     <p id="stale" class="note warn" hidden></p>
     <div id="live-error" class="row pf-msg error" hidden><span role="alert"></span><button type="button" class="btn ghost" id="retry">다시 시도</button></div>
-    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 남은 시간은 1분마다 다시 계산하고, 정보는 5분마다 새로 불러와요. PC 서버 정보예요.</p>
+    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 남은 시간은 1분마다 다시 계산하고, 정보는 2분마다 새로 불러와요. PC 서버 정보예요. 출처: <a href="https://tenno.tools" target="_blank" rel="noreferrer">tenno.tools</a>, warframestat.us</p>
     <div class="grid" id="live"></div>`;
   const errorBox = $("#live-error", root);
   const retry = $<HTMLButtonElement>("#retry", root);
@@ -70,7 +71,7 @@ export function renderLive(root: HTMLElement): () => void {
     const req = requests.start();
     retry.disabled = true;
     try {
-      const next = await fetchWorldState((u, i) => fetch(u, { ...i, signal: req.signal }));
+      const next = await fetchLatest((u, i) => fetch(u, { ...i, signal: req.signal }), [tennoTools, warframeStat]);
       if (!req.isCurrent()) return;
       const prev = ws;
       ws = next;
@@ -145,7 +146,7 @@ export function renderLive(root: HTMLElement): () => void {
   timer = window.setInterval(() => {
     if (!document.body.contains(root) || !root.querySelector("#live")) return clearInterval(timer);
     ticks++;
-    if (ticks % 5 === 0) void load();
+    if (ticks % 2 === 0) void load();
     else draw();
   }, 60_000);
   void load();

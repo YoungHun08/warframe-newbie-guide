@@ -23,6 +23,7 @@ const ITEM_KO: Record<string, string> = {
   "Ayatan Amber Star": "아야탄 앰버 스타",
   "Endo": "엔도",
   "Kuva": "쿠바",
+  "Umbra Forma": "엄브라 포르마",
   "Umbra Forma Blueprint": "엄브라 포르마 설계도",
 };
 
@@ -51,6 +52,8 @@ const MISSION_KO: Record<string, string> = {
   Defection: "망명",
   Hijack: "하이재킹",
   Assault: "강습",
+  Assassination: "암살",
+  Convoy: "호송",
   Alchemy: "연금술",
   "Void Cascade": "보이드 캐스케이드",
   "Void Flood": "보이드 홍수",

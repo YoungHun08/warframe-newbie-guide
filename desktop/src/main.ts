@@ -14,7 +14,9 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { singleFlight } from "./lib/single-flight";
 import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
-import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "@web/lib/worldstate";
+import { fromOfficial, OFFICIAL_URL } from "@web/lib/official";
+import { fetchLatest, source, tennoTools, warframeStat } from "@web/lib/sources";
+import { dataAge, isOver, rewardNames, type WorldState } from "@web/lib/worldstate";
 import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "@web/lib/names";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -70,10 +72,13 @@ async function notify(n: Pick<AlertNotice, "title" | "body">, allowed?: boolean)
 
 // ---------- 조회 ----------
 
+/** 게임사가 공개하는 정보를 먼저 쓰고, 안 되면 커뮤니티 서비스에서 받는다. */
+const SOURCES = [source(OFFICIAL_URL, fromOfficial, { "User-Agent": "wf-newbie-alert/0.1 (desktop app)" }), tennoTools, warframeStat];
+
 const poll = singleFlight(async () => {
   const err = $("#error");
   try {
-    const ws = await fetchWorldState(fetch);
+    const ws = await fetchLatest(fetch, SOURCES);
     const now = Date.now();
     const allowed = await ensurePermission();
     // 실제로 보낸 알림만 '보냄'으로 기록된다.
@@ -208,7 +213,7 @@ function readForm(): Settings {
   const num = (n: string, d: number) => (Number.isFinite(+el(n).value) ? +el(n).value : d);
   const list = (v: string, sep: RegExp) => v.split(sep).map((x) => x.trim()).filter(Boolean);
   return mergeSettings({
-    pollMinutes: num("pollMinutes", 3),
+    pollMinutes: num("pollMinutes", DEFAULT_SETTINGS.pollMinutes),
     autostart: el("autostart").checked,
     priceShortcut: el("priceShortcut").value.trim() || DEFAULT_SETTINGS.priceShortcut,
     invasions: el("invasions").checked,
