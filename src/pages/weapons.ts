@@ -101,9 +101,11 @@ function stageHtml(s: (typeof STAGES)[number], i: number): string {
       </div>
       <p class="w-where">${icon("planet")}<span>${esc(s.where)}</span></p>
       <p class="muted">${esc(s.note)}</p>
+      <details class="w-picks"><summary>추천 무기 ${SLOTS.reduce((n, x) => n + s.picks[x.id].length, 0)}개</summary>
       <div class="w-cols">${SLOTS.map(
         (slot) => `<div class="w-col"><h4>${icon(slot.icon)}${slot.label}</h4>${s.picks[slot.id].map((p) => card(p)).join("")}</div>`,
       ).join("")}</div>
+      </details>
     </div>
   </section>`;
 }
@@ -125,6 +127,7 @@ export function renderWeapons(root: HTMLElement) {
   };
   let slotFilter: Slot | "all" = "all";
   let onlyMine = false;
+  let openStage = "";
   const guides = RELATED_GUIDES.map((t) => findGuide(t)).filter((g): g is Guide => !!g);
 
   root.innerHTML = `
@@ -163,7 +166,7 @@ export function renderWeapons(root: HTMLElement) {
 
     <section class="w-sec" id="w-stage">
       <h2>랭크별 추천</h2>
-      <p class="muted">내 랭크에 맞는 단계가 금색으로 표시돼요. 잠긴 무기도 눌러서 정보를 볼 수 있어요.</p>
+      <p class="muted">내 랭크에 맞는 단계가 금색으로 표시되고 펼쳐져 있어요. 다른 단계도 눌러서 볼 수 있어요. 잠긴 무기도 눌러서 정보를 볼 수 있어요.</p>
       <div class="timeline w-timeline">${STAGES.map(stageHtml).join("")}</div>
     </section>
 
@@ -205,6 +208,11 @@ export function renderWeapons(root: HTMLElement) {
     root.querySelector("#w-next")!.textContent = String(c.next);
     const stage = stageForMr(mr);
     root.querySelectorAll<HTMLElement>(".w-stage-item").forEach((s) => s.classList.toggle("current", s.dataset.stage === stage));
+    // 내 단계만 펼친다. 같은 단계 안에서 랭크를 바꿀 때는 직접 펼치거나 접은 상태를 그대로 둔다.
+    if (stage !== openStage) {
+      openStage = stage;
+      root.querySelectorAll<HTMLElement>(".w-stage-item").forEach((s) => (s.querySelector<HTMLDetailsElement>(".w-picks")!.open = s.dataset.stage === stage));
+    }
     root.querySelectorAll<HTMLElement>(".w-card").forEach((c) => c.classList.toggle("locked", +c.dataset.mr! > mr));
     const from = root.querySelector<HTMLElement>("#w-from")!;
     const r = fromProfile();

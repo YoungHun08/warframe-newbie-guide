@@ -120,6 +120,16 @@ describe("weapon progression", () => {
     for (const [mr, id] of want) expect(stageForMr(mr), String(mr)).toBe(id);
   });
 
+  it("recommends only weapons usable within the stage's rank range, without repeats in a slot", () => {
+    const max: Record<string, number> = { s1: 3, s2: 7, s3: 12, s4: 30 };
+    for (const s of STAGES)
+      for (const [slot, list] of Object.entries(s.picks)) {
+        expect(list.length, `${s.id} ${slot}`).toBeGreaterThanOrEqual(4);
+        expect(new Set(list.map((p) => p.en)).size, `${s.id} ${slot}`).toBe(list.length);
+        for (const p of list) expect(weaponByName(p.en)!.mr, `${s.id} ${p.en}`).toBeLessThanOrEqual(max[s.id]);
+      }
+  });
+
   it("counts each weapon once even when listed in several places", () => {
     const unique = guideWeaponNames();
     expect(unique.length).toBeLessThan(listed.length); // 일부 무기는 두 곳 이상에 나온다
