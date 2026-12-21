@@ -73,17 +73,24 @@ export interface WorldState {
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
+/** 오류 응답이나 모양이 다른 응답을 '진행 중인 것이 없다'로 보여 주지 않게 거른다. */
+export function checkWorldState(v: unknown): WorldState {
+  const data = v as WorldState;
+  if (!data || typeof data !== "object" || !Number.isFinite(Date.parse(data.timestamp))) throw new Error("월드 상태 응답이 예상과 달라요");
+  for (const key of ["alerts", "invasions", "fissures"] as const) {
+    data[key] ??= [];
+    if (!Array.isArray(data[key])) throw new Error(`월드 상태의 ${key} 항목이 예상과 달라요`);
+  }
+  return data;
+}
+
 /** 이 API는 콘솔 주소로 물어도 모두 PC 데이터로 넘겨줘서, 플랫폼을 고르지 않는다. */
 export async function fetchWorldState(fetchFn: FetchLike): Promise<WorldState> {
   const res = await fetchFn(`https://api.warframestat.us/pc/?language=en`, {
     headers: { Accept: "application/json", "User-Agent": "wf-newbie-alert/0.1 (desktop app)" },
   });
   if (!res.ok) throw new Error(`월드 상태 조회 실패 (HTTP ${res.status})`);
-  const data = (await res.json()) as WorldState;
-  data.alerts ??= [];
-  data.invasions ??= [];
-  data.fissures ??= [];
-  return data;
+  return checkWorldState(await res.json());
 }
 
 /** 이만큼 지난 데이터는 '오래됐다'고 알린다. API가 보통 몇 분마다 갱신된다. */

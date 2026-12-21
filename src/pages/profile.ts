@@ -170,9 +170,21 @@ export function renderProfile(root: HTMLElement): () => void {
   const drawSaved = () => {
     root.innerHTML = savedHtml();
     const p = getProfile()!;
+    const shown = savedState();
+    // 다른 탭에서 바뀐 기록을 모르고 지우지 않게, 바뀌었으면 새 기록을 보여 주고 다시 묻는다.
+    const changed = () => {
+      if (savedState() === shown) return false;
+      go(getProfile() ? "saved" : "form");
+      const note = document.createElement("p");
+      note.setAttribute("role", "alert");
+      root.querySelector("h1")?.after(note);
+      showMsg(note, "다른 탭에서 저장된 기록이 바뀌어서 아무것도 지우지 않았어요. 지금 저장된 기록을 확인해 주세요.");
+      return true;
+    };
     bindSearch(root, xpRows((p.xp ?? []).map((x) => ({ path: x.u, xp: x.xp }))).filter((r) => r.item));
     root.querySelector("#pf-again")!.addEventListener("click", () => go("form"));
     root.querySelector("#pf-forget")?.addEventListener("click", () => {
+      if (changed()) return;
       if (!forgetId()) return showMsg(root.querySelector("#pf-forget-msg"), errorMessage("storage"));
       go("saved");
     });
@@ -183,6 +195,7 @@ export function renderProfile(root: HTMLElement): () => void {
     });
     root.querySelector("#pf-clear-no")!.addEventListener("click", () => (box.hidden = true));
     root.querySelector("#pf-clear-yes")!.addEventListener("click", () => {
+      if (changed()) return;
       if (!clearProfile()) return showMsg(root.querySelector("#pf-clear-msg"), errorMessage("storage"));
       go("form");
     });

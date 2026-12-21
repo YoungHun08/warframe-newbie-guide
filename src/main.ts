@@ -1,6 +1,7 @@
 import { navigation } from "./navigation";
 import "./style.css";
 import { renderHome } from "./pages/home";
+import { focusOn } from "./ui";
 
 const markPage = navigation(document.querySelector("#nav")!);
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -83,7 +84,12 @@ document.addEventListener("load", (event) => {
 }, true);
 
 window.addEventListener("hashchange", () => {
-  route();
+  const moved = route();
   window.scrollTo(0, 0);
+  const page = app.firstElementChild;
+  void moved.then(() => {
+    // 그사이 다른 화면으로 갔거나 새 화면에서 이미 무언가를 누르고 있으면 그대로 둔다.
+    if (page?.isConnected && !page.contains(document.activeElement)) focusOn(page.querySelector("h1"));
+  });
 });
 route();

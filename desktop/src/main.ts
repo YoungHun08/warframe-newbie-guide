@@ -56,8 +56,6 @@ const poll = singleFlight(async () => {
   const err = $("#error");
   try {
     const ws = await fetchWorldState(fetch);
-    lastState = ws;
-    err.hidden = true;
     const now = Date.now();
     // 권한은 보낼 알림이 있을 때 한 번만 확인한다. 실제로 보낸 알림만 '보냄'으로 기록된다.
     let allowed: boolean | undefined;
@@ -69,8 +67,10 @@ const poll = singleFlight(async () => {
     await store.save();
     $("#last-check").textContent = `마지막 조회: ${timeFmt.format(new Date())} · ${settings.pollMinutes}분마다 자동 조회`;
     render(ws);
+    lastState = ws;
+    err.hidden = true;
   } catch (e) {
-    err.textContent = `조회에 실패했어요. 인터넷 연결을 확인해 주세요. (${e instanceof Error ? e.message : e})`;
+    err.textContent = `조회에 실패했어요. 인터넷 연결을 확인하거나 잠시 뒤 다시 시도해 주세요. (${e instanceof Error ? e.message : e})`;
     err.hidden = false;
   }
 });
@@ -151,7 +151,7 @@ function render(ws: WorldState) {
   );
   $("#fissures").innerHTML =
     fis
-      .map((x) => li(`${esc(tierKo(x.tier))} ${esc(missionKo(x.missionType))} — ${esc(x.node)}${x.isHard ? " (스틸 패스)" : ""} <span class="muted">(${left(x.expiry)})</span>`))
+      .map((x) => li(`${esc(tierKo(x.tier))} ${esc(missionKo(x.missionType))} — ${esc(x.node)}${x.isHard ? " (강철의 길)" : ""} <span class="muted">(${left(x.expiry)})</span>`))
       .join("") || li("조건에 맞는 균열이 없어요.", "muted");
 
   renderLog();

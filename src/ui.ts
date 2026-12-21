@@ -8,6 +8,13 @@ import { isOld } from "./lib/guide-date";
 import type { Guide } from "./lib/guides";
 import { icon, imgUrl } from "./icons";
 
+/** 화면을 옮겼을 때 키보드·낭독기 위치도 새 제목으로 옮긴다. 스크롤은 건드리지 않는다. */
+export function focusOn(el: HTMLElement | null) {
+  if (!el) return;
+  el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+}
+
 /** 체크 기록을 저장하지 못했을 때 화면 맨 위에 알린다 (다시 그려도 사라지지 않게 그린 뒤에 부른다). */
 export function showSaveFailed(root: HTMLElement) {
   root.querySelector(".save-failed")?.remove();

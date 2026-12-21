@@ -20,7 +20,7 @@ import { rankLabel } from "../lib/profile";
 import { fmtXp, weaponPaths } from "../lib/profile-items";
 import { STAT_MAX, stageForMr, weaponByName, weaponCounts, type Weapon } from "../lib/weapons";
 import { icon } from "../icons";
-import { esc, guideLi, pic, showSaveFailed } from "../ui";
+import { esc, focusOn, guideLi, pic, showSaveFailed } from "../ui";
 
 const SLOTS: { id: Slot; label: string; icon: string }[] = [
   { id: "primary", label: "주무기", icon: "rifle" },
@@ -255,6 +255,7 @@ export function renderWeapons(root: HTMLElement) {
       e.preventDefault();
       const target = root.querySelector<HTMLElement>(a.getAttribute("href")!);
       if (!target) return;
+      focusOn(target.querySelector<HTMLElement>("h2") ?? target);
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }),
   );

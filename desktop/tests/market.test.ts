@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchItems, summarize, type Order } from "../src/lib/market";
+import { polite, searchItems, summarize, tradeMedian, type Order } from "../src/lib/market";
 
 const items = [
   { slug: "ash_prime_set", en: "Ash Prime Set", ko: "애쉬 프라임 세트" },
@@ -28,4 +28,26 @@ describe("summarize", () => {
     const bad = { ...o(1, "ingame"), platinum: "<img src=x>" as unknown as number };
     expect(summarize([bad, o(9, "ingame")]).sellers.map((x) => x.platinum)).toEqual([9]);
   });
+});
+
+it("거래량이 많은 시간대를 그만큼 세어 중앙값을 구한다", () => {
+  expect(tradeMedian([{ median: 90, volume: 1 }, { median: 5, volume: 101 }, { median: 100, volume: 1 }])).toBe(5);
+  expect(tradeMedian([])).toBeUndefined();
+});
+
+it("요청 간격을 지키고, 기다리다 취소된 요청은 보내지 않는다", async () => {
+  const sent: { url: string; at: number }[] = [];
+  const f = async (url: string) => {
+    sent.push({ url, at: Date.now() });
+    return new Response("{}");
+  };
+  const ctl = new AbortController();
+  const a = polite(f, "a");
+  const b = polite(f, "b", { signal: ctl.signal });
+  const c = polite(f, "c");
+  ctl.abort();
+  await expect(b).rejects.toThrow();
+  await Promise.all([a, c]);
+  expect(sent.map((x) => x.url)).toEqual(["a", "c"]);
+  expect(sent[1].at - sent[0].at).toBeGreaterThanOrEqual(330);
 });

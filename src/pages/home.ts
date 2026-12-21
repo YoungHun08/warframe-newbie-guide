@@ -60,7 +60,7 @@ export function renderHome(root: HTMLElement) {
           <h1>처음 시작하는<br/>워프레임</h1>
           <p>6단계로 배우는 첫 모험</p>
           ${next ? `<a class="next-card" href="#${next.id}">${icon(next.icon, "big")}<span><small>다음 할 일 · STEP ${current + 1}</small><b>${esc(next.title.replace(/^\d+\.\s*/, ""))}</b></span></a>`
-            : `<div class="next-card">${icon("check", "big")}<span><small>로드맵 완료!</small><b>이제 스틸 패스와 원하는 콘텐츠를 즐겨보세요</b></span></div>`}
+            : `<div class="next-card">${icon("check", "big")}<span><small>로드맵 완료!</small><b>이제 원하는 콘텐츠를 즐기면서 강철의 길을 준비해 보세요</b></span></div>`}
         </div>
         <div class="hero-side">
           ${ring(countDone(stepIds), stepIds.length)}
@@ -103,6 +103,7 @@ export function renderHome(root: HTMLElement) {
         e.preventDefault();
         const step = root.querySelector(a.getAttribute("href")!);
         step?.querySelector<HTMLButtonElement>('.step-toggle[aria-expanded="false"]')?.click();
+        step?.querySelector<HTMLElement>(".step-toggle")?.focus({ preventScroll: true });
         step?.scrollIntoView({ behavior: "smooth", block: "start" });
       }),
     );

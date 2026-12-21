@@ -213,7 +213,7 @@ ol.quests ul.guides { margin-left: 26px; }
 .pic img:not(.loaded) { visibility: hidden; }
 .frame-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .frame-none { grid-column: 1 / -1; }
-h1:focus { outline: none; }
+h1:focus, h2[tabindex="-1"]:focus { outline: none; }
 .frame { padding: 0; overflow: hidden; text-align: center; }
 .frame .pic { aspect-ratio: 1 / 1.15; border-radius: 0; }
 .frame > span { display: block; padding: 8px 4px; font-weight: 600; }

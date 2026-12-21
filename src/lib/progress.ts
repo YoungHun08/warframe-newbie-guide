@@ -204,15 +204,19 @@ export function getMr(): number {
   return getManualMr();
 }
 
-/** 슬라이더로 직접 고른 랭크. 이후로는 직접 고른 값이 불러온 랭크보다 우선한다. */
-/** 저장에 실패하면 false. */
+/** 슬라이더로 직접 고른 랭크. 이후로는 직접 고른 값이 불러온 랭크보다 우선한다. 저장에 실패하면 원래대로 두고 false. */
 export function setMr(mr: number): boolean {
   const n = Math.min(30, Math.max(0, Math.round(Number(mr) || 0)));
-  let ok = setItem(MR_KEY, String(n));
+  const before = getItem(MR_KEY);
+  if (!setItem(MR_KEY, String(n))) return false;
   const p = getProfile();
   if (p?.applyRank) {
     p.applyRank = false;
-    ok = setItem(PROFILE_KEY, JSON.stringify(p)) && ok;
+    if (!setItem(PROFILE_KEY, JSON.stringify(p))) {
+      if (before === null) removeItem(MR_KEY);
+      else setItem(MR_KEY, before);
+      return false;
+    }
   }
-  return ok;
+  return true;
 }

@@ -101,3 +101,13 @@ describe("names", () => {
     expect(itemKo("Unknown Thing")).toBe("Unknown Thing");
   });
 });
+
+it("끝나는 시각이 잘못된 정보는 알리지 않는다", () => {
+  const s = mergeSettings({ fissures: { ...DEFAULT_SETTINGS.fissures, enabled: true, tiers: [] } });
+  const bad = ws({
+    alerts: [{ id: "x", expiry: "?", mission: { node: "N", type: "Capture", faction: "G", reward: reward("Orokin Reactor Blueprint") } }],
+    fissures: [{ id: "f", expiry: "?", node: "N", missionType: "Capture", enemy: "G", tier: "Lith", isStorm: false, isHard: false }],
+    voidTrader: { id: "b", activation: iso(1), expiry: "?", location: "R", inventory: [] },
+  });
+  expect(evaluate(bad, s, NOW)).toEqual([]);
+});

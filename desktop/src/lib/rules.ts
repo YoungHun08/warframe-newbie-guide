@@ -2,7 +2,7 @@
 
 import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "@web/lib/names";
 import type { CycleWorld, Settings } from "./settings";
-import { rewardNames, type Cycle, type WorldState } from "@web/lib/worldstate";
+import { isOver, rewardNames, type Cycle, type WorldState } from "@web/lib/worldstate";
 
 export interface AlertNotice {
   /** 같은 알림을 두 번 보내지 않기 위한 고유 키. */
@@ -52,7 +52,7 @@ export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[
   if (s.alerts) {
     for (const a of ws.alerts) {
       const exp = Date.parse(a.expiry);
-      if (exp <= now) continue;
+      if (isOver(a.expiry, now)) continue;
       for (const name of rewardNames(a.mission.reward)) {
         if (!matches(name, s.watchItems)) continue;
         out.push({
@@ -112,7 +112,7 @@ export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[
     const f = s.fissures;
     for (const fis of ws.fissures) {
       const exp = Date.parse(fis.expiry);
-      if (fis.expired || exp <= now) continue;
+      if (fis.expired || isOver(fis.expiry, now)) continue;
       if (fis.isHard && !f.steelPath) continue;
       if (fis.isStorm && !f.storms) continue;
       if (f.tiers.length && !f.tiers.includes(fis.tier)) continue;
@@ -120,13 +120,14 @@ export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[
       out.push({
         id: `fis:${fis.id}`,
         title: `보이드 균열: ${tierKo(fis.tier)} ${missionKo(fis.missionType)}`,
-        body: `${fis.node}${fis.isHard ? " (스틸 패스)" : ""} - ${fmtMinutes(exp - now)} 남음`,
+        body: `${fis.node}${fis.isHard ? " (강철의 길)" : ""} - ${fmtMinutes(exp - now)} 남음`,
         expiresAt: exp,
       });
     }
   }
 
-  return out;
+  // 끝나는 시각을 모르는 알림은 '보냄'으로 기록할 수 없어서 조회할 때마다 다시 울린다. 보내지 않는다.
+  return out.filter((n) => Number.isFinite(n.expiresAt));
 }
 
 /** 보낸 알림 기록에서 만료된 것을 지운다. */

@@ -45,7 +45,8 @@ export function renderFrames(root: HTMLElement, index?: number) {
   const base = name.replace(/ 프라임$/, "");
   const src = SOURCES.find((f) => f.name === base);
   const all = GUIDES.filter((g) => g.tab === MOD_TAB && g.cat === base);
-  const wiki = all.find((g) => g.sub === "공식 위키")?.url ?? off?.wiki;
+  const sheetWiki = all.find((g) => g.sub === "공식 위키")?.url; // 시트에는 일반 버전 문서만 있다
+  const wiki = name === base ? (sheetWiki ?? off?.wiki) : (off?.wiki ?? sheetWiki);
   const builds = all.filter((g) => g.sub !== "공식 위키" && g.sub !== "주요 패치");
   const related = GUIDES.filter((g) => g.tab !== MOD_TAB && norm(g.title).includes(norm(base))).slice(0, 15);
   const primeIdx = FRAMES.indexOf(`${base} 프라임`);

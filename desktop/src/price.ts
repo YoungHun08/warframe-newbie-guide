@@ -36,7 +36,7 @@ async function pick(it: MarketItem) {
   $("#d-sellers").innerHTML = "";
   $("#d-volume").textContent = "";
   try {
-    const p = await getPrice(it.slug, fetch);
+    const p = await getPrice(it.slug, fetch, req.signal);
     if (!req.isCurrent()) return;
     $("#d-low").textContent = plat(p.lowestIngame);
     $("#d-avg").textContent = plat(p.avgTop5);
