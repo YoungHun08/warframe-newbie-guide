@@ -1,6 +1,7 @@
 // 월드 상태 + 설정 -> 보낼 알림 목록. 부작용이 없는 순수 함수라 테스트하기 쉽다.
 
 import { itemKo, josa, missionKo, stateKo, tierKo, WORLD_KO } from "@web/lib/names";
+import { duration } from "@web/lib/format";
 import type { CycleWorld, Settings } from "./settings";
 import { isOver, rewardNames, type Cycle, type WorldState } from "@web/lib/worldstate";
 
@@ -22,10 +23,7 @@ function matches(name: string, watch: string[]): boolean {
 }
 
 function fmtMinutes(ms: number): string {
-  const m = Math.max(0, Math.round(ms / MIN));
-  if (m < 60) return `${m}분`;
-  const h = Math.floor(m / 60);
-  return m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`;
+  return duration(Math.max(0, Math.round(ms / MIN)));
 }
 
 export function evaluate(ws: WorldState, s: Settings, now: number): AlertNotice[] {

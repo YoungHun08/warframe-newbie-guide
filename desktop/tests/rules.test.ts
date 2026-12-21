@@ -111,3 +111,10 @@ it("끝나는 시각이 잘못된 정보는 알리지 않는다", () => {
   });
   expect(evaluate(bad, s, NOW)).toEqual([]);
 });
+
+it("하루가 넘게 남으면 일 단위로 보여 준다", () => {
+  const at = (min: number) =>
+    evaluate(ws({ alerts: [{ id: "a", expiry: iso(min), mission: { node: "N", type: "Capture", faction: "G", reward: reward("Orokin Reactor Blueprint") } }] }), DEFAULT_SETTINGS, NOW)[0].body;
+  expect(at(129.5 * 60)).toContain("5일 9시간 30분 남음");
+  expect(at(120)).toContain("2시간 남음");
+});

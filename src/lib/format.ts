@@ -8,8 +8,8 @@ export function left(iso: string): string {
   return duration(Math.round(ms / 60000));
 }
 
-/** 분 → "1일 2시간 3분" */
+/** 분 → "1일 2시간 3분", 딱 떨어지면 "2시간" */
 export function duration(m: number): string {
   const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-  return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
+  return [d && `${d}일`, h && `${h}시간`, (mm || !m) && `${mm}분`].filter(Boolean).join(" ");
 }

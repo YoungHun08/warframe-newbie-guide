@@ -18,6 +18,10 @@
     </header>
 
     <main>
+      <p id="perm" class="error" role="status" hidden>
+        알림이 꺼져 있어서 소식을 알려 드릴 수 없어요. 맥은 시스템 설정 → 알림, 윈도우는 설정 → 시스템 → 알림에서
+        '워프레임 뉴비 알리미'를 켜 주세요. 켜면 아직 끝나지 않은 소식부터 보내 드려요.
+      </p>
       <section id="tab-status" class="tab-panel">
         <div class="row between">
           <p id="last-check" class="muted">아직 조회하지 않았어요.</p>
@@ -41,7 +45,7 @@
           <fieldset>
             <legend>기본</legend>
             <label>조회 간격(분) <input name="pollMinutes" type="number" min="2" max="60" /></label>
-            <label class="check"><input name="autostart" type="checkbox" /> 윈도우 시작 시 자동 실행 (트레이로)</label>
+            <label class="check"><input name="autostart" type="checkbox" /> 컴퓨터를 켤 때 자동 실행 (창 없이)</label>
             <label>시세 검색 단축키 <input name="priceShortcut" placeholder="CommandOrControl+Shift+M" /></label>
           </fieldset>
 

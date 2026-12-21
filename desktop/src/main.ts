@@ -7,6 +7,8 @@ import { load, type Store } from "@tauri-apps/plugin-store";
 import { isPermissionGranted, requestPermission, sendNotification } from "@tauri-apps/plugin-notification";
 import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
 import { enable as enableAutostart, disable as disableAutostart, isEnabled as autostartEnabled } from "@tauri-apps/plugin-autostart";
+import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 import { singleFlight } from "./lib/single-flight";
@@ -30,7 +32,22 @@ const timeFmt = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric
 
 // ---------- 알림 ----------
 
+/** 맥 앱이면 true. 맥은 플러그인 대신 직접 만든 명령으로 알림을 보낸다 (src-tauri/src/mac_notify.rs). */
+let macNotify = false;
+
+/** 알림을 보내도 되는지 확인하고, 꺼져 있으면 화면에 알려 준다. */
 async function ensurePermission(): Promise<boolean> {
+  const ok = await askPermission();
+  $("#perm").hidden = ok;
+  return ok;
+}
+
+async function askPermission(): Promise<boolean> {
+  // 알림 플러그인은 맥에서 항상 '허용됨'이라고 답하므로 macOS에 직접 물어본다.
+  const os = await invoke<"granted" | "denied" | "default" | "unknown">("notification_permission");
+  macNotify = os !== "unknown";
+  if (os === "default") await invoke("request_notification_permission");
+  if (macNotify) return os === "granted";
   if (await isPermissionGranted()) return true;
   return (await requestPermission()) === "granted";
 }
@@ -38,7 +55,8 @@ async function ensurePermission(): Promise<boolean> {
 /** 알림을 보내고 기록에 남긴다. 권한이 없으면 보내지 않고 false. */
 async function notify(n: Pick<AlertNotice, "title" | "body">, allowed?: boolean): Promise<boolean> {
   if (!(allowed ?? (await ensurePermission()))) return false;
-  sendNotification({ title: n.title, body: n.body });
+  if (macNotify) await invoke("send_mac_notification", { title: n.title, body: n.body });
+  else sendNotification({ title: n.title, body: n.body });
   log.unshift({ at: Date.now(), title: n.title, body: n.body });
   log = log.slice(0, 30);
   try {
@@ -57,12 +75,9 @@ const poll = singleFlight(async () => {
   try {
     const ws = await fetchWorldState(fetch);
     const now = Date.now();
-    // 권한은 보낼 알림이 있을 때 한 번만 확인한다. 실제로 보낸 알림만 '보냄'으로 기록된다.
-    let allowed: boolean | undefined;
-    sent = await deliverNew(evaluate(ws, settings, now), sent, now, async (n) => {
-      allowed ??= await ensurePermission();
-      return notify(n, allowed);
-    });
+    const allowed = await ensurePermission();
+    // 실제로 보낸 알림만 '보냄'으로 기록된다.
+    sent = await deliverNew(evaluate(ws, settings, now), sent, now, (n) => notify(n, allowed));
     await store.set("sent", sent);
     await store.save();
     $("#last-check").textContent = `마지막 조회: ${timeFmt.format(new Date())} · ${settings.pollMinutes}분마다 자동 조회`;
@@ -258,7 +273,18 @@ async function init() {
   $("#preset").addEventListener("click", () => {
     ($<HTMLFormElement>("#settings-form").elements.namedItem("watchItems") as HTMLTextAreaElement).value = NEWBIE_WATCH_PRESET.join("\n");
   });
-  $("#test-notify").addEventListener("click", () => void notify({ title: "테스트 알림", body: "알림이 잘 보이면 설정 완료예요." }));
+  $("#test-notify").addEventListener("click", async () => {
+    const ok = await notify({ title: "테스트 알림", body: "알림이 잘 보이면 설정 완료예요." }).catch((e) => {
+      console.warn("test notify", e);
+      return undefined;
+    });
+    $("#saved").textContent = ok ? "테스트 알림을 보냈어요." : ok === undefined ? "알림을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요." : "알림이 꺼져 있어서 보내지 못했어요.";
+    if (ok) renderLog();
+  });
+  // 설정에서 알림을 켜고 돌아오면 안내를 지우고, 그동안 못 보낸 알림을 바로 보낸다.
+  void getCurrentWindow().onFocusChanged(async ({ payload }) => {
+    if (payload && !$("#perm").hidden && (await ensurePermission())) void poll();
+  });
   $("#settings-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     settings = readForm();
@@ -275,7 +301,6 @@ async function init() {
   fillForm(settings);
   renderLog();
   await applySystemSettings();
-  await ensurePermission();
   await poll();
   schedule();
 }
