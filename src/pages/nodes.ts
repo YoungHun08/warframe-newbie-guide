@@ -93,7 +93,9 @@ export function renderNodes(root: HTMLElement): () => void {
       const n = p.nodes.length - left(p.nodes);
       arcs[i].querySelector(".node-count")!.textContent = `${n}/${p.nodes.length}`;
       arcs[i].querySelector<HTMLElement>("summary .bar i")!.style.width = `${(n / p.nodes.length) * 100}%`;
-      arcs[i].querySelector("[data-all]")!.textContent = n === p.nodes.length ? `${p.name} 체크 모두 해제` : `${p.name} 모두 완료로 체크`;
+      const all = arcs[i].querySelector<HTMLElement>("[data-all]")!;
+      delete all.dataset.sure;
+      all.textContent = n === p.nodes.length ? `${p.name} 체크 모두 해제` : `${p.name} 모두 완료로 체크`;
     });
     root.querySelector<HTMLElement>("#n-empty")!.hidden = !(only.checked && !rest);
     root.querySelectorAll<HTMLInputElement>("[data-node]").forEach((cb) => {
@@ -118,7 +120,13 @@ export function renderNodes(root: HTMLElement): () => void {
     b.addEventListener("click", () => {
       const p = PLANETS.find((x) => x.id === b.dataset.all)!;
       const on = left(p.nodes) > 0;
-      if (!on && !confirm(`${p.name}의 체크를 모두 해제할까요?`)) return;
+      // 데스크톱 앱에서는 confirm() 창이 뜨지 않아서, 한 번 더 누르는 것으로 확인한다.
+      if (!on && b.dataset.sure === undefined) {
+        b.dataset.sure = "";
+        b.textContent = `한 번 더 누르면 ${p.name} 체크를 모두 해제해요`;
+        window.setTimeout(refresh, 5000);
+        return;
+      }
       // 이미 깬 노드는 빼고 저장한다. 불러온 기록까지 직접 체크한 것으로 바뀌면 다른 계정으로 바꿔도 남는다.
       // 다른 탭에서 방금 바뀌었을 수 있어서 저장된 기록을 다시 읽는다.
       const now = doneNodes();

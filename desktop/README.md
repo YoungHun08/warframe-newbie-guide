@@ -20,5 +20,8 @@ CI도 두 OS에서 같은 빌드 명령을 실행하고 아래 결과물이 생�
 - macOS — `src-tauri/target/release/bundle/macos/*.app`
 - Windows — `src-tauri/target/release/bundle/nsis/*.exe` (NSIS 설치 파일)
 
+길잡이 탭은 웹사이트(저장소 맨 위 폴더)를 `npm run guide`로 빌드해 `public/guide`에 넣고 iframe으로 보여 준다(`src/guide.ts`).
+`npm run dev`와 `npm run build`가 알아서 함께 실행한다. 앱 안에서는 `confirm()`과 새 창이 동작하지 않으니 웹 코드에서 쓰지 않는다.
+
 알림 규칙은 `src/lib/rules.ts`(순수 함수, 테스트 있음), 화면은 `src/main.ts`, `src/price.ts`.
 warframe.market API는 User-Agent가 없으면 403을 돌려주므로 `src/lib/market.ts`에서 직접 지정한다.

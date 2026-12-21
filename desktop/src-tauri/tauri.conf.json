@@ -16,8 +16,8 @@
         "label": "main",
         "title": "워프레임 뉴비 알리미",
         "url": "index.html",
-        "width": 900,
-        "height": 680,
+        "width": 1080,
+        "height": 760,
         "minWidth": 640,
         "minHeight": 480,
         "visible": false,
@@ -37,7 +37,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' https://warframe.market https://cdn.warframestat.us data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' https://warframe.market https://cdn.warframestat.us data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://api.tenno.tools https://api.warframestat.us"
     }
   },
   "bundle": {

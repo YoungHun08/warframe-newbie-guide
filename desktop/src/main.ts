@@ -11,6 +11,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
+import { showGuide } from "./guide";
 import { singleFlight } from "./lib/single-flight";
 import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
@@ -271,6 +272,9 @@ async function init() {
     b.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
       document.querySelectorAll<HTMLElement>(".tab-panel").forEach((p) => (p.hidden = p.id !== `tab-${b.dataset.tab}`));
+      const guide = b.dataset.tab === "guide";
+      document.body.classList.toggle("guide-open", guide);
+      if (guide) showGuide($<HTMLIFrameElement>("#guide"));
     }),
   );
   $("#refresh").addEventListener("click", () => void poll());

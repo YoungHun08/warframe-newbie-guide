@@ -61,3 +61,9 @@ body.price #q { width: 100%; font-size: 16px; padding: 10px; }
 .stats strong { font-size: 16px; color: var(--accent); }
 .sellers { margin: 8px 0; }
 .foot { margin-top: auto; }
+
+/* 길잡이 탭: 웹사이트가 창의 남은 자리를 모두 쓴다. */
+body.guide-open { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+body.guide-open main { padding: 0 16px; }
+#tab-guide:not([hidden]) { flex: 1; min-height: 0; display: flex; }
+#guide { flex: 1; border: 0; background: var(--bg); }
