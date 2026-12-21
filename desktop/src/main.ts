@@ -1,3 +1,4 @@
+import { esc, left } from "@web/lib/format";
 // 메인 창: 주기적으로 월드 상태를 조회하고, 설정에 맞으면 윈도우 알림을 보낸다.
 // 창을 닫아도(트레이로 숨겨도) 이 스크립트는 계속 돌아간다.
 
@@ -11,8 +12,8 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { singleFlight } from "./lib/single-flight";
 import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
-import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "../../src/lib/worldstate";
-import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "../../src/lib/names";
+import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "@web/lib/worldstate";
+import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "@web/lib/names";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -24,18 +25,6 @@ let timer: number | undefined;
 let lastState: WorldState | undefined;
 
 // ---------- 유틸 ----------
-
-function esc(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
-
-function left(iso: string): string {
-  const ms = Date.parse(iso) - Date.now();
-  if (ms <= 0) return "곧";
-  const m = Math.round(ms / 60000);
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-  return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
-}
 
 const timeFmt = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
 

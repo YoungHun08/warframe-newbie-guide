@@ -1,3 +1,4 @@
+import { left, duration } from "../lib/format";
 // 지금 게임 현황: warframestat.us 월드 상태 API (브라우저에서 바로 호출 가능).
 import { itemKo } from "../lib/items";
 import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
@@ -11,18 +12,6 @@ const VALUABLE = ["Orokin Reactor", "Orokin Catalyst", "Forma", "Exilus", "Nitai
 const isValuable = (n: string) => VALUABLE.some((v) => n.toLowerCase().includes(v.toLowerCase()));
 
 const timeFmt = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" });
-
-function left(iso: string): string {
-  const ms = Date.parse(iso) - Date.now();
-  if (ms <= 0) return "곧";
-  return ago(Math.round(ms / 60000));
-}
-
-/** 분 → "1일 2시간 3분" */
-function ago(m: number): string {
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-  return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
-}
 
 const TIER_COLOR: Record<string, string> = { Lith: "#b48a5a", Meso: "#9aa6b5", Neo: "#d6b24a", Axi: "#7fd6e0", Requiem: "#e07a52", Omnia: "#a786e8" };
 const NIGHT = new Set(["night", "cold", "vome"]);
@@ -103,12 +92,12 @@ export function renderLive(root: HTMLElement): () => void {
     if (!ws || !document.body.contains(root)) return;
     const age = dataAge(ws);
     $("#status", root).textContent = age
-      ? `게임 정보 기준 시각: ${timeFmt.format(new Date(age.at))} (${age.minutes < 1 ? "방금" : `${ago(age.minutes)} 전`})`
+      ? `게임 정보 기준 시각: ${timeFmt.format(new Date(age.at))} (${age.minutes < 1 ? "방금" : `${duration(age.minutes)} 전`})`
       : "게임 정보의 기준 시각을 알 수 없어요.";
     const stale = $("#stale", root);
     stale.hidden = !age?.stale;
     stale.innerHTML = age?.stale
-      ? `${icon("warn")}<span>정보를 주는 서버가 늦어지고 있어요. <b>${ago(age.minutes)} 전</b> 정보라서 지금 게임과 다를 수 있어요.</span>`
+      ? `${icon("warn")}<span>정보를 주는 서버가 늦어지고 있어요. <b>${duration(age.minutes)} 전</b> 정보라서 지금 게임과 다를 수 있어요.</span>`
       : "";
     const vt = ws.voidTrader && !isOver(ws.voidTrader.expiry) ? ws.voidTrader : undefined;
     const baro = vt

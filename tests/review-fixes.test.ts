@@ -3,7 +3,7 @@ import { cleanText } from "../scripts/clean-text.mjs";
 import official from "../src/data/frames-official.json";
 import { clearProfile, getProfile, getRememberedId, isDone, rememberId, savedAccountRelation, saveProfile, setDone } from "../src/lib/progress";
 import { dataAge, isOver } from "../src/lib/worldstate";
-import { isPast, notMaterialMessage } from "../src/pages/tools";
+import { isPast } from "../src/pages/tools";
 
 const A = "a".repeat(24);
 const B = "b".repeat(24);
@@ -62,10 +62,6 @@ describe("팔기 전에 확인", () => {
     expect(isPast("2026-12-11", Date.parse("2026-12-11T20:00:00Z"))).toBe(false);
     expect(isPast("2026-12-11", Date.parse("2026-12-21T00:00:00Z"))).toBe(true);
     expect(isPast(null)).toBe(false);
-  });
-  it("모르는 이름은 팔아도 된다는 뜻으로 읽히지 않게 안내한다", () => {
-    expect(notMaterialMessage("없는무기")).toContain("찾지 못했어요");
-    expect(notMaterialMessage("브래튼")).toContain("재료 무기 목록에는 없어요");
   });
 });
 

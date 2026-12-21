@@ -1,3 +1,4 @@
+import { STEPS } from "../src/content/steps";
 import { describe, expect, it } from "vitest";
 import { findGuide, GUIDES, isOld, searchGuides } from "../src/lib/guides";
 import tables from "../src/data/tables.json";
@@ -11,9 +12,7 @@ describe("guides data", () => {
   });
 
   it("로드맵에 적은 공략 제목이 전부 실제로 찾아진다", () => {
-    const src = readFileSync(new URL("../src/pages/home.ts", import.meta.url), "utf8");
-    const block = src.slice(src.indexOf("const STEPS"), src.indexOf("const QUEST_SUBS"));
-    const titles = [...block.matchAll(/guides: \[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+    const titles = STEPS.flatMap((s) => s.guides);
     expect(titles.length).toBeGreaterThan(20);
     const missing = titles.filter((t) => !findGuide(t));
     expect(missing).toEqual([]);

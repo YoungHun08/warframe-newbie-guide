@@ -1,12 +1,12 @@
-// 아주 작은 화면 그리기 도우미들.
-export const esc = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { esc } from "./lib/format";
+export { esc };
 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
   root.querySelector<T>(sel)!;
 
-import { isOld, type Guide } from "./lib/guides";
-import { imgUrl } from "./icons";
+import { isOld } from "./lib/guide-date";
+import type { Guide } from "./lib/guides";
+import { icon, imgUrl } from "./icons";
 
 /** 체크 기록을 저장하지 못했을 때 화면 맨 위에 알린다 (다시 그려도 사라지지 않게 그린 뒤에 부른다). */
 export function showSaveFailed(root: HTMLElement) {
@@ -21,14 +21,16 @@ export function showSaveFailed(root: HTMLElement) {
 
 /**
  * 체크박스를 누른 뒤 화면을 다시 그릴 때, 보던 자리를 지킨다:
- * 스크롤 위치, 펼쳐 둔 <details>, 누르던 체크박스의 키보드 포커스.
+ * 스크롤 위치, 펼쳐 둔 설명·공략(<details>), 누르던 체크박스의 키보드 포커스.
+ * 퀘스트 장(.arc)은 진행도에 따라 접히므로 화면 쪽에서 정한다.
  */
 export function redrawInPlace(root: HTMLElement, draw: () => void) {
   const y = window.scrollY;
   const focused = (document.activeElement as HTMLElement | null)?.dataset?.id;
-  const open = [...root.querySelectorAll("details")].map((d) => d.open);
+  const details = () => [...root.querySelectorAll<HTMLDetailsElement>("details:not(.arc)")];
+  const open = details().map((d) => d.open);
   draw();
-  root.querySelectorAll("details").forEach((d, i) => (d.open = open[i] ?? false));
+  details().forEach((d, i) => (d.open = open[i] ?? false));
   if (focused) [...root.querySelectorAll<HTMLElement>("[data-id]")].find((e) => e.dataset.id === focused)?.focus({ preventScroll: true });
   window.scrollTo(0, y);
 }
@@ -41,7 +43,7 @@ export function guideLi(g: Guide, opts: { showWhere?: boolean } = {}): string {
     <span class="meta">${g.date ? esc(g.date) : ""} ${old} ${where}</span></li>`;
 }
 
-/** 공식 이미지 + 첫 글자 자리표시자. 이미지가 막히면(main.ts가 .broken을 붙임) 글자만 보인다. */
-export function pic(name: string, img: string | undefined, cls = "pic"): string {
-  return `<div class="${cls}"><span>${esc(name.slice(0, 1))}</span>${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
+/** 이미지가 없거나 로드에 실패하면 종류 아이콘을 표시한다. */
+export function pic(img: string | undefined, cls = "pic", symbol = "helmet"): string {
+  return `<div class="${cls}">${icon(symbol)}${img ? `<img src="${imgUrl(img)}" alt="" loading="lazy"/>` : ""}</div>`;
 }

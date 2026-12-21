@@ -24,15 +24,29 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
-  # 실제 배포 대상인 윈도우 설치 파일까지 만들어지는지 확인한다.
-  desktop-windows:
-    runs-on: windows-latest
+  desktop-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: macos/*.app
+          - os: windows-latest
+            bundle: nsis/*.exe
+    runs-on: ${{ matrix.os }}
     defaults:
-      run: { working-directory: desktop }
+      run:
+        working-directory: desktop
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: rustup default stable
       - run: npm ci
       - run: npm run tauri build
+      - name: Verify native bundle
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'src-tauri/target/release/bundle/${{ matrix.bundle }}')) {
+            throw 'Expected Tauri bundle was not found'
+          }

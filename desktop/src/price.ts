@@ -1,3 +1,4 @@
+import { esc } from "@web/lib/format";
 // 시세 검색 창: warframe.market 아이템 목록을 한 번 받아 두고, 선택한 아이템의 시세를 보여준다.
 
 import { fetch } from "@tauri-apps/plugin-http";
@@ -12,7 +13,6 @@ let current: MarketItem | undefined;
 // 아이템을 빠르게 바꾸면 이전 아이템의 결과나 오류가 늦게 올 수 있다. 마지막 것만 보여 준다.
 const requests = latestOnly();
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plat = (n?: number) => (n === undefined ? "-" : `${n} 플래티넘`);
 const STATUS_KO: Record<string, string> = { ingame: "게임 중", online: "온라인" };
 

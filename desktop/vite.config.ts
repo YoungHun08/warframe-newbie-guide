@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 // @ts-expect-error type error without @types/node package
 import process from "node:process";
@@ -9,6 +10,7 @@ export default defineConfig(() => ({
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors
+  resolve: { alias: { "@web": fileURLToPath(new URL("../src", import.meta.url)) } },
   clearScreen: false,
   // 메인 창(index.html)과 시세 검색 창(price.html) 두 페이지를 빌드한다.
   build: {

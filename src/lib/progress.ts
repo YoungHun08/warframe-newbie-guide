@@ -4,7 +4,7 @@
 // - wfng-profile-v1  : '내 진행도'에서 불러와 저장한 기록. 계정 ID·닉네임·원본 응답은 넣지 않는다.
 // - wfng-player-id-v1: 사용자가 '이 기기에서 계정 ID 기억하기'를 켰을 때만 계정 ID 하나 (선택)
 // 저장이 막힌 환경(시크릿 모드 등)에서도 화면이 깨지지 않게 모든 접근을 감싼다.
-import { getItem, removeItem, setItem } from "./storage";
+import { getItem, removeItem, setItem } from "./storage.ts";
 const KEY = "wfng-progress-v1";
 const MR_KEY = "wfng-mr";
 export const PROFILE_KEY = "wfng-profile-v1";
