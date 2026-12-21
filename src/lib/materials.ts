@@ -27,7 +27,7 @@ export function searchWeapons(input: string) {
     const en = norm(e);
     if (!key.includes(q) && !en.includes(q)) return [];
     const material = byName.get(key);
-    const status = material ? "keep" : inChain.has(key) ? "check" : "sell";
+    const status = material ? "keep" : inChain.has(key) ? "check" : "none";
     return [{ name: k, material, status, exact: key === q || en === q }];
   }).sort((a, b) => Number(b.exact) - Number(a.exact) || Number(!!b.material) - Number(!!a.material));
 }

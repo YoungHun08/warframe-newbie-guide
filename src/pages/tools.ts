@@ -62,7 +62,7 @@ export function renderTools(root: HTMLElement) {
             : ""
       }
       <div id="primes"></div>
-      <p class="muted small">여기에 없는 프라임은 지금 단종된 거예요. 단종된 성유물도 이미 갖고 있거나 거래로 사서 열면 얻을 수 있어요. 출처: 공식 드랍 테이블(warframestat.us)과 공식 위키</p>
+      <p class="muted small">${outdated ? `여기에 없는 프라임도 ${esc(PRIMES.checked)} 이후에 다시 풀렸을 수 있어요.` : "여기에 없는 프라임은 지금 단종된 거예요."} 단종된 성유물도 이미 갖고 있거나 거래로 사서 열면 얻을 수 있어요. 출처: 공식 드랍 테이블(warframestat.us)과 공식 위키</p>
     </section>
 
     <section class="card">
@@ -79,11 +79,11 @@ export function renderTools(root: HTMLElement) {
     results.innerHTML = found.slice(0, 12).map(({ name, material, status }) => `
       <article class="sale-card">
         <div class="row between"><b>${esc(name)}</b><span class="state ${status}">${
-          status === "keep" ? "팔지 마세요" : status === "check" ? "제작 경로 확인" : "팔아도 돼요"
+          status === "keep" ? "팔지 마세요" : status === "check" ? "제작 경로 확인" : "제작 재료 아님"
         }</span></div>
         ${material ? material.targets.map((t) => `<span class="tag">→ ${esc(t)}</span>`).join("") +
           material.memo.map((m) => `<small>${esc(m)}</small>`).join("") :
-          `<small>${status === "check" ? "제작 경로에 등장해요. 전체 목록에서 확인하세요." : "시트에 재료로 등록되지 않은 무기예요."}</small>`}
+          `<small>${status === "check" ? "제작 경로에 등장해요. 전체 목록에서 확인하세요." : "재료 목록에는 없어요. 팔기 전에 랭크 30까지 키웠는지, 다시 구하기 쉬운지 확인하세요. 브래튼·라토 같은 기본 무기는 나중에 인카논으로 강해질 수 있어요."}</small>`}
       </article>`).join("");
     if (found.length > 12) results.insertAdjacentHTML("beforeend", "12개까지만 표시해요. 이름을 더 입력하세요.");
     if (input.value.trim() && !found.length) results.textContent = "목록에서 찾지 못했어요. 판매 전 게임에서 확인하세요.";
