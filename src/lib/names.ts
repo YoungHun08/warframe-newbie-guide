@@ -47,6 +47,7 @@ const MISSION_KO: Record<string, string> = {
   Spy: "첩보",
   Sabotage: "사보타주",
   Disruption: "교란",
+  Convoy_defense: "호송 방어",
   Defection: "망명",
   Hijack: "하이재킹",
   Assault: "강습",

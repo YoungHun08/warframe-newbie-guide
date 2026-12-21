@@ -1,10 +1,9 @@
 // 지금 게임 현황: warframestat.us 월드 상태 API (브라우저에서 바로 호출 가능).
 import { itemKo } from "../lib/items";
 import { missionKo, stateKo, tierKo, WORLD_KO } from "../lib/names";
-import { fetchWorldState, rewardNames, type Platform, type WorldState } from "../lib/worldstate";
+import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "../lib/worldstate";
 import { icon } from "../icons";
 import { latestOnly } from "../lib/latest";
-import { getItem, setItem } from "../lib/storage";
 import { $, esc } from "../ui";
 
 /** 뉴비에게 특히 가치 있는 보상 (부분 일치) */
@@ -16,7 +15,11 @@ const timeFmt = new Intl.DateTimeFormat("ko-KR", { month: "short", day: "numeric
 function left(iso: string): string {
   const ms = Date.parse(iso) - Date.now();
   if (ms <= 0) return "곧";
-  const m = Math.round(ms / 60000);
+  return ago(Math.round(ms / 60000));
+}
+
+/** 분 → "1일 2시간 3분" */
+function ago(m: number): string {
   const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
   return [d && `${d}일`, h && `${h}시간`, `${mm}분`].filter(Boolean).join(" ");
 }
@@ -25,6 +28,9 @@ const TIER_COLOR: Record<string, string> = { Lith: "#b48a5a", Meso: "#9aa6b5", N
 const NIGHT = new Set(["night", "cold", "vome"]);
 
 function cycleRow(w: keyof typeof WORLD_KO, c: NonNullable<WorldState["cetusCycle"]>): string {
+  if (isOver(c.expiry))
+    return `<div class="cycle unknown">${icon("warn", "big")}
+      <div><b>${WORLD_KO[w]}</b><p class="muted small">새 정보를 기다리는 중이에요. 지금 상태는 게임에서 확인해 주세요.</p></div></div>`;
   const end = Date.parse(c.expiry);
   const start = c.activation ? Date.parse(c.activation) : NaN;
   const pct = Number.isFinite(start) && end > start ? Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100)) : 0;
@@ -55,59 +61,61 @@ function invasionSides(i: WorldState["invasions"][number]): string {
 
 let timer: number | undefined;
 
-const PLATFORM_KEY = "wfng-platform";
-const PLATFORMS: Platform[] = ["pc", "ps4", "xb1", "swi"];
-
 /** 화면을 그리고, 다른 화면으로 갈 때 부를 정리 함수를 돌려준다 (진행 중인 요청 취소, 타이머 정지). */
 export function renderLive(root: HTMLElement): () => void {
-  // 저장소가 막혀 있어도 화면은 PC 기준으로 뜬다. 이상한 저장값도 무시한다.
-  const savedPlatform = getItem(PLATFORM_KEY);
-  const platform: Platform = PLATFORMS.includes(savedPlatform as Platform) ? (savedPlatform as Platform) : "pc";
   root.innerHTML = `
-    <div class="row between">
-      <h1>지금 게임 현황</h1>
-      <select id="plat">
-        <option value="pc">PC</option><option value="ps4">PlayStation</option><option value="xb1">Xbox</option><option value="swi">Switch</option>
-      </select>
-    </div>
+    <h1>지금 게임 현황</h1>
     <p id="status" class="muted">불러오는 중...</p>
-    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 1분마다 시간이 갱신되고 5분마다 새로 불러와요.</p>
+    <p id="stale" class="note warn" hidden></p>
+    <div id="live-error" class="row pf-msg error" hidden><span role="alert"></span><button type="button" class="btn ghost" id="retry">다시 시도</button></div>
+    <p class="muted small"><span class="hit">초록색</span> 보상은 뉴비에게 특히 가치 있는 것 (오로킨 반응로/촉매, 포르마, 엑실러스, 니타인 등)이에요. 남은 시간은 1분마다 다시 계산하고, 정보는 5분마다 새로 불러와요. PC 서버 정보예요.</p>
     <div class="grid" id="live"></div>`;
-  const sel = $<HTMLSelectElement>("#plat", root);
-  sel.value = platform;
-  sel.addEventListener("change", () => {
-    setItem(PLATFORM_KEY, sel.value); // 실패해도 이번 화면에서는 고른 플랫폼으로 보여 준다
-    void load(sel.value as Platform);
-  });
+  const errorBox = $("#live-error", root);
+  const retry = $<HTMLButtonElement>("#retry", root);
+  retry.addEventListener("click", () => void load());
 
   let ws: WorldState | undefined;
-  // 플랫폼을 빠르게 바꾸면 느린 이전 요청이 나중에 도착할 수 있다. 마지막 요청의 응답만 쓴다.
+  // 다시 시도를 누르면 느린 이전 요청이 나중에 도착할 수 있다. 마지막 요청의 응답만 쓴다.
   const requests = latestOnly();
-  const load = async (p: Platform) => {
+  const load = async () => {
     const req = requests.start();
+    retry.disabled = true;
     try {
-      const next = await fetchWorldState(p, (u, i) => fetch(u, { ...i, signal: req.signal }));
+      const next = await fetchWorldState((u, i) => fetch(u, { ...i, signal: req.signal }));
       if (!req.isCurrent()) return;
       ws = next;
-      $("#status", root).textContent = `마지막 갱신: ${timeFmt.format(new Date())}`;
+      errorBox.hidden = true;
       draw();
     } catch (e) {
       if (!req.isCurrent()) return; // 취소됐거나 더 새 요청이 있음
-      $("#status", root).textContent =
-        `실시간 정보를 불러오지 못했어요. 인터넷 연결을 확인하거나 잠시 후 다시 시도해 주세요. ` +
-        `(미리보기 화면에서는 외부 연결이 막혀 있어서 이 탭이 비어 보일 수 있어요.)`;
+      errorBox.hidden = false;
+      $("span", errorBox).textContent = ws
+        ? "새 정보를 불러오지 못해서 전에 받은 정보를 보여 주고 있어요."
+        : "실시간 정보를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.";
+      if (!ws) $("#status", root).textContent = "";
       console.warn(e);
+    } finally {
+      if (req.isCurrent()) retry.disabled = false;
     }
   };
 
   const draw = () => {
     if (!ws || !document.body.contains(root)) return;
-    const vt = ws.voidTrader;
+    const age = dataAge(ws);
+    $("#status", root).textContent = age
+      ? `게임 정보 기준 시각: ${timeFmt.format(new Date(age.at))} (${age.minutes < 1 ? "방금" : `${ago(age.minutes)} 전`})`
+      : "게임 정보의 기준 시각을 알 수 없어요.";
+    const stale = $("#stale", root);
+    stale.hidden = !age?.stale;
+    stale.innerHTML = age?.stale
+      ? `${icon("warn")}<span>정보를 주는 서버가 늦어지고 있어요. <b>${ago(age.minutes)} 전</b> 정보라서 지금 게임과 다를 수 있어요.</span>`
+      : "";
+    const vt = ws.voidTrader && !isOver(ws.voidTrader.expiry) ? ws.voidTrader : undefined;
     const baro = vt
       ? Date.now() >= Date.parse(vt.activation)
         ? `<div class="big-count hit">${icon("trader", "big")}<div><small>지금 와 있어요!</small><b>${left(vt.expiry)}</b><small>뒤 떠나요 · ${esc(vt.location)}</small></div></div>`
         : `<div class="big-count">${icon("trader", "big")}<div><small>도착까지</small><b>${left(vt.activation)}</b><small>${timeFmt.format(new Date(vt.activation))} · ${esc(vt.location)}</small></div></div>`
-      : `<p class="muted">정보 없음</p>`;
+      : `<p class="muted">새 방문 정보를 기다리는 중이에요.</p>`;
     const cycles = (
       [
         ["cetus", ws.cetusCycle],
@@ -123,7 +131,7 @@ export function renderLive(root: HTMLElement): () => void {
     const fis = ws.fissures
       .filter((f) => Date.parse(f.expiry) > Date.now() && !f.isStorm)
       .sort((a, b) => Number(a.isHard) - Number(b.isHard) || ["Lith", "Meso", "Neo", "Axi", "Requiem", "Omnia"].indexOf(a.tier) - ["Lith", "Meso", "Neo", "Axi", "Requiem", "Omnia"].indexOf(b.tier));
-    const sp = ws.steelPath?.currentReward;
+    const sp = ws.steelPath && !isOver(ws.steelPath.expiry) ? ws.steelPath.currentReward : undefined;
 
     $("#live", root).innerHTML = `
       <section class="card"><h2>${icon("trader")} 바로 키티어</h2>${baro}<p class="muted small">2주마다 오는 상인. 두캇과 크레딧으로 희귀 모드와 장식을 팔아요.</p></section>
@@ -141,10 +149,10 @@ export function renderLive(root: HTMLElement): () => void {
   timer = window.setInterval(() => {
     if (!document.body.contains(root) || !root.querySelector("#live")) return clearInterval(timer);
     ticks++;
-    if (ticks % 5 === 0) void load(sel.value as Platform);
+    if (ticks % 5 === 0) void load();
     else draw();
   }, 60_000);
-  void load(platform);
+  void load();
 
   return () => {
     requests.cancel();

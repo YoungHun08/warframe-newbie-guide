@@ -29,7 +29,9 @@ import {
   getProfile,
   getRememberedId,
   isDone,
+  isManuallyDone,
   rememberId,
+  savedAccountRelation,
   saveProfile,
   type ProfileUpdate,
 } from "../lib/progress";
@@ -83,22 +85,40 @@ interface Review {
   idMatched: boolean;
   /** 프로필의 계정 ID. '기억하기'를 켰을 때만 저장한다 (예시는 빈 문자열). */
   accountId: string;
+  /** 이미 저장된 기록과 같은 계정인지 (예시는 none) */
+  relation: ReturnType<typeof savedAccountRelation>;
 }
 
 function toReview(p: ParsedProfile, example: boolean, idMatched: boolean): Review {
   const all = xpRows(p.xp);
   const rows = all.filter((r) => r.item);
+  const relation = example ? "none" : savedAccountRelation(p.accountId);
+  // 기존 기록을 바꿀 수도 있으면, 전에 확인한 퀘스트도 다시 고를 수 있게 보여 준다.
+  const mayReplace = relation === "different" || relation === "unknown";
   return {
     name: p.displayName,
     rank: p.masteryRank,
     rows,
     hidden: all.length - rows.length,
     missions: p.missions ? summarizeMissions(p.missions) : undefined,
-    quests: questPicks(p),
+    quests: questPicks(p, mayReplace ? isManuallyDone : isDone),
     example,
     idMatched: idMatched && !example,
     accountId: example ? "" : p.accountId.toLowerCase(),
+    relation,
   };
+}
+
+/** 저장된 기록이 다른 계정의 것일 수 있을 때, 합칠지 바꿀지 정하게 한다. */
+function relationHtml(r: Review): string {
+  if (r.relation === "different")
+    return `<p class="note warn">${icon("warn")}<span>지금 저장된 기록과 <b>다른 계정</b>이에요. 저장하면 이전 계정에서 불러온 기록을 지우고 이 계정으로 바꿔요. 직접 체크한 퀘스트와 직접 고른 랭크는 그대로 남아요.</span></p>`;
+  if (r.relation === "unknown")
+    return `<fieldset class="card pf-relation" id="pf-relation"><legend>이미 저장된 기록과 같은 계정인가요?</legend>
+      <label><input type="radio" name="pf-relation" value="same"/><span><b>같은 계정이에요</b><small>고른 항목만 바꾸고 나머지 기록은 그대로 둬요.</small></span></label>
+      <label><input type="radio" name="pf-relation" value="different"/><span><b>다른 계정이에요</b><small>이전에 불러온 기록을 지우고 이 계정으로 바꿔요. 직접 체크한 퀘스트와 직접 고른 랭크는 남아요.</small></span></label>
+    </fieldset>`;
+  return "";
 }
 
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -145,7 +165,7 @@ function formHtml(hasSaved: boolean, savedId: string): string {
   return `
     <h1 class="pf-title">${icon("user")} 내 진행도 불러오기</h1>
     <p class="muted">공식 프로필을 복사해 오면 원하는 기록만 골라 이 브라우저에 저장할 수 있어요.</p>
-    ${hasSaved ? `<p class="note warn">${icon("warn")}<span>이미 불러온 기록이 있어요. 같은 계정이면 다시 불러와서 원하는 항목만 바꿀 수 있어요. <b>다른 계정</b>으로 바꾸려면 먼저 <a href="#profile" data-act="show-saved">내 진행도</a>에서 '불러온 기록 삭제'를 해 주세요.</span></p>` : ""}
+    ${hasSaved ? `<p class="note warn">${icon("warn")}<span>이미 불러온 기록이 있어요. 같은 계정이면 원하는 항목만 바꿀 수 있고, <b>다른 계정</b>이면 저장하기 전에 이전 기록을 바꿀지 확인해요. <a href="#profile" data-act="show-saved">저장된 진행도 보기</a></span></p>` : ""}
     <div class="pf-grid">
       <section class="card pf-form">
         <div class="pf-pc">${icon("warn")}<span><b>PC 전용</b> · PC 계정만 불러올 수 있어요 (콘솔·모바일 계정은 안 돼요)</span></div>
@@ -310,6 +330,7 @@ function reviewHtml(r: Review): string {
       <p class="small">선택한 퀘스트 <b class="hit" id="pf-qcount">0</b>개</p>
     </section>
 
+    ${relationHtml(r)}
     <div class="pf-savebar">
       <button type="button" class="btn" id="pf-save" ${r.example ? "disabled" : ""}>${icon("check")} 선택한 기록 저장</button>
       <button type="button" class="btn ghost" id="pf-back">취소</button>
@@ -377,8 +398,8 @@ function savedHtml(): string {
     </div>
     <p class="muted small">${
       savedId
-        ? "진행도 새로고침을 누르면 기억해 둔 ID로 공식 프로필을 바로 열 수 있어요. 다른 계정 기록으로 바꾸려면 먼저 '불러온 기록 삭제'를 해 주세요."
-        : "계정 ID를 기억하지 않아서 다시 불러올 때 ID를 입력해야 해요. 불러올 때 '이 기기에서 계정 ID 기억하기'를 켜면 다음부터 입력하지 않아도 돼요. 다른 계정 기록으로 바꾸려면 먼저 '불러온 기록 삭제'를 해 주세요."
+        ? "진행도 새로고침을 누르면 기억해 둔 ID로 공식 프로필을 바로 열 수 있어요."
+        : "계정 ID를 기억하지 않아서 다시 불러올 때 ID를 입력해야 해요. 불러올 때 '이 기기에서 계정 ID 기억하기'를 켜면 다음부터 입력하지 않아도 돼요."
     }</p>`;
 }
 
@@ -509,7 +530,13 @@ export function renderProfile(root: HTMLElement): () => void {
       if (picked("missions") && r.missions) u.missions = r.missions;
       if (quests.length) u.quests = quests;
       if (!u.rank && !u.xp && !u.missions && !u.quests) return showMsg(msg, "저장할 기록을 하나 이상 골라 주세요.");
-      if (!saveProfile(u)) return showMsg(msg, errorMessage("storage"));
+      const relation = r.relation === "unknown" ? root.querySelector<HTMLInputElement>('input[name="pf-relation"]:checked')?.value : r.relation;
+      if (!relation) {
+        showMsg(msg, "이미 저장된 기록과 같은 계정인지 먼저 골라 주세요.");
+        root.querySelector<HTMLInputElement>('input[name="pf-relation"]')!.focus();
+        return;
+      }
+      if (!saveProfile(u, Date.now(), relation === "different")) return showMsg(msg, errorMessage("storage"));
       // 기억하기를 켰으면 이 계정 ID만 저장하고, 껐으면 기억해 둔 ID를 지운다.
       const remember = root.querySelector<HTMLInputElement>("#pf-remember");
       if (remember) {

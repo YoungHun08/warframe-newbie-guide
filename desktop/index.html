@@ -24,6 +24,7 @@
           <button id="refresh">지금 새로고침</button>
         </div>
         <p id="error" class="error" hidden></p>
+        <p id="stale" class="error" hidden></p>
 
         <div class="grid">
           <article class="card"><h2>바로 키티어</h2><div id="baro"></div></article>
@@ -39,14 +40,6 @@
         <form id="settings-form">
           <fieldset>
             <legend>기본</legend>
-            <label>플랫폼
-              <select name="platform">
-                <option value="pc">PC</option>
-                <option value="ps4">PlayStation</option>
-                <option value="xb1">Xbox</option>
-                <option value="swi">Switch</option>
-              </select>
-            </label>
             <label>조회 간격(분) <input name="pollMinutes" type="number" min="2" max="60" /></label>
             <label class="check"><input name="autostart" type="checkbox" /> 윈도우 시작 시 자동 실행 (트레이로)</label>
             <label>시세 검색 단축키 <input name="priceShortcut" placeholder="CommandOrControl+Shift+M" /></label>

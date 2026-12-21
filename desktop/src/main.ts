@@ -10,7 +10,7 @@ import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 import { deliverNew, evaluate, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, mergeSettings, NEWBIE_WATCH_PRESET, type CycleWorld, type Settings } from "./lib/settings";
-import { fetchWorldState, rewardNames, type WorldState } from "../../src/lib/worldstate";
+import { dataAge, fetchWorldState, isOver, rewardNames, type WorldState } from "../../src/lib/worldstate";
 import { itemKo, missionKo, stateKo, tierKo, TIERS, WORLD_KO } from "../../src/lib/names";
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -60,7 +60,7 @@ async function notify(n: Pick<AlertNotice, "title" | "body">, allowed?: boolean)
 async function poll() {
   const err = $("#error");
   try {
-    const ws = await fetchWorldState(settings.platform, fetch);
+    const ws = await fetchWorldState(fetch);
     lastState = ws;
     err.hidden = true;
     const now = Date.now();
@@ -102,8 +102,14 @@ function rewardHtml(names: string[]) {
 }
 
 function render(ws: WorldState) {
+  const age = dataAge(ws);
+  $("#stale").hidden = !age?.stale;
+  if (age?.stale) $("#stale").textContent = `정보를 주는 서버가 늦어지고 있어요. ${age.minutes}분 전 정보라서 지금 게임과 다르고, 알림이 늦거나 빠질 수 있어요.`;
+
   const vt = ws.voidTrader;
-  if (vt) {
+  if (!vt || isOver(vt.expiry)) {
+    $("#baro").innerHTML = `<p class="muted">새 방문 정보를 기다리는 중이에요.</p>`;
+  } else {
     const here = Date.now() >= Date.parse(vt.activation);
     $("#baro").innerHTML = here
       ? `<p class="hit">지금 <b>${esc(vt.location)}</b>에 있어요!</p><p class="muted">${left(vt.expiry)} 뒤 떠나요.</p>`
@@ -117,7 +123,9 @@ function render(ws: WorldState) {
   ];
   $("#cycles").innerHTML = cycles
     .filter(([, c]) => c)
-    .map(([w, c]) => li(`<b>${WORLD_KO[w]}</b>: 지금 ${esc(stateKo(c!.state))} · ${left(c!.expiry)} 남음`))
+    .map(([w, c]) =>
+      li(`<b>${WORLD_KO[w]}</b>: ${isOver(c!.expiry) ? '<span class="muted">새 정보를 기다리는 중</span>' : `지금 ${esc(stateKo(c!.state))} · ${left(c!.expiry)} 남음`}`),
+    )
     .join("");
 
   const invs = ws.invasions.filter((i) => !i.completed);
@@ -165,7 +173,6 @@ function renderLog() {
 function fillForm(s: Settings) {
   const f = $<HTMLFormElement>("#settings-form");
   const el = (n: string) => f.elements.namedItem(n) as HTMLInputElement;
-  el("platform").value = s.platform;
   el("pollMinutes").value = String(s.pollMinutes);
   el("autostart").checked = s.autostart;
   el("priceShortcut").value = s.priceShortcut;
@@ -191,7 +198,6 @@ function readForm(): Settings {
   const num = (n: string, d: number) => (Number.isFinite(+el(n).value) ? +el(n).value : d);
   const list = (v: string, sep: RegExp) => v.split(sep).map((x) => x.trim()).filter(Boolean);
   return mergeSettings({
-    platform: el("platform").value as Settings["platform"],
     pollMinutes: num("pollMinutes", 3),
     autostart: el("autostart").checked,
     priceShortcut: el("priceShortcut").value.trim() || DEFAULT_SETTINGS.priceShortcut,

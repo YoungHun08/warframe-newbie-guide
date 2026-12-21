@@ -5,6 +5,7 @@
 //   node scripts/build-frames.mjs /tmp/wfitems/package
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cleanText } from "./clean-text.mjs";
 
 const pkg = process.argv[2];
 if (!pkg) throw new Error("usage: node scripts/build-frames.mjs <path to @wfcd/items package>");
@@ -25,7 +26,7 @@ const out = frames
     const k = ko[f.uniqueName] ?? {};
     const abilities = f.abilities.map((a, i) => {
       const ka = k.abilities?.find((x) => x.abilityUniqueName === a.uniqueName) ?? k.abilities?.[i];
-      return { name: ka?.abilityName ?? a.name, desc: ka?.description ?? a.description, img: a.imageName ?? "" };
+      return { name: ka?.abilityName ?? a.name, desc: cleanText(ka?.description ?? a.description ?? ""), img: a.imageName ?? "" };
     });
     const parts = (f.components ?? [])
       .map((c) => compByName.get(c.uniqueName) ?? { name: c.uniqueName.split("/").pop(), uniqueName: c.uniqueName })
@@ -42,8 +43,8 @@ const out = frames
       en: f.name,
       ko: k.name ?? f.name,
       prime: !!f.isPrime,
-      desc: k.description ?? f.description,
-      passive: (k.passiveDescription ?? f.passiveDescription ?? "").replace(/\|[A-Z_]+\|/g, "N"),
+      desc: cleanText(k.description ?? f.description ?? ""),
+      passive: cleanText(k.passiveDescription ?? f.passiveDescription ?? ""),
       abilities,
       stats: { health: f.health, shield: f.shield, armor: f.armor, energy: f.power, sprint: round(f.sprintSpeed ?? 1) },
       mr: f.masteryReq ?? 0,

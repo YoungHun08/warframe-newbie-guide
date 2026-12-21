@@ -1,9 +1,6 @@
-import type { Platform } from "../../../src/lib/worldstate";
-
 export type CycleWorld = "cetus" | "vallis" | "cambion";
 
 export interface Settings {
-  platform: Platform;
   /** 월드 상태 조회 간격(분). API 캐시가 2분이라 2분보다 짧게 해도 의미가 없다. */
   pollMinutes: number;
   /** 침공/알럿 보상에서 찾을 단어 (영어, 대소문자 무시, 부분 일치). */
@@ -40,7 +37,6 @@ export const NEWBIE_WATCH_PRESET = [
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
-  platform: "pc",
   pollMinutes: 3,
   watchItems: [...NEWBIE_WATCH_PRESET],
   invasions: true,

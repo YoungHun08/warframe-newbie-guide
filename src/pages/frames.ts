@@ -80,7 +80,7 @@ export function renderFrames(root: HTMLElement, index?: number) {
       </div>
     </section>
     ${off ? `
-      ${off.passive ? `<p class="note tip">${icon("bulb")}<span><b>패시브</b> ${esc(off.passive)}</span></p>` : ""}
+      ${off.passive ? `<p class="note tip">${icon("bulb")}<span><b>패시브</b> ${esc(off.passive)}${off.passive.includes("○") ? ' <small class="muted">(○는 게임 데이터에 수치가 없는 곳이에요. 정확한 값은 공식 위키에서 볼 수 있어요.)</small>' : ""}</span></p>` : ""}
       <div class="abil-grid">${off.abilities
         .map((a, i) => `<div class="card abil">${pic(a.name, a.img, "pic abil-pic")}<div><span class="step-no">${i + 1}번 어빌리티</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p></div></div>`)
         .join("")}</div>

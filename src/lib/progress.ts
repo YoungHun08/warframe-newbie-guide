@@ -94,9 +94,25 @@ export interface ProfileUpdate {
   quests?: string[];
 }
 
-/** 고른 항목만 덮어쓰고 나머지 기존 기록은 그대로 둔다. 저장에 실패하면 false. */
-export function saveProfile(u: ProfileUpdate, now = Date.now()): boolean {
-  const old = getProfile();
+/**
+ * 지금 저장된 기록과 새로 불러온 프로필이 같은 계정인지.
+ * 저장된 기록의 계정은 'ID 기억하기'를 켰을 때만 알 수 있어서, 모르면 unknown이고 사용자에게 물어야 한다.
+ */
+export function savedAccountRelation(accountId: string): "none" | "same" | "different" | "unknown" {
+  if (!getProfile()) return "none";
+  const saved = getRememberedId();
+  const next = accountId.trim().toLowerCase();
+  if (!saved || !ID_RE.test(next)) return "unknown";
+  return saved === next ? "same" : "different";
+}
+
+/**
+ * 고른 항목만 덮어쓰고 나머지 기존 기록은 그대로 둔다. 저장에 실패하면 false.
+ * replace면 다른 계정의 기록이 섞이지 않게 기존에 불러온 기록과 기억한 ID를 버리고 새로 쓴다 (직접 체크한 기록은 남는다).
+ */
+export function saveProfile(u: ProfileUpdate, now = Date.now(), replace = false): boolean {
+  if (replace && !forgetId()) return false;
+  const old = replace ? null : getProfile();
   const p: SavedProfile = old ? { ...old } : { v: 1, savedAt: now, quests: [] };
   p.savedAt = now;
   if (u.rank) {
@@ -109,8 +125,7 @@ export function saveProfile(u: ProfileUpdate, now = Date.now()): boolean {
   return setItem(PROFILE_KEY, JSON.stringify(p));
 }
 
-/** 불러온 기록과 여기서 확인한 퀘스트만 지운다. 직접 체크한 기록과 직접 고른 랭크는 남는다. */
-/** 불러온 기록을 지운다. 기억해 둔 계정 ID도 함께 지운다. */
+/** 불러온 기록과 여기서 확인한 퀘스트, 기억해 둔 계정 ID를 지운다. 직접 체크한 기록과 직접 고른 랭크는 남는다. */
 export function clearProfile(): boolean {
   const a = removeItem(PROFILE_KEY);
   const b = forgetId();
@@ -118,6 +133,9 @@ export function clearProfile(): boolean {
 }
 
 // ---- 완료 체크 ----
+
+/** 퀘스트·로드맵 화면에서 직접 체크했으면 true (불러온 기록은 보지 않는다) */
+export const isManuallyDone = (id: string) => !!read()[id];
 
 /** 직접 체크했거나, '내 진행도'에서 확인한 퀘스트면 완료 */
 export const isDone = (id: string) => !!read()[id] || !!getProfile()?.quests.includes(id);
