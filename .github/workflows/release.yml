@@ -1,0 +1,89 @@
+# 데스크톱 앱 새 버전 내보내기. desktop/src-tauri/tauri.conf.json의 version이 아직 내보내지 않은 번호면
+# 맥·윈도우 설치 파일을 만들어 Releases에 올린다. 앱의 업데이트 버튼이 여기 올라온 파일을 받는다.
+name: Release desktop app
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: { group: release, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      needed: ${{ steps.v.outputs.needed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          version=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | .tag_name')
+          if grep -qxF "v$version" <<< "$tags"; then needed=false; else needed=true; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "needed=$needed" >> "$GITHUB_OUTPUT"
+          if [ "$needed" = true ] && [ -z "$SIGNING_KEY" ]; then
+            echo "::error::Settings > Secrets and variables > Actions에 TAURI_SIGNING_PRIVATE_KEY를 먼저 등록해 주세요."
+            exit 1
+          fi
+  build:
+    needs: check
+    if: needs.check.outputs.needed == 'true'
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            bundle: app
+            from: macos/*.app.tar.gz
+            to: wf-newbie-alert-mac-arm64.app.tar.gz
+          - os: windows-latest
+            bundle: nsis
+            from: nsis/*-setup.exe
+            to: wf-newbie-alert-windows-x64-setup.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { working-directory: desktop, shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - run: rustup default stable
+      - run: npm ci
+      - run: npm test
+      - run: npm run tauri build -- --bundles ${{ matrix.bundle }} --config src-tauri/tauri.release.conf.json
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+      # 깃허브 Releases는 한글 파일 이름을 바꿔 버려서 영어 이름으로 올린다.
+      - run: |
+          mkdir out
+          cp src-tauri/target/release/bundle/${{ matrix.from }} "out/${{ matrix.to }}"
+          cp src-tauri/target/release/bundle/${{ matrix.from }}.sig "out/${{ matrix.to }}.sig"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.os }}", path: desktop/out, if-no-files-found: error }
+  publish:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          # 예전 작업을 다시 돌려서 옛 버전이 최신으로 올라가는 일을 막는다.
+          newest=$( (gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | .tag_name'; echo "v$VERSION") | sort -V | tail -1)
+          if [ "$newest" != "v$VERSION" ]; then
+            echo "::error::이미 더 새로운 $newest가 있어서 v$VERSION은 올리지 않아요."
+            exit 1
+          fi
+          node desktop/scripts/manifest.mjs out "$VERSION" "https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          gh release create "v$VERSION" out/*.app.tar.gz out/*.exe out/latest.json --target "$GITHUB_SHA" --latest \
+            --title "워프레임 뉴비 알리미 $VERSION" \
+            --notes "윈도우는 setup.exe, 애플 실리콘 맥은 app.tar.gz를 받으세요. 이미 앱을 쓰고 있다면 앱 안의 업데이트 버튼을 누르면 돼요."

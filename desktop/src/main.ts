@@ -12,6 +12,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 import { showGuide } from "./guide";
+import { startUpdates } from "./update";
 import { singleFlight } from "./lib/single-flight";
 import { deliverNew, evaluate, matches, type AlertNotice } from "./lib/rules";
 import { DEFAULT_SETTINGS, joinWatch, mergeSettings, MISSION_CHOICES, splitWatch, WATCH_CHOICES, type CycleWorld, type Settings } from "./lib/settings";
@@ -399,6 +400,7 @@ async function init() {
   lastTick = Date.now();
   window.setInterval(tick, TICK);
   schedule();
+  void startUpdates(store).catch((e) => console.warn("updates", e));
   await poll();
 }
 

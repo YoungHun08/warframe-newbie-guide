@@ -1,6 +1,6 @@
 [package]
 name = "wf-newbie-alert"
-version = "0.1.0"
+version = "0.2.0"
 description = "Warframe newbie alert app (uses public web APIs only)"
 authors = ["you"]
 edition = "2024"
@@ -28,6 +28,7 @@ tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tauri-plugin-updater = "2"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"

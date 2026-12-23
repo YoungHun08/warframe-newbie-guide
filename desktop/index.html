@@ -18,6 +18,11 @@
       </nav>
     </header>
 
+    <div id="update" class="update" role="status" hidden>
+      <span id="update-text"></span>
+      <button id="update-now">업데이트</button>
+    </div>
+
     <main>
       <p id="perm" class="error" role="status" hidden>
         알림이 꺼져 있어서 소식을 알려 드릴 수 없어요. 맥은 시스템 설정 → 알림, 윈도우는 설정 → 시스템 → 알림에서
@@ -102,6 +107,11 @@
             <span id="saved" class="muted" role="status"></span>
           </div>
         </form>
+        <div class="row version">
+          <span class="muted">지금 버전 <span id="version"></span></span>
+          <button type="button" id="update-check" class="ghost">새 버전 확인</button>
+          <span id="update-status" class="muted" role="status"></span>
+        </div>
         <p class="muted small">
           이 프로그램은 게임 메모리, 게임 파일, 게임 로그를 읽지 않고 키 입력도 하지 않아요.
           게임사가 공개한 정보와 공개 웹 API(tenno.tools, warframestat.us, warframe.market)만 사용해요.

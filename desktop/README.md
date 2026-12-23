@@ -20,6 +20,18 @@ CI도 두 OS에서 같은 빌드 명령을 실행하고 아래 결과물이 생�
 - macOS — `src-tauri/target/release/bundle/macos/*.app`
 - Windows — `src-tauri/target/release/bundle/nsis/*.exe` (NSIS 설치 파일)
 
+## 새 버전 내보내기
+
+앱은 켤 때와 6시간마다 새 버전을 확인하고, 사용자가 버튼을 누르면 설치한다(`src/update.ts`).
+
+1. `src-tauri/tauri.conf.json`의 `version`을 올린다(`package.json`, `src-tauri/Cargo.toml`도 같게). 웹사이트만 고쳤어도 앱의 길잡이에 넣으려면 올린다.
+2. main에 푸시하면 `.github/workflows/release.yml`이 맥(애플 실리콘)·윈도우 설치 파일을 만들어 Releases에 올린다.
+
+업데이트 파일은 비밀 키로 서명한다. 저장소 Secret `TAURI_SIGNING_PRIVATE_KEY`에 키 파일 내용을 넣어 둔다.
+키를 잃어버리면 이미 설치된 앱은 더 업데이트할 수 없으니 따로 보관하고, 저장소에는 절대 올리지 않는다.
+
+## 구조
+
 길잡이 탭은 웹사이트(저장소 맨 위 폴더)를 `npm run guide`로 빌드해 `public/guide`에 넣고 iframe으로 보여 준다(`src/guide.ts`).
 `npm run dev`와 `npm run build`가 알아서 함께 실행한다. 앱 안에서는 `confirm()`과 새 창이 동작하지 않으니 웹 코드에서 쓰지 않는다.
 

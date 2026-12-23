@@ -24,6 +24,12 @@ fn show_window(app: &AppHandle, label: &str) {
     }
 }
 
+/// 업데이트를 설치한 뒤 새 버전으로 다시 켠다.
+#[tauri::command]
+fn restart_app(app: AppHandle) {
+    app.request_restart();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -36,11 +42,13 @@ pub fn run() {
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![MINIMIZED_ARG]),
         ))
         .invoke_handler(tauri::generate_handler![
+            restart_app,
             native_notify::notification_permission,
             native_notify::request_notification_permission,
             native_notify::send_native_notification

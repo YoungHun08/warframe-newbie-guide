@@ -1,7 +1,7 @@
 {
   "name": "wf-newbie-alert",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "guide": "vite build -c vite.guide.config.ts",
@@ -19,7 +19,8 @@
     "@tauri-apps/plugin-http": "^2.10.0",
     "@tauri-apps/plugin-notification": "^2.8.1",
     "@tauri-apps/plugin-opener": "^2",
-    "@tauri-apps/plugin-store": "^2.5.1"
+    "@tauri-apps/plugin-store": "^2.5.1",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
